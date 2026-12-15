@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tsugi, a programming language</title>
+<meta name="description" content="tsugi is a statically typed, garbage-collected programming language with unions and pattern matching, compiled to WebAssembly.">
+<link rel="icon" type="image/svg+xml" href="tsugi-icon.svg">
+<style>
+  :root {
+    color-scheme: light dark;
+    --ground: #fbfaf7; --ink: #20242e; --quiet: #6b665b;
+    --panel: #20242e; --code: #f2efe8; --accent: #27407c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #16171a; --ink: #e8e6e1; --quiet: #9a968c;
+      --panel: #20242e; --accent: #8fa9e8;
+    }
+  }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: var(--ground); color: var(--ink);
+    font: 1.1rem/1.6 system-ui, sans-serif;
+  }
+  main { box-sizing: border-box; width: min(40rem, 100%); padding: 2rem 1.25rem; }
+  img { display: block; height: 13rem; margin: 0 auto; }
+  h1 { font-size: 1.4rem; line-height: 1.35; }
+  pre {
+    padding: 1rem 1.25rem; border-radius: 8px; overflow-x: auto;
+    background: var(--panel); color: var(--code);
+    font: 0.95rem/1.5 ui-monospace, Menlo, monospace;
+  }
+  a { color: var(--accent); }
+  .quiet { color: var(--quiet); }
+</style>
+</head>
+<body>
+<main>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="tsugi-logo-dark.svg">
+    <img src="tsugi-logo.svg" alt="tsugi">
+  </picture>
+  <h1>A programming language, statically typed and garbage-collected, with
+    unions and pattern matching, compiled to WebAssembly.</h1>
+  <pre><code>let fizzbuzz(n:I64):Text {
+  var fb = ""
+  if n % 3 == 0 { fb ++= "fizz" }
+  if n % 5 == 0 { fb ++= "buzz" }
+  fb.count != 0 ? fb : n.text()
+}
+
+for s in (1...15).map(fizzbuzz) { say(s) }</code></pre>
+  <p>Read the <a href="https://github.com/dankogai/tsugi/blob/main/documents/tour.md">tour</a>,
+    or get it from <a href="https://github.com/dankogai/tsugi">GitHub</a>.</p>
+  <p class="quiet">A tutorial and a notebook that run in this page are on
+    their way.</p>
+</main>
+</body>
+</html>
