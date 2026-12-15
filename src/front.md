@@ -171,6 +171,8 @@ err(1:1: index out of range)
 
 Every example in the tour is a program you can change and run in the page. Start anywhere.
 
+Or open a [notebook](/notebook/) and write your own.
+
 ## Run it on your machine
 
 The compiler is itself a WebAssembly program, kept built in the repository. All it needs is [wasmtime](https://wasmtime.dev).

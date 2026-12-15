@@ -1,26 +1,12 @@
 // Makes the examples of a page ones to edit and run. Each is a
 // <figure class="joint"> that reads as it is without this: a program, and
 // what it prints.
-import { pieces } from "./highlight.js";
-
-const here = (name) => new URL(name, import.meta.url);
+import { editor, fetched, here, ms, whyNot } from "./editor.js";
 
 // The compiler, fetched once, when an example is first touched or run.
 let compiler;
 const theCompiler = () =>
-  compiler ??= (async () => {
-    const answer = await fetch(here("tsugi.wasm.gz"));
-    if (!answer.ok) throw new Error(`the server says ${answer.status}`);
-    let bytes = await answer.arrayBuffer();
-    const head = new Uint8Array(bytes, 0, 2);
-    // Some servers undo the gzip themselves.
-    if (head[0] === 0x1f && head[1] === 0x8b) {
-      bytes = await new Response(
-        new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")),
-      ).arrayBuffer();
-    }
-    return await WebAssembly.compile(bytes);
-  })().catch((e) => {
+  compiler ??= fetched("tsugi.wasm.gz").catch((e) => {
     compiler = undefined;
     throw e;
   });
@@ -28,78 +14,6 @@ const theCompiler = () =>
 // The worker is kept from run to run, and ended to stop one.
 let worker;
 let running; // the example that is running, if one is
-
-const ms = (t) => t < 10 ? `${t.toFixed(1)} ms` : `${Math.round(t)} ms`;
-
-function paint(code, source, lang) {
-  const parts = pieces(source, lang).map(([what, text]) => {
-    if (what === "") return text;
-    const span = document.createElement("span");
-    span.className = what;
-    span.textContent = text;
-    return span;
-  });
-  // A last line that is empty is given room by what follows it.
-  code.replaceChildren(...parts, "\n");
-}
-
-// The program in `pre` as one to edit: a textarea over the colored text.
-function editor(pre, changed) {
-  const code = pre.querySelector("code");
-  const area = document.createElement("textarea");
-  const first = code.textContent.replace(/\n$/, "");
-  area.value = first;
-  area.spellcheck = false;
-  area.setAttribute("autocapitalize", "off");
-  area.setAttribute("autocorrect", "off");
-  area.setAttribute("autocomplete", "off");
-  area.setAttribute("wrap", "off");
-  area.setAttribute("aria-label", pre.dataset.name);
-  code.setAttribute("aria-hidden", "true");
-  pre.append(area);
-  pre.classList.add("live");
-  const write = (text) => document.execCommand("insertText", false, text);
-  area.addEventListener("input", () => {
-    paint(code, area.value);
-    changed();
-  });
-  // A `}` that begins its line stands a step back from what it closes.
-  area.addEventListener("beforeinput", (e) => {
-    const at = area.selectionStart;
-    if (
-      e.data === "}" && at === area.selectionEnd &&
-      /(^|\n) *[ ]{2}$/.test(area.value.slice(0, at))
-    ) area.setSelectionRange(at - 2, at);
-  });
-  let leaving = false;
-  area.addEventListener("keydown", (e) => {
-    // Escape and then Tab leaves the editor, for who has no mouse.
-    if (e.key === "Tab" && !e.shiftKey && !leaving) {
-      e.preventDefault();
-      write("  ");
-    } else if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) {
-      if (e.isComposing) return;
-      e.preventDefault();
-      const before = area.value.slice(0, area.selectionStart);
-      const line = before.slice(before.lastIndexOf("\n") + 1);
-      write("\n" + line.match(/^ */)[0] + (/[{([]\s*$/.test(line) ? "  " : ""));
-    }
-    leaving = e.key === "Escape";
-  });
-  return {
-    get text() {
-      return area.value;
-    },
-    get changed() {
-      return area.value !== first;
-    },
-    reset() {
-      area.value = first;
-      paint(code, first);
-    },
-    area,
-  };
-}
 
 const sources = new Map(); // the editors of a page by the name of their file
 
@@ -151,14 +65,7 @@ function example(figure) {
       module = await theCompiler();
     } catch (e) {
       if (running !== mine) return;
-      const old = e instanceof WebAssembly.CompileError;
-      say(
-        old
-          ? "This browser cannot run tsugi: it needs WebAssembly GC, as in " +
-            "Chrome 119, Firefox 120 and Safari 18.2, or later."
-          : `The compiler could not be fetched: ${e.message}.`,
-        true,
-      );
+      say(whyNot(e), true);
       ended();
       return;
     }

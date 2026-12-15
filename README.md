@@ -23,8 +23,11 @@ A checkout somewhere else is named after either script.
 | --- | --- |
 | `src/front.md` | the words and the examples of the front page |
 | `src/style.css` | how it looks |
-| `src/page.js` | the editor, Run and Stop |
+| `src/page.js` | the examples: Run, Stop and Reset |
 | `src/worker.js` | builds a program and runs it, away from the page |
+| `src/editor.js` | the editor of both |
+| `src/notebook.js`, `src/notebook.md` | the notebook, and the one a visitor begins with |
+| `src/kernel.tsugi`, `src/kernel.js` | runs the cells of a notebook: a program in tsugi that evaluates them in a [`World`](https://github.com/dankogai/tsugi/blob/main/documents/World.md), and the worker it runs in |
 | `src/highlight.js` | the colors of code, for the build and the editor |
 | `build.js`, `lib/markdown.js` | makes the pages |
 | `check.js` | runs the examples as a page does |
@@ -35,6 +38,10 @@ The tour is not here: it is
 of tsugi, a page for each chapter. A block of text right after a program is
 what it prints. To publish a newer tour or compiler, put the commit in
 `tsugi.ref`.
+
+A notebook is a Markdown file whose `tsugi` blocks are its cells. It is kept
+in the browser, and a link to one has the whole of it after the `#`, which a
+browser does not send.
 
 A push to `main` runs the examples, and publishes the site if all are right.
 

@@ -127,7 +127,7 @@ export function site(tour, front, ref) {
     }
   }
   const link = (to) => {
-    if (/^https?:/.test(to)) return to;
+    if (/^(https?:|\/)/.test(to)) return to;
     if (to.startsWith("#")) {
       const at = places.get(to.slice(1));
       if (!at) throw new Error("no place in the tour called " + to);
@@ -252,6 +252,28 @@ ${c.blocks.map((b) => render(b, link)).join("\n")}
 </div>`,
     });
   });
+  pages.push({
+    path: "/notebook/",
+    title: "Notebook · tsugi",
+    about:
+      "A notebook for tsugi, in the page: cells of code and of words, each of which sees the cells above it.",
+    script: "notebook.js",
+    programs: [],
+    body: `<main class="notebook">
+<div class="tools" role="toolbar" aria-label="Notebook">
+<button type="button" class="all">Run all</button>
+<button type="button" class="share">Copy a link</button>
+<button type="button" class="save">Download</button>
+<button type="button" class="open">Open…</button>
+<button type="button" class="new">New</button>
+<input type="file" accept=".md,.markdown,.tsugi,text/markdown,text/plain" hidden>
+</div>
+<p class="said" role="status"></p>
+<div class="lent" hidden></div>
+<div class="cells"></div>
+<noscript><p>The notebook needs JavaScript. The <a href="/tour/hello/">tour</a> can be read without it.</p></noscript>
+</main>`,
+  });
   return pages;
 }
 
@@ -272,12 +294,13 @@ const whole = (page, assets) =>
 <link rel="canonical" href="${SITE}${page.path}">
 <link rel="icon" type="image/svg+xml" href="/a/tsugi-icon.svg">
 <link rel="stylesheet" href="/a/style.css">
-<script type="module" src="/a/page.js"></script>
+<script type="module" src="/a/${page.script ?? "page.js"}"></script>
 </head>
 <body>
 <header class="top">
 <a class="name" href="/"><img src="/a/tsugi-icon.svg" alt="" width="28" height="28">tsugi<b>.</b></a>
 <nav aria-label="Site"><a href="/tour/hello/">Tour</a>
+<a href="/notebook/">Notebook</a>
 <a href="${REPO}/tree/main/documents">Documents</a>
 <a href="${REPO}">GitHub</a></nav>
 </header>
@@ -287,6 +310,30 @@ ${page.body}
 </body>
 </html>
 `.replaceAll('"/a/', `"${assets}`);
+
+// The program that runs a notebook's cells, built by the checkout's compiler.
+export async function kernel(tsugi) {
+  const host = await import(
+    new URL("file://" + await Deno.realPath(tsugi + "host/tsugi.js")).href
+  );
+  const source = Deno.readFileSync(
+    new URL("src/kernel.tsugi", import.meta.url),
+  );
+  let said = "";
+  const wasm = await host.buildAsync(
+    await WebAssembly.compile(
+      Deno.readFileSync(tsugi + "bootstrap/tsugi.wasm"),
+    ),
+    "kernel.tsugi",
+    host.memoryHost({
+      files: new Map([["kernel.tsugi", source]]),
+      error: (bytes) => said += new TextDecoder().decode(bytes),
+    }),
+    true,
+  );
+  if (!wasm) throw new Error(said);
+  return wasm;
+}
 
 async function gzip(bytes) {
   const stream = new Blob([bytes]).stream()
@@ -305,9 +352,19 @@ if (import.meta.main) {
     ref,
   );
   const files = new Map();
-  for (const name of ["highlight.js", "page.js", "worker.js", "style.css"]) {
-    files.set(name, Deno.readFileSync(here + "src/" + name));
-  }
+  for (
+    const name of [
+      "editor.js",
+      "highlight.js",
+      "kernel.js",
+      "notebook.js",
+      "page.js",
+      "style.css",
+      "worker.js",
+    ]
+  ) files.set(name, Deno.readFileSync(here + "src/" + name));
+  files.set("markdown.js", Deno.readFileSync(here + "lib/markdown.js"));
+  files.set("notebook.md", Deno.readFileSync(here + "src/notebook.md"));
   files.set("social.png", Deno.readFileSync(here + "src/social.png"));
   files.set("tsugi.js", Deno.readFileSync(tsugi + "host/tsugi.js"));
   files.set(
@@ -318,6 +375,7 @@ if (import.meta.main) {
     "tsugi.wasm.gz",
     await gzip(Deno.readFileSync(tsugi + "bootstrap/tsugi.wasm")),
   );
+  files.set("kernel.wasm.gz", await gzip(await kernel(tsugi)));
   // They stand in a directory named by what they hold, so that a page never
   // has some of them new and some old.
   const held = new Uint8Array(

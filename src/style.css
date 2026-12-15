@@ -293,3 +293,48 @@ th, td { padding: 0.4rem 1.25rem 0.4rem 0; border-bottom: 1px solid var(--line);
 @media (pointer: coarse) {
   .joint .program, .joint label input, .joint label textarea { font-size: 1rem; }
 }
+
+/* The notebook. */
+.notebook { max-width: 56rem; margin: 0 auto; padding: 0 1.5rem; }
+.notebook button { font: inherit; cursor: pointer; }
+.notebook > .tools { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+.notebook > .tools button { border: 1px solid var(--line); background: var(--ground); color: var(--ink); padding: 0.4rem 0.9rem; font-size: 0.9375rem; }
+.notebook > .tools button:hover { background: var(--wash); }
+.notebook > .tools .all { background: var(--link); border-color: var(--link); color: var(--ground); font-weight: 700; }
+.notebook > .tools .all:hover { background: var(--link); text-decoration: underline; }
+.notebook > .said { margin: 0.6rem 0 0; min-height: 1.65em; color: var(--quiet); font-size: 0.9375rem; }
+.notebook > .said.bad { color: var(--bad); }
+.notebook > .said input { width: 100%; font: 0.875rem var(--mono); }
+.notebook .link { border: 0; background: none; padding: 0; color: var(--link); text-decoration: underline; text-underline-offset: 0.15em; }
+.notebook .lent { margin: 0.5rem 0 1rem; padding: 0.75rem 1rem; border: 2px solid var(--link); }
+.notebook .lent .link { margin-right: 1rem; }
+.cell .joint { margin: 0; }
+.cell .joint .output { padding-bottom: 0.5rem; }
+.cell .joint .output pre:empty { display: none; }
+.cell .joint .said { margin-top: 0.25rem; text-align: right; }
+.cell .joint .output pre:empty + .said { margin-top: 0; }
+.cell .output .value { color: var(--link); font-weight: 600; }
+.cell.stale .output pre { opacity: 0.55; }
+.cell.stale .output .said::before { content: "From before. "; }
+.cell .tools { display: flex; gap: 0.25rem; }
+.cell .tools button, .cell .bar > button { border: 0; background: none; color: inherit; font: 0.8125rem system-ui, sans-serif; padding: 0.35rem 0.5rem; }
+.cell .tools button:hover, .cell .bar > button:hover { text-decoration: underline; }
+.cell .joint figcaption .tools { margin-right: -0.5rem; }
+.cell.prose { position: relative; }
+.cell .bar { display: flex; justify-content: flex-end; color: var(--quiet); }
+.cell .words > :first-child { margin-top: 0; }
+.cell .words > :last-child { margin-bottom: 0; }
+.cell .words h1 { font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem); margin-bottom: 1rem; }
+.cell .words h2 { font-size: 1.5rem; }
+.cell .words p, .cell .words ul, .cell .words ol { max-width: 42rem; }
+.cell .words .quiet { color: var(--quiet); }
+.cell textarea.words { display: block; width: 100%; min-height: 9rem; field-sizing: content; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: 0; background: var(--ground); color: var(--ink); font: 1rem/1.55 var(--mono); resize: vertical; }
+.cell [hidden] { display: none !important; }
+.add { display: flex; gap: 0.5rem; padding: 0.4rem 0; }
+.add button { border: 0; background: none; color: var(--quiet); font-size: 0.875rem; padding: 0.3rem 0.5rem; }
+.add button:first-child { margin-left: -0.5rem; }
+.add button:hover { color: var(--ink); text-decoration: underline; }
+@media (max-width: 30rem) {
+  .top { padding-inline: 1.5rem; flex-wrap: wrap; row-gap: 0.25rem; }
+  .top nav { gap: 1.1rem; font-size: 0.9375rem; }
+}

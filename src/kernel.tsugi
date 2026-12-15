@@ -1,0 +1,26 @@
+// What runs the cells of a notebook. It waits for a cell, evaluates it in a
+// World, says how that went, and waits for the next. The functions are the
+// ones kernel.js gives, under the name of a module that is no file.
+use { next():Promise<Text>, fresh():Bool, answer(ok:Bool, text:Text):Unit } from './cells.js'
+
+// A World that has read the standard library already.
+let ready():World {
+  var w = World()
+  w.eval("()")
+  w
+}
+
+var world = ready()
+var spare = ready()
+
+while true {
+  let source = await next()
+  if fresh() { world = spare }
+  match world.eval(source) {
+    .ok(.unit) => answer(true, ""),
+    .ok(value) => answer(true, value.text()),
+    .err(why) => answer(false, why),
+  }
+  // Made once the answer is given, so that nobody waits for it.
+  if fresh() { spare = ready() }
+}
