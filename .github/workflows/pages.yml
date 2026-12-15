@@ -1,6 +1,6 @@
 name: Pages
 
-# Builds the site from this repository and the commit of tsugi that
+# Builds the site from this repository and the release of tsugi that
 # tsugi.ref names, runs every example of it, and publishes it.
 on:
   push:

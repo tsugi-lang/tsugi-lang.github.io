@@ -31,13 +31,13 @@ A checkout somewhere else is named after either script.
 | `src/highlight.js` | the colors of code, for the build and the editor |
 | `build.js`, `lib/markdown.js` | makes the pages |
 | `check.js` | runs the examples as a page does |
-| `tsugi.ref` | the commit of tsugi that the published site is made from |
+| `tsugi.ref` | the release of tsugi that the published site is made from, by its tag |
 
 The tour is not here: it is
 [`documents/tour.md`](https://github.com/dankogai/tsugi/blob/main/documents/tour.md)
 of tsugi, a page for each chapter. A block of text right after a program is
-what it prints. To publish a newer tour or compiler, put the commit in
-`tsugi.ref`.
+what it prints. To publish a newer tour or compiler, put the tag
+of its release, or a commit, in `tsugi.ref`.
 
 A notebook is a Markdown file whose `tsugi` blocks are its cells. It is kept
 in the browser, and a link to one has the whole of it after the `#`, which a
