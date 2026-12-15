@@ -266,6 +266,7 @@ ${c.blocks.map((b) => render(b, link)).join("\n")}
 <button type="button" class="save">Download</button>
 <button type="button" class="open">Open…</button>
 <button type="button" class="new">New</button>
+<button type="button" class="over">Start over</button>
 <input type="file" accept=".md,.markdown,.tsugi,text/markdown,text/plain" hidden>
 </div>
 <p class="said" role="status"></p>

@@ -495,8 +495,14 @@ async function begin() {
   }
   borrowed = false;
   lent.hidden = true;
-  show(mine() ?? await (await fetch(here("notebook.md"))).text());
+  show(mine() ?? await first());
 }
+// The notebook that a visitor begins with.
+const first = async () => {
+  const answer = await fetch(here("notebook.md"));
+  if (!answer.ok) throw new Error(`${answer.status}`);
+  return await answer.text();
+};
 function leave() {
   history.replaceState(null, "", location.pathname);
   lent.hidden = true;
@@ -537,8 +543,15 @@ on("save", () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
+// Asks before the visitor's own notebook is replaced, which it is too when
+// the one on the page came by a link.
 const replace = () =>
-  borrowed || confirm("This takes the place of the notebook you have here.");
+  (borrowed && mine() === null) ||
+  confirm(
+    borrowed
+      ? "This takes the place of your own notebook, not only of this one."
+      : "This takes the place of the notebook you have here.",
+  );
 const file = main.querySelector("input[type=file]");
 on("open", () => file.click());
 file.addEventListener("change", async () => {
@@ -561,6 +574,20 @@ on("new", () => {
   leave();
   show("");
   cells[0].focus();
+});
+on("over", async () => {
+  let text;
+  try {
+    text = await first();
+  } catch {
+    say("The first notebook could not be fetched, so nothing changed.", true);
+    return;
+  }
+  if (!replace()) return;
+  borrowed = false;
+  leave();
+  show(text);
+  say("This is the notebook as it first was.");
 });
 addEventListener("hashchange", begin);
 await begin();
