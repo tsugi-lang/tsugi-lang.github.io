@@ -1,5 +1,7 @@
 name: Pages
 
+# Builds the site from this repository and the commit of tsugi that
+# tsugi.ref names, runs every example of it, and publishes it.
 on:
   push:
     branches: [main]
@@ -23,9 +25,19 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      - id: tsugi
+        run: echo "ref=$(cat tsugi.ref)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          repository: dankogai/tsugi
+          ref: ${{ steps.tsugi.outputs.ref }}
+          path: tsugi
+      - uses: denoland/setup-deno@v2
+      - run: deno run -A check.js tsugi
+      - run: deno run -A build.js tsugi
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: public
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v5

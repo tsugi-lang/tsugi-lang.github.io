@@ -1,0 +1,185 @@
+# Pet peeves, fixed one at a time.
+
+tsugi is a statically typed, garbage-collected language with unions and pattern matching. It compiles to WebAssembly, so it runs right here: change the program and press Run.
+
+```tsugi
+union Shape {
+  .circle(F64),
+  .box(F64, F64),
+}
+
+let area(s:Shape):F64 {
+  match s {
+    .circle(r) => F64::pi * r * r,
+    .box(w, h) => w * h,
+  }
+}
+
+let shapes = [Shape.box(3.0, 4.0), .circle(1.5), .box(1.0, 1.0)]
+let areas = shapes.map(area)
+
+say(`Areas: ${areas}`)
+say(`The largest is ${areas.max ?? 0.0}`)
+```
+
+```text
+Areas: [12, 7.0685834705770345, 1]
+The largest is 12
+```
+
+## The peeves
+
+### An emoji is four long
+
+A `Text` counts what a reader counts. Code points and bytes are views of it, asked for by name.
+
+```js title="JavaScript"
+"👍🏽".length  // 4
+```
+
+```python title="Python"
+len("👍🏽")  # 2
+```
+
+```tsugi
+let s = "👍🏽"
+say(s.count)
+say(s.codepoints.count)
+say(s.bytes.count)
+```
+
+```text
+1
+2
+8
+```
+
+### A regex that cuts a character in half
+
+A regular expression matches the same characters that `Text` counts, never part of one.
+
+```js title="JavaScript"
+"👍🏽!".replace(/./u, "X")
+// "X🏽!"
+```
+
+```tsugi
+say(/./.replace("👍🏽!", with: "X"))
+```
+
+```text
+X!
+```
+
+### undefined is not a function
+
+A key that may be missing gives an optional, and the compiler won't let you forget it. Take out the `?? 0` to see.
+
+```js title="JavaScript"
+const ages = { ann: 31 }
+ages.cat + 1   // NaN
+```
+
+```tsugi
+let ages = ["ann": 31, "bob": 42]
+say(ages["ann"])
+say(ages["cat"])
+say((ages["cat"] ?? 0) + 1)
+```
+
+```text
+some(31)
+nil
+1
+```
+
+### I changed b, and a changed
+
+Arrays, maps and structs are values, copied only when one of them changes. Sharing is written: `b^` is a link to `b`.
+
+```python title="Python"
+a = [1, 2, 3]
+b = a
+b.append(4)
+print(a)  # [1, 2, 3, 4]
+```
+
+```tsugi
+let main() {
+  let a = [1, 2, 3]
+  var b = a
+  b.push(4)
+  let link = b^
+  link^.push(5)
+  say(a)
+  say(b)
+}
+```
+
+```text
+[1, 2, 3]
+[1, 2, 3, 4, 5]
+```
+
+### Overflow wraps around in silence
+
+A sum that doesn't fit stops the program and says where. Wrapping is there when you mean it, as `&+`.
+
+```c title="C; Java and Go wrap too"
+INT64_MAX + 1
+// INT64_MIN, or worse
+```
+
+```tsugi
+say(I64::max &+ 1)
+say(I64::max.plusChecked(1))
+say(I64::max + 1)
+```
+
+```text
+-9223372036854775808
+err(overflow)
+main.tsugi line 3: integer overflow
+```
+
+### Compiled means no eval
+
+A `World` holds the compiler's own checker and an interpreter. A mistake in what it runs comes back as a value.
+
+```js title="JavaScript"
+const double = n => n * 2
+eval("double(1.5)")  // 3
+// and nothing checked
+```
+
+```tsugi
+var w = World()
+say(w.eval("let double(n:I64):I64 { n * 2 }"))
+say(w.eval("double(21)"))
+say(w.eval("double(1.5)"))
+say(w.eval("[1, 2][2]"))
+```
+
+```text
+ok(())
+ok(42)
+err(1:8: argument 1 of `double` must be Int64, found Float64)
+err(1:1: index out of range)
+```
+
+## Learn it here
+
+Every example in the tour is a program you can change and run in the page. Start anywhere.
+
+## Run it on your machine
+
+The compiler is itself a WebAssembly program, kept built in the repository. All it needs is [wasmtime](https://wasmtime.dev).
+
+```bash
+git clone https://github.com/dankogai/tsugi
+cd tsugi
+echo 'say("hello, world")' > hello.tsugi
+bin/tsugi run hello.tsugi
+```
+
+The [reference](reference.md) states every rule, and [the documents](README.md) have a page for each standard type.

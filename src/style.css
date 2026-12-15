@@ -1,0 +1,295 @@
+/* The mark is two halves joined by a seam, with no curve or slant in it.
+   So are the examples: a program and what it prints, and the Run button the
+   peg through both. */
+:root {
+  color-scheme: light dark;
+  --ground: #ffffff;
+  --ink: #20242e;
+  --quiet: #5a6070;
+  --line: #c8cbd6;
+  --wash: #eef0f5;
+  --link: #27407c;
+  --vermilion: #e4572e;
+  --peg: #c8431c;
+  --peg-on: #ffffff;
+  --panel: #20242e;
+  --panel-ink: #f2f3f7;
+  --panel-quiet: #a3a9bb;
+  --bad: #b3361a;
+  --seam: 5px;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --serif: Georgia, "Times New Roman", serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #12141a;
+    --ink: #e9ebf2;
+    --quiet: #a3a9bb;
+    --line: #3a4050;
+    --wash: #1a1e27;
+    --link: #a9bcf2;
+    --panel: #262b38;
+    --bad: #ff8a6a;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 1.0625rem/1.65 system-ui, sans-serif;
+}
+a { color: var(--link); text-underline-offset: 0.15em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--vermilion); outline-offset: 2px; }
+h1, h2, h3 {
+  font-family: var(--serif);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+code { font-family: var(--mono); font-size: 0.9em; }
+p code, li code, td code, h1 code, h2 code, h3 code {
+  background: var(--wash);
+  padding: 0.1em 0.3em;
+}
+h1 code, h2 code, h3 code { background: none; padding: 0; }
+pre { margin: 0; font: 0.9375rem/1.55 var(--mono); tab-size: 2; }
+pre code { font: inherit; }
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 1rem 1.5rem;
+}
+.top .name {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 1.25rem;
+  text-decoration: none;
+}
+.top .name b { color: var(--vermilion); margin-left: -0.6rem; }
+.top nav { display: flex; gap: 1.5rem; }
+.top nav a { color: var(--ink); text-decoration: none; padding: 0.35rem 0; }
+.top nav a:hover { text-decoration: underline; }
+footer {
+  max-width: 76rem;
+  margin: 5rem auto 0;
+  padding: 1.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--quiet);
+  font-size: 0.9375rem;
+}
+footer p { margin: 0.25rem 0; }
+
+/* A program, the peg, and what it prints. */
+.joint {
+  margin: 1.5rem 0 2rem;
+  display: grid;
+  gap: var(--seam);
+  min-width: 0;
+}
+.joint > * { min-width: 0; }
+.joint .code { background: var(--panel); color: var(--panel-ink); }
+.joint figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0.25rem 1.25rem;
+  color: var(--panel-quiet);
+  font: 0.8125rem var(--mono);
+}
+.joint .reset {
+  border: 0;
+  padding: 0.35rem 0.5rem;
+  margin-right: -0.5rem;
+  background: none;
+  color: var(--panel-ink);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.joint .program {
+  overflow-x: auto;
+  padding: 0.25rem 0 2rem;
+  display: grid;
+}
+.joint .program code, .joint .program textarea {
+  grid-area: 1 / 1;
+  min-width: 100%;
+  width: max-content;
+  margin: 0;
+  padding: 0 1.25rem;
+  white-space: pre;
+}
+.joint .program textarea {
+  width: 100%;
+  border: 0;
+  resize: none;
+  overflow: hidden;
+  background: none;
+  color: transparent;
+  caret-color: var(--panel-ink);
+  font: inherit;
+  letter-spacing: inherit;
+  outline: none;
+}
+.joint .program textarea::selection { background: #5a77c266; color: transparent; }
+.joint .code:focus-within { box-shadow: inset 4px 0 var(--vermilion); }
+.joint .output {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--wash);
+  padding: 1.75rem 1.25rem 0.75rem;
+}
+.joint .run {
+  position: absolute;
+  left: 1.25rem;
+  top: 0;
+  translate: 0 calc(-50% - var(--seam) / 2);
+  min-width: 6rem;
+  border: 0;
+  /* The seam goes around the peg too. */
+  outline: var(--seam) solid var(--ground);
+  padding: 0.55rem 1.5rem;
+  background: var(--peg);
+  color: var(--peg-on);
+  font: 700 1rem/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+.joint .run:hover { background: #a93513; }
+.joint .run:focus-visible { box-shadow: inset 0 0 0 3px var(--peg-on); }
+.joint .running .run, .joint.running .run { background: var(--ink); color: var(--ground); }
+.joint .output pre {
+  overflow: auto;
+  max-height: 24rem;
+  min-height: 1.55em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.joint .output .error { color: var(--bad); }
+.joint .said {
+  margin: 0.5rem 0 0;
+  min-height: 1.5em;
+  color: var(--quiet);
+  font-size: 0.875rem;
+}
+.joint .said.bad { color: var(--bad); }
+.joint label { display: block; color: var(--quiet); font-size: 0.875rem; margin-bottom: 0.75rem; }
+.joint label input, .joint label textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 0.9375rem/1.5 var(--mono);
+}
+@media (min-width: 60rem) {
+  .joint.wide { grid-template-columns: 3fr 2fr; }
+  .joint.wide .output { padding: 2.75rem 1.5rem 0.75rem 4.5rem; }
+  .joint.wide .run {
+    left: 0;
+    top: 50%;
+    translate: calc(-50% - var(--seam) / 2) -50%;
+    padding-block: 0.9rem;
+  }
+}
+
+.comment { color: #a0a7bb; }
+.keyword { color: #f2b84b; }
+.type { color: #8bbcf5; }
+.string { color: #8fdc9b; }
+.number { color: #f39b7c; }
+.call { color: #ffffff; }
+
+/* Code of another language, or of a shell: only to read. */
+.snippet { margin: 1rem 0; background: var(--wash); }
+.snippet .title { padding: 0.5rem 1rem 0; color: var(--quiet); font-size: 0.8125rem; }
+.snippet pre { overflow-x: auto; padding: 0.6rem 1rem 0.75rem; }
+.snippet span { color: inherit; }
+.snippet .comment { color: var(--quiet); }
+
+.table { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 0.9375rem; }
+th, td { padding: 0.4rem 1.25rem 0.4rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* The front page. */
+.front { max-width: 76rem; margin: 0 auto; padding: 0 1.5rem; }
+.hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  column-gap: 4rem;
+  padding-top: 2rem;
+}
+.hero h1 { margin: 0; font-size: clamp(2.4rem, 1.4rem + 4vw, 4.25rem); line-height: 1.06; letter-spacing: -0.02em; }
+.hero .words p { max-width: 38rem; font-size: 1.1875rem; line-height: 1.55; }
+.hero .mark { display: none; }
+.hero .joint { grid-column: 1 / -1; margin-top: 2rem; }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
+.go .first { background: var(--link); color: var(--ground); padding: 0.6rem 1.25rem; font-weight: 700; text-decoration: none; }
+.go .first:hover { text-decoration: underline; }
+@media (min-width: 60rem) {
+  .hero { grid-template-columns: 1fr auto; padding-top: 3rem; }
+  .hero .mark { display: block; width: 15rem; height: 15rem; }
+}
+.peeves { margin-top: 4rem; }
+.peeves article { padding: 3rem 0 2.5rem; border-top: 1px solid var(--line); display: grid; column-gap: 3rem; align-items: start; }
+.peeves article > * { min-width: 0; }
+.peeves h3 { margin: 0; font-size: 1.75rem; }
+.peeves .joint { margin: 0.5rem 0 0; }
+@media (min-width: 60rem) {
+  .peeves article { grid-template-columns: 5fr 7fr; }
+}
+.learn, .get { border-top: 1px solid var(--line); padding: 3rem 0 1.5rem; }
+.learn h2, .get h2 { margin: 0; font-size: 2rem; }
+.learn p, .get p { max-width: 40rem; }
+.get .snippet { max-width: 40rem; }
+.chapters { list-style: none; margin: 0; padding: 0; }
+.learn .chapters { columns: 15rem; column-gap: 2rem; margin-top: 1.5rem; }
+.chapters a { display: block; padding: 0.3rem 0; }
+
+/* A chapter of the tour. */
+.tour { max-width: 76rem; margin: 0 auto; padding: 0 1.5rem; }
+.tour main { min-width: 0; max-width: 50rem; }
+.tour main > p, .tour main > ul, .tour main > ol { max-width: 42rem; }
+.tour h1 { font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem); margin: 1.5rem 0 1rem; }
+.tour h2 { font-size: 1.5rem; margin: 2.5rem 0 0.75rem; }
+.tour li { margin-bottom: 0.4rem; }
+.tour summary { padding: 0.6rem 0; cursor: pointer; color: var(--quiet); }
+.tour > nav > .chapters { display: none; }
+.tour .chapters a { text-decoration: none; color: var(--quiet); font-size: 0.9375rem; }
+.tour .chapters a code { background: none; padding: 0; }
+.tour .chapters a:hover { color: var(--ink); text-decoration: underline; }
+.tour .chapters a[aria-current] { color: var(--ink); font-weight: 700; }
+.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3.5rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+.pager a { font-family: var(--serif); font-size: 1.1875rem; font-weight: 700; }
+.pager a[rel=next] { text-align: right; }
+.pager a span { display: block; color: var(--quiet); font: 0.875rem system-ui, sans-serif; }
+@media (min-width: 60rem) {
+  .tour { display: grid; grid-template-columns: 14rem minmax(0, 1fr); column-gap: 4rem; }
+  .tour > nav { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding: 1.5rem 0.25rem; }
+  .tour > nav details { display: none; }
+  .tour > nav > .chapters { display: block; }
+}
+.lost { max-width: 40rem; margin: 4rem auto; padding: 0 1.5rem; }
+
+/* So that a phone does not zoom in on what is typed in. */
+@media (pointer: coarse) {
+  .joint .program, .joint label input, .joint label textarea { font-size: 1rem; }
+}
