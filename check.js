@@ -2,8 +2,9 @@
 // prints with what the page says:
 //
 //   deno run -A check.js [CHECKOUT]     ../tsugi unless it says
-import { kernel, site } from "./build.js";
+import { japanese, kernel, site } from "./build.js";
 import { blocks } from "./lib/markdown.js";
+import { known } from "./src/words.js";
 
 const here = new URL(".", import.meta.url).pathname;
 const tsugi = (Deno.args[0] ?? here + "../tsugi").replace(/\/?$/, "/");
@@ -17,9 +18,43 @@ const pages = site(
   Deno.readTextFileSync(tsugi + "documents/tour.md"),
   Deno.readTextFileSync(here + "src/front.md"),
   "main",
+  japanese(),
 );
 const encoder = new TextEncoder();
 let bad = 0, ran = 0, unsaid = 0;
+
+// What the pages say is all there in Japanese.
+const asking =
+  /\b(?:t|failed|whyNot)\(\s*(?:[^"()]*[?,]\s*)?("(?:[^"\\]|\\.)*")(?:\s*:\s*("(?:[^"\\]|\\.)*"))?/g;
+for (
+  const name of [
+    "build.js",
+    ...["page", "editor", "notebook", "worker", "kernel"]
+      .map((n) => `src/${n}.js`),
+  ]
+) {
+  for (
+    const [, ...asked] of Deno.readTextFileSync(here + name).matchAll(asking)
+  ) {
+    for (const words of asked.filter(Boolean).map((w) => JSON.parse(w))) {
+      if (known(words)) continue;
+      bad++;
+      console.log(`FAIL ${name}: not in Japanese: ${words}`);
+    }
+  }
+}
+
+// The build sees that the tour in Japanese has the headings and the code of
+// the English one, but not whether its words still say the same.
+const ref = Deno.readTextFileSync(here + "tsugi.ref").trim();
+const of = japanese().tour.match(/^<!-- .* of tsugi (\S+) -->/)?.[1];
+if (of !== ref) {
+  console.log(
+    `NOTE src/ja/tour.md is of tsugi ${of}, and the site of ${ref}: see what changed in documents/tour.md`,
+  );
+}
+
+const once = new Set(); // what has run: most programs are the same in both
 for (const page of pages) {
   const left = page.body.replace(/<(pre|code)\b[\s\S]*?<\/\1>/g, "")
     .match(/\]\(|\*\*|```|^\|.*/m);
@@ -29,6 +64,9 @@ for (const page of pages) {
   }
   const others = page.programs.filter((p) => !p.runs);
   for (const p of page.programs.filter((p) => p.runs)) {
+    const all = JSON.stringify([p, others.map((o) => o.code)]);
+    if (once.has(all)) continue;
+    once.add(all);
     let said = "", out = "";
     const write = (bytes) => {
       said += new TextDecoder().decode(bytes);
@@ -76,8 +114,13 @@ for (const page of pages) {
 
 // The notebook that a visitor begins with, its cells run in turn by the
 // program that runs them in the page. One of them is wrong on purpose.
-const cells = blocks(Deno.readTextFileSync(here + "src/notebook.md"))
-  .filter((b) => b.kind === "code" && b.lang === "tsugi").map((b) => b.code);
+const cellsOf = (text) =>
+  blocks(text).filter((b) => b.kind === "code" && b.lang === "tsugi")
+    .map((b) => b.code);
+const notebooks = [
+  cellsOf(Deno.readTextFileSync(here + "src/notebook.md")),
+  cellsOf(japanese().notebook),
+];
 const WRONG = "fib(2.5)";
 async function notebook(cells, fresh = () => false) {
   const answers = [];
@@ -103,10 +146,12 @@ async function notebook(cells, fresh = () => false) {
   });
   return answers;
 }
-for (const [k, a] of (await notebook(cells)).entries()) {
-  if (a.ok !== (cells[k].trim() !== WRONG)) {
-    bad++;
-    console.log(`FAIL notebook: ${cells[k]}\n${a.text}`);
+for (const cells of notebooks) {
+  for (const [k, a] of (await notebook(cells)).entries()) {
+    if (a.ok !== (cells[k].trim() !== WRONG)) {
+      bad++;
+      console.log(`FAIL notebook: ${cells[k]}\n${a.text}`);
+    }
   }
 }
 // A new World, when it is asked for, has nothing of the one before.
@@ -121,6 +166,6 @@ if (got !== "|1||2||2\n2" || !again.every((a) => a.ok)) {
 }
 
 console.log(
-  `${cells.length} cells and ${ran} programs run, ${unsaid} with nothing to compare, ${bad} bad`,
+  `${notebooks.flat().length} cells and ${ran} programs run, ${unsaid} with nothing to compare, ${bad} bad`,
 );
 Deno.exit(bad ? 1 : 0);

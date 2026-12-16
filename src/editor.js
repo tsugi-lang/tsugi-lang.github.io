@@ -1,13 +1,14 @@
 // What the pages with programs to edit share: the editor, and the fetching of
 // a program for the browser to run.
 import { pieces } from "./highlight.js";
+import { t } from "./words.js";
 
 export const here = (name) => new URL(name, import.meta.url);
 
 // A program of the site, which is kept compressed, as a module.
 export async function fetched(name) {
   const answer = await fetch(here(name));
-  if (!answer.ok) throw new Error(`the server says ${answer.status}`);
+  if (!answer.ok) throw new Error(t("the server says {0}", answer.status));
   let bytes = await answer.arrayBuffer();
   const head = new Uint8Array(bytes, 0, 2);
   // Some servers undo the gzip themselves.
@@ -25,8 +26,8 @@ export const whyNot = (
   needs = "WebAssembly GC, as in Chrome 119, Firefox 120 and Safari 18.2",
 ) =>
   e instanceof WebAssembly.CompileError
-    ? `This browser is too old for this: it needs ${needs}, or later.`
-    : `The program could not be fetched: ${e.message}.`;
+    ? t("This browser is too old for this: it needs {0}, or later.", t(needs))
+    : t("The program could not be fetched: {0}.", e.message);
 
 export const ms = (t) => t < 10 ? `${t.toFixed(1)} ms` : `${Math.round(t)} ms`;
 

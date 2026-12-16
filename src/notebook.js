@@ -8,6 +8,7 @@
 // cells above it as they are now, and nothing else.
 import { editor, fetched, here, ms, paint, whyNot } from "./editor.js";
 import { blocks, html } from "./markdown.js";
+import { language, t } from "./words.js";
 
 const MINE = "tsugi.notebook";
 const main = document.querySelector(".notebook");
@@ -47,13 +48,16 @@ function changed() {
 
 function codeCell(source = "", before = "") {
   const pre = make("pre", "program", make("code"));
-  pre.dataset.name = "Code";
+  pre.dataset.name = t("Code");
   paint(pre.firstChild, source);
-  const run = button("Run", () => cell.busy ? stop("Stopped.") : want(cell));
+  const run = button(
+    t("Run"),
+    () => cell.busy ? stop(t("Stopped.")) : want(cell),
+  );
   run.className = "run";
   const out = make("pre");
   out.tabIndex = 0;
-  out.setAttribute("aria-label", "Output");
+  out.setAttribute("aria-label", t("Output"));
   const took = make("p", "said");
   const caption = make("figcaption", "", make("span", "", "tsugi"));
   const figure = make(
@@ -85,7 +89,7 @@ function codeCell(source = "", before = "") {
     },
     begin(words) {
       this.busy = true;
-      run.textContent = "Stop";
+      run.textContent = t("Stop");
       figure.classList.add("running");
       this.node.classList.remove("stale");
       took.textContent = words;
@@ -96,7 +100,7 @@ function codeCell(source = "", before = "") {
     end(words, bad = false) {
       this.busy = false;
       this.wrote = true;
-      run.textContent = "Run";
+      run.textContent = t("Run");
       figure.classList.remove("running");
       took.textContent = words;
       took.classList.toggle("bad", bad);
@@ -132,9 +136,9 @@ const safe = (to) => /^https?:\/\//.test(to) ? to : "#";
 function wordsCell(source = "") {
   const shown = make("div", "words");
   const area = make("textarea", "words");
-  area.setAttribute("aria-label", "Words, in Markdown");
+  area.setAttribute("aria-label", t("Words, in Markdown"));
   area.value = source;
-  const edit = button("Edit", () => cell.edit(area.hidden));
+  const edit = button(t("Edit"), () => cell.edit(area.hidden));
   const bar = make("div", "bar", edit);
   const cell = {
     kind: "words",
@@ -146,7 +150,7 @@ function wordsCell(source = "") {
     edit(on) {
       area.hidden = !on;
       shown.hidden = on;
-      edit.textContent = on ? "Done" : "Edit";
+      edit.textContent = on ? t("Done") : t("Edit");
       if (on) area.focus();
       else show();
     },
@@ -159,7 +163,7 @@ function wordsCell(source = "") {
       return make("div", "snippet", make("pre", "", code)).outerHTML;
     }).join("\n");
     if (area.value.trim() === "") {
-      shown.append(make("p", "quiet", "Nothing is written here yet."));
+      shown.append(make("p", "quiet", t("Nothing is written here yet.")));
     }
   };
   area.addEventListener("input", changed);
@@ -189,15 +193,15 @@ function tools(cell) {
     place();
   };
   const remove = () => {
-    if (cell.busy) stop("Stopped.");
+    if (cell.busy) stop(t("Stopped."));
     const at = cells.indexOf(cell);
     cells.splice(at, 1);
     place();
-    const undo = button("Put it back", () => {
+    const undo = button(t("Put it back"), () => {
       insert(cell, Math.min(at, cells.length));
       say("");
     }, "link");
-    say("The cell is deleted. ", false, undo);
+    say(t("The cell is deleted. "), false, undo);
   };
   const named = (words, name, what) => {
     const it = button(words, what);
@@ -208,9 +212,9 @@ function tools(cell) {
   return make(
     "span",
     "tools",
-    named("↑", "Move the cell up", () => move(-1)),
-    named("↓", "Move the cell down", () => move(1)),
-    named("Delete", "Delete the cell", remove),
+    named("↑", t("Move the cell up"), () => move(-1)),
+    named("↓", t("Move the cell down"), () => move(1)),
+    named(t("Delete"), t("Delete the cell"), remove),
   );
 }
 
@@ -220,8 +224,8 @@ function place() {
     make(
       "div",
       "add",
-      button("+ Code", () => insert(codeCell(), at).focus()),
-      button("+ Words", () => insert(wordsCell(), at).focus()),
+      button(t("+ Code"), () => insert(codeCell(), at).focus()),
+      button(t("+ Words"), () => insert(wordsCell(), at).focus()),
     );
   const focused = document.activeElement;
   list.replaceChildren(
@@ -284,7 +288,7 @@ async function work() {
 async function run(cell, fresh) {
   const source = cell.source;
   const answer = new Promise((resolve) => answered = resolve);
-  cell.begin(program ? "Running…" : "Fetching what runs the cells…");
+  cell.begin(program ? t("Running…") : t("Fetching what runs the cells…"));
   const waiting = [];
   const show = () => {
     for (const { text, error } of waiting.splice(0)) {
@@ -313,7 +317,7 @@ async function run(cell, fresh) {
   }
   if (!kernel) {
     kernel = new Worker(here("kernel.js"), { type: "module" });
-    kernel.onerror = (e) => stop(e.message || "The worker failed.", true);
+    kernel.onerror = (e) => stop(e.message || t("The worker failed."), true);
     kernel.postMessage({ kernel: program });
   }
   let clean = false;
@@ -322,7 +326,7 @@ async function run(cell, fresh) {
     clean = true;
   };
   kernel.onmessage = ({ data }) => {
-    if (data.failed) stop(data.failed, true);
+    if (data.failed) stop(t(data.failed), true);
     else if (data.answer) answered?.(data.answer);
     else if (waiting.push(data) === 1) {
       requestAnimationFrame(() => {
@@ -405,7 +409,7 @@ function markdown(outputs) {
 }
 
 function show(text) {
-  if (working) stop("Stopped.");
+  if (working) stop(t("Stopped."));
   done = [];
   cells = read(text).map((c) =>
     c.kind === "words" ? wordsCell(c.source) : codeCell(c.source, c.output)
@@ -417,6 +421,7 @@ function show(text) {
 // ---- Keeping, sharing and opening ----
 
 let borrowed = false; // whether the notebook came by a link
+let untouched; // what it has of its own when it is the first notebook
 let timer;
 function keep() {
   if (borrowed) return;
@@ -427,9 +432,13 @@ function keepNow() {
   clearTimeout(timer);
   if (borrowed) return;
   try {
-    localStorage.setItem(MINE, markdown(true));
+    // One that is as it first was is not kept: another time it may be
+    // another, or in another language.
+    const now = markdown(true);
+    if (now === untouched) localStorage.removeItem(MINE);
+    else localStorage.setItem(MINE, now);
   } catch {
-    say("This browser keeps nothing here: download the notebook.", true);
+    say(t("This browser keeps nothing here: download the notebook."), true);
   }
 }
 addEventListener("pagehide", keepNow);
@@ -472,16 +481,17 @@ async function begin() {
       borrowed = true;
       show(text);
       lent.replaceChildren(
-        "This notebook came by a link, and nothing in it has run. " +
-          "Your own is as you left it. ",
-        button("Keep this one instead of mine", () => {
+        t(
+          "This notebook came by a link, and nothing in it has run. Your own is as you left it. ",
+        ),
+        button(t("Keep this one instead of mine"), () => {
           borrowed = false;
           keepNow();
           leave();
-          say("It is yours now.");
+          say(t("It is yours now."));
         }, "link"),
         " ",
-        button("Go to mine", async () => {
+        button(t("Go to mine"), async () => {
           borrowed = false;
           leave();
           await begin();
@@ -490,19 +500,25 @@ async function begin() {
       lent.hidden = false;
       return;
     } catch {
-      say("The link is broken, so here is your own notebook.", true);
+      say(t("The link is broken, so here is your own notebook."), true);
     }
   }
   borrowed = false;
   lent.hidden = true;
-  show(mine() ?? await first());
+  const kept = mine();
+  if (kept !== null) show(kept);
+  else showFirst(await first());
 }
 // The notebook that a visitor begins with.
 const first = async () => {
-  const answer = await fetch(here("notebook.md"));
+  const answer = await fetch(here(`notebook.${language}.md`));
   if (!answer.ok) throw new Error(`${answer.status}`);
   return await answer.text();
 };
+function showFirst(text) {
+  show(text);
+  untouched = markdown(true);
+}
 function leave() {
   history.replaceState(null, "", location.pathname);
   lent.hidden = true;
@@ -520,13 +536,13 @@ on("share", async () => {
   )}`;
   try {
     await navigator.clipboard.writeText(url);
-    say("The link is copied. The notebook is in the link itself.");
+    say(t("The link is copied. The notebook is in the link itself."));
   } catch {
     const field = make("input");
     field.value = url;
     field.readOnly = true;
-    field.setAttribute("aria-label", "The link");
-    say("Copy this link: ", false, field);
+    field.setAttribute("aria-label", t("The link"));
+    say(t("Copy this link: "), false, field);
     field.select();
   }
 });
@@ -549,8 +565,8 @@ const replace = () =>
   (borrowed && mine() === null) ||
   confirm(
     borrowed
-      ? "This takes the place of your own notebook, not only of this one."
-      : "This takes the place of the notebook you have here.",
+      ? t("This takes the place of your own notebook, not only of this one.")
+      : t("This takes the place of the notebook you have here."),
   );
 const file = main.querySelector("input[type=file]");
 on("open", () => file.click());
@@ -566,7 +582,7 @@ file.addEventListener("change", async () => {
       ? "```tsugi\n" + text.trimEnd() + "\n```\n"
       : text,
   );
-  say(`${chosen.name} is open.`);
+  say(t("{0} is open.", chosen.name));
 });
 on("new", () => {
   if (!replace()) return;
@@ -580,14 +596,17 @@ on("over", async () => {
   try {
     text = await first();
   } catch {
-    say("The first notebook could not be fetched, so nothing changed.", true);
+    say(
+      t("The first notebook could not be fetched, so nothing changed."),
+      true,
+    );
     return;
   }
   if (!replace()) return;
   borrowed = false;
   leave();
-  show(text);
-  say("This is the notebook as it first was.");
+  showFirst(text);
+  say(t("This is the notebook as it first was."));
 });
 addEventListener("hashchange", begin);
 await begin();

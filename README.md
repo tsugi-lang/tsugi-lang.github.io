@@ -28,8 +28,10 @@ A checkout somewhere else is named after either script.
 | `src/editor.js` | the editor of both |
 | `src/notebook.js`, `src/notebook.md` | the notebook, and the one a visitor begins with |
 | `src/kernel.tsugi`, `src/kernel.js` | runs the cells of a notebook: a program in tsugi that evaluates them in a [`World`](https://github.com/dankogai/tsugi/blob/main/documents/World.md), and the worker it runs in |
+| `src/ja/` | the words of the front page, the tour and the notebook in Japanese |
+| `src/words.js` | what the buttons and the notices say, in both languages |
 | `src/highlight.js` | the colors of code, for the build and the editor |
-| `build.js`, `lib/markdown.js` | makes the pages |
+| `build.js`, `lib/markdown.js`, `lib/pair.js` | makes the pages |
 | `check.js` | runs the examples as a page does |
 | `tsugi.ref` | the release of tsugi that the published site is made from, by its tag |
 
@@ -38,6 +40,13 @@ The tour is not here: it is
 of tsugi, a page for each chapter. A block of text right after a program is
 what it prints. To publish a newer tour or compiler, put the tag
 of its release, or a commit, in `tsugi.ref`.
+
+The pages in Japanese are under `/ja/`, at the addresses of the English ones.
+A file in `src/ja/` follows the English page heading by heading and example by
+example, or the build fails. An empty block of code there is the one that
+stands in the same place in English; one that is written out may have comments
+of its own. The first line of `src/ja/tour.md` says which release of the tour it
+was made from, and `check.js` gives a note when the site is of another.
 
 A notebook is a Markdown file whose `tsugi` blocks are its cells. It is kept
 in the browser, and a link to one has the whole of it after the `#`, which a

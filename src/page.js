@@ -2,6 +2,7 @@
 // <figure class="joint"> that reads as it is without this: a program, and
 // what it prints.
 import { editor, fetched, here, ms, whyNot } from "./editor.js";
+import { t } from "./words.js";
 
 // The compiler, fetched once, when an example is first touched or run.
 let compiler;
@@ -46,7 +47,7 @@ function example(figure) {
   const ended = () => {
     running = undefined;
     figure.classList.remove("running");
-    run.textContent = "Run";
+    run.textContent = t("Run");
   };
   const stop = (why, bad) => {
     worker?.terminate();
@@ -55,11 +56,11 @@ function example(figure) {
     ended();
   };
   const start = async () => {
-    running?.stop("Stopped.");
+    running?.stop(t("Stopped."));
     const mine = running = { stop };
     figure.classList.add("running");
-    run.textContent = "Stop";
-    say("Fetching the compiler…");
+    run.textContent = t("Stop");
+    say(t("Fetching the compiler…"));
     let module;
     try {
       module = await theCompiler();
@@ -70,7 +71,7 @@ function example(figure) {
       return;
     }
     if (running !== mine) return;
-    say("Building…");
+    say(t("Building…"));
     let fresh = true;
     const waiting = [];
     // What is written is shown once a frame, however often it is written.
@@ -92,7 +93,7 @@ function example(figure) {
     let built;
     worker ??= new Worker(here("worker.js"), { type: "module" });
     worker.onerror = (e) => {
-      if (running === mine) stop(e.message || "The worker failed.", true);
+      if (running === mine) stop(e.message || t("The worker failed."), true);
     };
     worker.onmessage = ({ data }) => {
       if (running !== mine) return;
@@ -102,19 +103,25 @@ function example(figure) {
       }
       if (data.built) {
         built = data.built;
-        say("Running…");
+        say(t("Running…"));
         return;
       }
       show();
-      if (data.refused) say("It does not compile.", true);
+      if (data.refused) say(t("It does not compile."), true);
       else if (data.failed) {
-        stop(data.failed, true);
+        stop(t(data.failed), true);
         return;
       } else {
         const { status } = data.done;
         say(
-          `Built in ${ms(built.ms)}, ran in ${ms(data.done.ms)}` +
-            (status === 0 ? "." : `, and ended with status ${status}.`),
+          t(
+            status === 0
+              ? "Built in {0}, ran in {1}."
+              : "Built in {0}, ran in {1}, and ended with status {2}.",
+            ms(built.ms),
+            ms(data.done.ms),
+            status,
+          ),
           status !== 0,
         );
       }
@@ -133,7 +140,7 @@ function example(figure) {
   };
   run.hidden = false;
   run.addEventListener("click", () => {
-    if (figure.classList.contains("running")) stop("Stopped.");
+    if (figure.classList.contains("running")) stop(t("Stopped."));
     else start();
   });
   figure.addEventListener("keydown", (e) => {

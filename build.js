@@ -4,8 +4,12 @@
 //
 // From the checkout come the tour, documents/tour.md, a page for each of its
 // chapters; the compiler; the host that runs a program; and the pictures.
+// The pages in Japanese are under /ja/, at the addresses that the English
+// ones have: their words are in src/ja/ and src/words.js.
 import { blocks, escapeHtml, html, inline, slug } from "./lib/markdown.js";
+import { paired } from "./lib/pair.js";
 import { pieces } from "./src/highlight.js";
+import { speaker } from "./src/words.js";
 
 const REPO = "https://github.com/dankogai/tsugi";
 const SITE = "https://tsugi-lang.github.io";
@@ -22,24 +26,30 @@ const colored = (code, lang) =>
   ).join("");
 
 // A program and what it prints. `expected` is undefined where nobody says.
-function figure({ name, code, expected, given = {}, runs, wide }) {
+function figure({ name, code, expected, given = {}, runs, wide }, t) {
   const field = given.args === undefined ? "" : `
-<label>Arguments <input class="args" type="text" value="${
+<label>${t("Arguments")} <input class="args" type="text" value="${
     escapeHtml(given.args)
   }" spellcheck="false" autocapitalize="off" autocorrect="off"></label>`;
   const input = given.input === undefined ? "" : `
-<label>Standard input <textarea class="input" rows="2" spellcheck="false">${
+<label>${
+    t("Standard input")
+  } <textarea class="input" rows="2" spellcheck="false">${
     escapeHtml(given.input)
   }</textarea></label>`;
   return `<figure class="joint${wide ? " wide" : ""}">
 <div class="code"><figcaption>${escapeHtml(name)}` +
-    `<button class="reset" type="button" hidden>Reset</button></figcaption>
+    `<button class="reset" type="button" hidden>${
+      t("Reset")
+    }</button></figcaption>
 <pre class="program" data-name="${escapeHtml(name)}"><code>${
       colored(code, "tsugi")
     }\n</code></pre></div>` + (!runs ? "" : `
 <div class="output">${field}${input}
-<button class="run" type="button" hidden>Run</button>
-<pre tabindex="0" aria-label="Output">${escapeHtml(expected ?? "")}</pre>
+<button class="run" type="button" hidden>${t("Run")}</button>
+<pre tabindex="0" aria-label="${t("Output")}">${
+      escapeHtml(expected ?? "")
+    }</pre>
 <p class="said" role="status"></p></div>`) + `
 </figure>`;
 }
@@ -89,20 +99,19 @@ function gather(all, given = []) {
   return out;
 }
 
-const render = (b, link) =>
+const render = (b, link, t) =>
   b.kind === "program"
-    ? figure(b)
+    ? figure(b, t)
     : b.kind === "code"
     ? snippet(b)
     : html(b, link);
 
 // The chapters of the tour: { name, slug, blocks }.
-function chapters(tour) {
-  const all = blocks(tour);
+function chapters(all) {
   const out = [];
   for (const b of all) {
     if (b.kind === "heading" && b.level === 2) {
-      out.push({ name: b.text, slug: slug(b.text), blocks: [] });
+      out.push({ name: b.text, slug: b.id ?? slug(b.text), blocks: [] });
     } else if (out.length > 0) {
       out[out.length - 1].blocks.push(
         b.kind === "heading" ? { ...b, level: b.level - 1 } : b,
@@ -114,20 +123,35 @@ function chapters(tour) {
 }
 
 // The site: its pages by path, each the HTML that stands in <main>, and
-// their programs, for check.js.
-export function site(tour, front, ref) {
+// their programs, for check.js. `ja` has the words of both in Japanese.
+export function site(tour, front, ref, ja) {
+  const english = pagesIn("en", blocks(tour), blocks(front), ref);
+  const japanese = pagesIn(
+    "ja",
+    paired(ja.tour, tour, "src/ja/tour.md"),
+    paired(ja.front, front, "src/ja/front.md"),
+    ref,
+  );
+  return [...english, ...japanese];
+}
+
+function pagesIn(lang, tour, front, ref) {
+  const t = speaker(lang);
+  const base = lang === "en" ? "" : "/" + lang;
   const all = chapters(tour);
   const places = new Map(); // what each #name of the tour is on
   for (const c of all) {
-    places.set(c.slug, `/tour/${c.slug}/`);
+    places.set(c.slug, `${base}/tour/${c.slug}/`);
     for (const b of c.blocks) {
       if (b.kind === "heading") {
-        places.set(slug(b.text), `/tour/${c.slug}/#${slug(b.text)}`);
+        const id = b.id ?? slug(b.text);
+        places.set(id, `${base}/tour/${c.slug}/#${id}`);
       }
     }
   }
   const link = (to) => {
-    if (/^(https?:|\/)/.test(to)) return to;
+    if (to.startsWith("/")) return base + to;
+    if (/^https?:/.test(to)) return to;
     if (to.startsWith("#")) {
       const at = places.get(to.slice(1));
       if (!at) throw new Error("no place in the tour called " + to);
@@ -139,17 +163,11 @@ export function site(tour, front, ref) {
   const pages = [];
 
   // The front page.
-  const f = gather(blocks(front));
-  const at = (name) => {
-    const i = f.findIndex((b) => b.kind === "heading" && b.text === name);
-    if (i < 0) throw new Error("front.md has no " + name);
-    return i;
-  };
-  const [peeves, learn, get] = [
-    at("The peeves"),
-    at("Learn it here"),
-    at("Run it on your machine"),
-  ];
+  const f = gather(front);
+  // Its parts: the peeves, where to learn it, and how to get it.
+  const [peeves, learn, get] = f.flatMap((b, i) =>
+    b.kind === "heading" && b.level === 2 ? [i] : []
+  );
   const hero = f.slice(0, peeves);
   const list = [];
   for (const b of f.slice(peeves + 1, learn)) {
@@ -159,17 +177,19 @@ export function site(tour, front, ref) {
   const contents = (here) =>
     `<ol class="chapters">\n${
       all.map((c) =>
-        `<li><a href="/tour/${c.slug}/"${
+        `<li><a href="${base}/tour/${c.slug}/"${
           c.slug === here ? ' aria-current="page"' : ""
         }>${inline(c.name, link)}</a></li>`
       ).join("\n")
     }\n</ol>`;
   const program = hero.find((b) => b.kind === "program");
   pages.push({
-    path: "/",
-    title: "tsugi, a programming language",
-    about:
+    lang,
+    path: base + "/",
+    title: t("tsugi, a programming language"),
+    about: t(
       "A statically typed, garbage-collected language with unions and pattern matching, compiled to WebAssembly. Try it in the page.",
+    ),
     programs: f.filter((b) => b.kind === "program"),
     body: `<main class="front">
 <section class="hero">
@@ -180,14 +200,16 @@ ${
         html(b, link)
       ).join("\n")
     }
-<p class="go"><a class="first" href="/tour/${all[0].slug}/">Take the tour</a>
-<a href="${REPO}">Get it on GitHub</a></p>
+<p class="go"><a class="first" href="${base}/tour/${all[0].slug}/">${
+      t("Take the tour")
+    }</a>
+<a href="${REPO}">${t("Get it on GitHub")}</a></p>
 </div>
 <img class="mark" src="/a/tsugi-icon.svg" alt="" width="240" height="240">
-${figure({ ...program, wide: true })}
+${figure({ ...program, wide: true }, t)}
 </section>
 <section class="peeves">
-<h2 class="unseen">What tsugi fixes</h2>
+<h2 class="unseen">${t("What tsugi fixes")}</h2>
 ${
       list.map((part) => {
         const theirs = part.filter((b) => b.kind === "code");
@@ -200,17 +222,17 @@ ${
 ${words.map((b) => html(b, link)).join("\n")}
 ${theirs.map(snippet).join("\n")}
 </div>
-${ours.map(figure).join("\n")}
+${ours.map((b) => figure(b, t)).join("\n")}
 </article>`;
       }).join("\n")
     }
 </section>
 <section class="learn">
-${f.slice(learn, get).map((b) => render(b, link)).join("\n")}
+${f.slice(learn, get).map((b) => render(b, link, t)).join("\n")}
 ${contents()}
 </section>
 <section class="get">
-${f.slice(get).map((b) => render(b, link)).join("\n")}
+${f.slice(get).map((b) => render(b, link, t)).join("\n")}
 </section>
 </main>`,
   });
@@ -218,34 +240,37 @@ ${f.slice(get).map((b) => render(b, link)).join("\n")}
   // The tour.
   all.forEach((c, i) => {
     const [before, after] = [all[i - 1], all[i + 1]];
+    const name = c.name.replace(/`/g, "");
     pages.push({
-      path: `/tour/${c.slug}/`,
-      title: `${c.name.replace(/`/g, "")} · A tour of tsugi`,
-      about: `${
-        c.name.replace(/`/g, "")
-      }: a chapter of the tour of tsugi, whose examples run in the page.`,
+      lang,
+      path: `${base}/tour/${c.slug}/`,
+      title: t("{0} · A tour of tsugi", name),
+      about: t(
+        "{0}: a chapter of the tour of tsugi, whose examples run in the page.",
+        name,
+      ),
       programs: c.blocks.filter((b) => b.kind === "program"),
       body: `<div class="tour">
-<nav aria-label="The tour"><details><summary>The tour: ${
-        inline(c.name, link)
+<nav aria-label="${t("The tour")}"><details><summary>${
+        t("The tour: {0}", inline(c.name, link))
       }</summary>
 ${contents(c.slug)}
 </details>
 ${contents(c.slug)}</nav>
 <main>
 <h1>${inline(c.name, link)}</h1>
-${c.blocks.map((b) => render(b, link)).join("\n")}
-<nav class="pager" aria-label="Chapters">${
+${c.blocks.map((b) => render(b, link, t)).join("\n")}
+<nav class="pager" aria-label="${t("Chapters")}">${
         before
-          ? `<a rel="prev" href="/tour/${before.slug}/"><span>Before</span> ${
-            inline(before.name, link)
-          }</a>`
+          ? `<a rel="prev" href="${base}/tour/${before.slug}/"><span>${
+            t("Before")
+          }</span> ${inline(before.name, link)}</a>`
           : "<span></span>"
       }${
         after
-          ? `<a rel="next" href="/tour/${after.slug}/"><span>Next</span> ${
-            inline(after.name, link)
-          }</a>`
+          ? `<a rel="next" href="${base}/tour/${after.slug}/"><span>${
+            t("Next")
+          }</span> ${inline(after.name, link)}</a>`
           : ""
       }</nav>
 </main>
@@ -253,34 +278,48 @@ ${c.blocks.map((b) => render(b, link)).join("\n")}
     });
   });
   pages.push({
-    path: "/notebook/",
-    title: "Notebook · tsugi",
-    about:
+    lang,
+    path: base + "/notebook/",
+    title: t("Notebook · tsugi"),
+    about: t(
       "A notebook for tsugi, in the page: cells of code and of words, each of which sees the cells above it.",
+    ),
     script: "notebook.js",
     programs: [],
     body: `<main class="notebook">
-<div class="tools" role="toolbar" aria-label="Notebook">
-<button type="button" class="all">Run all</button>
-<button type="button" class="share">Copy a link</button>
-<button type="button" class="save">Download</button>
-<button type="button" class="open">Open…</button>
-<button type="button" class="new">New</button>
-<button type="button" class="over">Start over</button>
+<div class="tools" role="toolbar" aria-label="${t("Notebook")}">
+<button type="button" class="all">${t("Run all")}</button>
+<button type="button" class="share">${t("Copy a link")}</button>
+<button type="button" class="save">${t("Download")}</button>
+<button type="button" class="open">${t("Open…")}</button>
+<button type="button" class="new">${t("New")}</button>
+<button type="button" class="over">${t("Start over")}</button>
 <input type="file" accept=".md,.markdown,.tsugi,text/markdown,text/plain" hidden>
 </div>
 <p class="said" role="status"></p>
 <div class="lent" hidden></div>
 <div class="cells"></div>
-<noscript><p>The notebook needs JavaScript. The <a href="/tour/hello/">tour</a> can be read without it.</p></noscript>
+<noscript><p>${
+      t(
+        "The notebook needs JavaScript. The {0} can be read without it.",
+        `<a href="${base}/tour/hello/">${t("tour")}</a>`,
+      )
+    }</p></noscript>
 </main>`,
   });
   return pages;
 }
 
-const whole = (page, assets) =>
-  `<!DOCTYPE html>
-<html lang="en">
+// A page of either language links to the same one in the other.
+function whole(page, assets) {
+  const { lang } = page;
+  const t = speaker(lang);
+  const base = lang === "en" ? "" : "/" + lang;
+  const path = page.path.slice(base.length);
+  const tsugi = "<i>tsugi</i>";
+  const lone = page.path.endsWith(".html"); // 404.html, the one for both
+  return `<!DOCTYPE html>
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -289,28 +328,52 @@ const whole = (page, assets) =>
 <meta property="og:title" content="${escapeHtml(page.title)}">
 <meta property="og:description" content="${escapeHtml(page.about)}">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="${lang === "ja" ? "ja_JP" : "en_US"}">
 <meta property="og:url" content="${SITE}${page.path}">
 <meta property="og:image" content="${SITE}${assets}social.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="${SITE}${page.path}">
+<link rel="canonical" href="${SITE}${page.path}">${
+    lone ? "" : `
+<link rel="alternate" hreflang="en" href="${SITE}${path}">
+<link rel="alternate" hreflang="ja" href="${SITE}/ja${path}">
+<link rel="alternate" hreflang="x-default" href="${SITE}${path}">`
+  }
 <link rel="icon" type="image/svg+xml" href="/a/tsugi-icon.svg">
 <link rel="stylesheet" href="/a/style.css">
 <script type="module" src="/a/${page.script ?? "page.js"}"></script>
 </head>
 <body>
 <header class="top">
-<a class="name" href="/"><img src="/a/tsugi-icon.svg" alt="" width="28" height="28">tsugi<b>.</b></a>
-<nav aria-label="Site"><a href="/tour/hello/">Tour</a>
-<a href="/notebook/">Notebook</a>
-<a href="${REPO}/tree/main/documents">Documents</a>
+<a class="name" href="${base}/"><img src="/a/tsugi-icon.svg" alt="" width="28" height="28">tsugi<b>.</b></a>
+<nav aria-label="${t("Site")}"><a href="${base}/tour/hello/">${t("Tour")}</a>
+<a href="${base}/notebook/">${t("Notebook")}</a>
+<a href="${REPO}/tree/main/documents">${t("Documents")}</a>
 <a href="${REPO}">GitHub</a></nav>
+${
+    lang === "en"
+      ? `<a class="other" href="/ja${
+        lone ? "/" : path
+      }" lang="ja" hreflang="ja">日本語</a>`
+      : `<a class="other" href="${path}" lang="en" hreflang="en">English</a>`
+  }
 </header>
 ${page.body}
-<footer><p>次 is read <i>tsugi</i>, and means “next”. 継ぎ is read <i>tsugi</i> too, and means “a join”.</p>
-<p>tsugi is free software, under the <a href="${REPO}/blob/main/LICENSE">MIT License</a>.</p></footer>
+<footer><p>${
+    t(
+      "次 is read {0}, and means “next”. 継ぎ is read {0} too, and means “a join”.",
+      tsugi,
+    )
+  }</p>
+<p>${
+    t(
+      "tsugi is free software, under the {0}.",
+      `<a href="${REPO}/blob/main/LICENSE">${t("MIT License")}</a>`,
+    )
+  }</p></footer>
 </body>
 </html>
 `.replaceAll('"/a/', `"${assets}`);
+}
 
 // The program that runs a notebook's cells, built by the checkout's compiler.
 export async function kernel(tsugi) {
@@ -336,6 +399,17 @@ export async function kernel(tsugi) {
   return wasm;
 }
 
+// The words of the site in Japanese.
+export const japanese = () => {
+  const read = (name) =>
+    Deno.readTextFileSync(new URL("src/ja/" + name, import.meta.url));
+  return {
+    tour: read("tour.md"),
+    front: read("front.md"),
+    notebook: read("notebook.md"),
+  };
+};
+
 async function gzip(bytes) {
   const stream = new Blob([bytes]).stream()
     .pipeThrough(new CompressionStream("gzip"));
@@ -351,6 +425,7 @@ if (import.meta.main) {
     Deno.readTextFileSync(tsugi + "documents/tour.md"),
     Deno.readTextFileSync(here + "src/front.md"),
     ref,
+    japanese(),
   );
   const files = new Map();
   for (
@@ -361,11 +436,13 @@ if (import.meta.main) {
       "notebook.js",
       "page.js",
       "style.css",
+      "words.js",
       "worker.js",
     ]
   ) files.set(name, Deno.readFileSync(here + "src/" + name));
   files.set("markdown.js", Deno.readFileSync(here + "lib/markdown.js"));
-  files.set("notebook.md", Deno.readFileSync(here + "src/notebook.md"));
+  files.set("notebook.en.md", Deno.readFileSync(here + "src/notebook.md"));
+  files.set("notebook.ja.md", Deno.readFileSync(here + "src/ja/notebook.md"));
   files.set("social.png", Deno.readFileSync(here + "src/social.png"));
   files.set("tsugi.js", Deno.readFileSync(tsugi + "host/tsugi.js"));
   files.set(
@@ -401,21 +478,26 @@ if (import.meta.main) {
       whole(page, assets),
     );
   }
-  const first = pages[1].path;
-  Deno.writeTextFileSync(
-    out + "/tour/index.html",
-    `<!DOCTYPE html><meta charset="utf-8"><title>A tour of tsugi</title>` +
-      `<meta http-equiv="refresh" content="0; url=${first}">` +
-      `<a href="${first}">The tour</a>\n`,
-  );
+  for (const base of ["", "/ja"]) {
+    const t = speaker(base === "" ? "en" : "ja");
+    const first = `${base}/tour/hello/`;
+    Deno.writeTextFileSync(
+      out + base + "/tour/index.html",
+      `<!DOCTYPE html><meta charset="utf-8"><title>${t("The tour")}</title>` +
+        `<meta http-equiv="refresh" content="0; url=${first}">` +
+        `<a href="${first}">${t("The tour")}</a>\n`,
+    );
+  }
   Deno.writeTextFileSync(
     out + "/404.html",
     whole({
+      lang: "en",
       path: "/404.html",
       title: "Not found · tsugi",
       about: "There is no such page.",
       body: `<main class="lost"><h1>There is no such page</h1>
-<p>It may have moved. The <a href="/">front page</a> and the <a href="${first}">tour</a> are still here.</p></main>`,
+<p>It may have moved. The <a href="/">front page</a> and the <a href="/tour/hello/">tour</a> are still here.</p>
+<p lang="ja">お探しのページは見つかりませんでした。<a href="/ja/">日本語のトップページ</a>からどうぞ。</p></main>`,
     }, assets),
   );
   console.log(
