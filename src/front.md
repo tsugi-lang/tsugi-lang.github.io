@@ -23,8 +23,8 @@ say(`The largest is ${areas.max ?? 0.0}`)
 ```
 
 ```text
-Areas: [12, 7.0685834705770345, 1]
-The largest is 12
+Areas: [12.0, 7.0685834705770345, 1.0]
+The largest is 12.0
 ```
 
 ## The peeves
