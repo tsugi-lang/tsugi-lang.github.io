@@ -326,7 +326,7 @@ async function run(cell, fresh) {
     clean = true;
   };
   kernel.onmessage = ({ data }) => {
-    if (data.failed) stop(t(data.failed), true);
+    if (data.failed) stop(t(data.failed, ...data.given ?? []), true);
     else if (data.answer) answered?.(data.answer);
     else if (waiting.push(data) === 1) {
       requestAnimationFrame(() => {

@@ -46,4 +46,15 @@ let points = [Point(3.0, 4.0), Point(5.0, 12.0)]
 points.map({ p in p.size })
 ```
 
+## モジュール
+
+tsugi には[いくつかのモジュール](https://github.com/dankogai/tsugi/tree/main/modules)が付いています。分数、任意精度の浮動小数点数、素数、CSV、バージョン番号です。`1n.over(10)` は分数の 1/10 で、誤差がありません。ほかの場所にあるモジュールは、URL で使えます。
+
+```tsugi
+use rational from './modules/rational.tsugi'
+
+say(0.1 + 0.2)
+say(1n.over(10) + 2n.over(10))
+```
+
 セルはインタープリターで実行されるので、コンパイルしたプログラムよりずっと遅くなります。速さが必要なら[ツアー](https://tsugi-lang.github.io/ja/tour/hello/)へどうぞ。そちらの例はコンパイルされます。

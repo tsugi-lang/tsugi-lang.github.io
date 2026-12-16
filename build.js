@@ -399,6 +399,14 @@ export async function kernel(tsugi) {
   return wasm;
 }
 
+// The modules of the checkout's modules/, a text for each name.
+export const modules = (tsugi) =>
+  Object.fromEntries(
+    [...Deno.readDirSync(tsugi + "modules")].map((f) => f.name)
+      .filter((name) => name.endsWith(".tsugi")).sort()
+      .map((name) => [name, Deno.readTextFileSync(tsugi + "modules/" + name)]),
+  );
+
 // The words of the site in Japanese.
 export const japanese = () => {
   const read = (name) =>
@@ -433,6 +441,7 @@ if (import.meta.main) {
       "editor.js",
       "highlight.js",
       "kernel.js",
+      "modules.js",
       "notebook.js",
       "page.js",
       "style.css",
@@ -440,6 +449,10 @@ if (import.meta.main) {
       "worker.js",
     ]
   ) files.set(name, Deno.readFileSync(here + "src/" + name));
+  files.set(
+    "modules.json",
+    new TextEncoder().encode(JSON.stringify(modules(tsugi))),
+  );
   files.set("markdown.js", Deno.readFileSync(here + "lib/markdown.js"));
   files.set("notebook.en.md", Deno.readFileSync(here + "src/notebook.md"));
   files.set("notebook.ja.md", Deno.readFileSync(here + "src/ja/notebook.md"));

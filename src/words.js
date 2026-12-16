@@ -12,6 +12,13 @@ const JA = {
   "Standard input": "標準入力",
   "Stopped.": "停止しました。",
   "Fetching the compiler…": "コンパイラーを取得しています…",
+  "Fetching {0}…": "{0} を取得しています…",
+  "The modules of tsugi could not be fetched.":
+    "tsugi のモジュールを取得できませんでした。",
+  "{0} could not be fetched: its server says {1}.":
+    "{0} を取得できませんでした。サーバーの応答は {1} です。",
+  "{0} could not be fetched: its server cannot be reached, or does not let a page read it.":
+    "{0} を取得できませんでした。サーバーにつながらないか、ウェブページからの読み取りが許可されていません。",
   "Building…": "ビルドしています…",
   "Running…": "実行しています…",
   "It does not compile.": "コンパイルできません。",

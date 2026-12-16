@@ -101,6 +101,10 @@ function example(figure) {
         if (waiting.push(data) === 1) requestAnimationFrame(show);
         return;
       }
+      if (data.fetching) {
+        say(t("Fetching {0}…", data.fetching));
+        return;
+      }
       if (data.built) {
         built = data.built;
         say(t("Running…"));
@@ -109,7 +113,7 @@ function example(figure) {
       show();
       if (data.refused) say(t("It does not compile."), true);
       else if (data.failed) {
-        stop(t(data.failed), true);
+        stop(t(data.failed, ...data.given ?? []), true);
         return;
       } else {
         const { status } = data.done;

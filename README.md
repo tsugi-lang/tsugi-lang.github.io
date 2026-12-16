@@ -25,6 +25,7 @@ A checkout somewhere else is named after either script.
 | `src/style.css` | how it looks |
 | `src/page.js` | the examples: Run, Stop and Reset |
 | `src/worker.js` | builds a program and runs it, away from the page |
+| `src/modules.js` | finds the modules a program uses: those of tsugi's `modules/`, as `./modules/rational.tsugi`, and any by its URL |
 | `src/editor.js` | the editor of both |
 | `src/notebook.js`, `src/notebook.md` | the notebook, and the one a visitor begins with |
 | `src/kernel.tsugi`, `src/kernel.js` | runs the cells of a notebook: a program in tsugi that evaluates them in a [`World`](https://github.com/dankogai/tsugi/blob/main/documents/World.md), and the worker it runs in |

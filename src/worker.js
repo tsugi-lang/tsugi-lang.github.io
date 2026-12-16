@@ -4,8 +4,10 @@
 // It is sent { compiler, files, args, input }, the compiler as a
 // WebAssembly.Module and the files as pairs of a name and its text, with
 // main.tsugi among them. It answers { text, error } for each thing written,
-// { built: { ms, bytes } } and at last { done: { ms, status } }, or
-// { refused: true } if the program does not compile, or { failed: why }.
+// { fetching: url } for each module it fetches, { built: { ms, bytes } } and at
+// last { done: { ms, status } }, or { refused: true } if the program does not
+// compile, or { failed: why, given }, `given` being what goes in the words.
+import { addModules, Unfetched } from "./modules.js";
 import { buildAsync, memoryHost, runAsync } from "./tsugi.js";
 
 // What a page can show, and more than a reader wants.
@@ -31,6 +33,12 @@ self.onmessage = async ({ data }) => {
     const files = new Map(
       data.files.map(([name, text]) => [name, encoder.encode(text)]),
     );
+    await addModules(files, {
+      compiler: () => data.compiler,
+      runAsync,
+      memoryHost,
+      say: (url) => self.postMessage({ fetching: url }),
+    });
     const start = performance.now();
     const wasm = await buildAsync(
       data.compiler,
@@ -56,6 +64,10 @@ self.onmessage = async ({ data }) => {
     );
     self.postMessage({ done: { ms: performance.now() - built, status } });
   } catch (e) {
-    if (written <= MOST) self.postMessage({ failed: String(e?.message ?? e) });
+    if (e instanceof Unfetched) {
+      self.postMessage({ failed: e.words, given: e.given });
+    } else if (written <= MOST) {
+      self.postMessage({ failed: String(e?.message ?? e) });
+    }
   }
 };

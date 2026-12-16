@@ -46,4 +46,15 @@ let points = [Point(3.0, 4.0), Point(5.0, 12.0)]
 points.map({ p in p.size })
 ```
 
+## Modules
+
+[A few modules](https://github.com/dankogai/tsugi/tree/main/modules) come with tsugi: fractions, floating-point numbers of any precision, primes, CSV and version numbers. `1n.over(10)` is the fraction 1/10, and exact. A module from anywhere else is used by its URL.
+
+```tsugi
+use rational from './modules/rational.tsugi'
+
+say(0.1 + 0.2)
+say(1n.over(10) + 2n.over(10))
+```
+
 Cells are interpreted, which is far slower than a compiled program. For speed, use the [tour](https://tsugi-lang.github.io/tour/hello/), whose examples are compiled.

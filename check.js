@@ -2,8 +2,9 @@
 // prints with what the page says:
 //
 //   deno run -A check.js [CHECKOUT]     ../tsugi unless it says
-import { japanese, kernel, site } from "./build.js";
+import { japanese, kernel, modules, site } from "./build.js";
 import { blocks } from "./lib/markdown.js";
+import { addModules } from "./src/modules.js";
 import { known } from "./src/words.js";
 
 const here = new URL(".", import.meta.url).pathname;
@@ -29,7 +30,7 @@ const asking =
 for (
   const name of [
     "build.js",
-    ...["page", "editor", "notebook", "worker", "kernel"]
+    ...["page", "editor", "notebook", "worker", "kernel", "modules"]
       .map((n) => `src/${n}.js`),
   ]
 ) {
@@ -54,6 +55,29 @@ if (of !== ref) {
   );
 }
 
+// What a program uses of modules, as a page finds it, but for the network:
+// the modules of tsugi are the checkout's, also where this URL says.
+const ours = modules(tsugi);
+const AT = "https://example.com/tsugi/modules/";
+const asked = [];
+const ask = (url) => {
+  asked.push(url);
+  const text = url.startsWith(AT) ? ours[url.slice(AT.length)] : undefined;
+  if (url.startsWith("https://nowhere.example/")) {
+    return Promise.reject(new TypeError("Failed to fetch"));
+  }
+  return Promise.resolve(
+    text === undefined ? new Response("", { status: 404 }) : new Response(text),
+  );
+};
+const how = {
+  compiler: () => compiler,
+  runAsync,
+  memoryHost,
+  ask,
+  ours: () => Promise.resolve(ours),
+};
+
 const once = new Set(); // what has run: most programs are the same in both
 for (const page of pages) {
   const left = page.body.replace(/<(pre|code)\b[\s\S]*?<\/\1>/g, "")
@@ -77,6 +101,7 @@ for (const page of pages) {
       [...others, p].map((f) => [f.name, encoder.encode(f.code)]),
     );
     let status;
+    await addModules(files, how);
     const wasm = await buildAsync(
       compiler,
       "main.tsugi",
@@ -123,7 +148,13 @@ const notebooks = [
 ];
 const WRONG = "fib(2.5)";
 async function notebook(cells, fresh = () => false) {
-  const answers = [];
+  const answers = [], files = new Map();
+  const cell = async (source) => {
+    files.set("main.tsugi", encoder.encode(source));
+    await addModules(files, how);
+    files.delete("main.tsugi");
+    return source;
+  };
   let at = -1, said = "";
   const write = (bytes) => said += new TextDecoder().decode(bytes);
   const wasm = await WebAssembly.compile(await kernel(tsugi));
@@ -131,7 +162,7 @@ async function notebook(cells, fresh = () => false) {
     const given = {
       next: () =>
         ++at < cells.length
-          ? Promise.resolve(cells[at])
+          ? cell(cells[at])
           : (resolve(), new Promise(() => {})),
       fresh: () => fresh(at),
       answer: (ok, text) => {
@@ -141,7 +172,12 @@ async function notebook(cells, fresh = () => false) {
     };
     runAsync(
       wasm,
-      memoryHost({ write, error: write, load: () => Promise.resolve(given) }),
+      memoryHost({
+        files,
+        write,
+        error: write,
+        load: () => Promise.resolve(given),
+      }),
     ).then(() => reject(new Error("the kernel ended")), reject);
   });
   return answers;
@@ -164,6 +200,65 @@ if (got !== "|1||2||2\n2" || !again.every((a) => a.ok)) {
   bad++;
   console.log(`FAIL notebook: ${JSON.stringify(again)}`);
 }
+
+// Programs and cells that use modules: tsugi's own, the same by URL, one that
+// uses another, and those that are not there.
+const right = (name, got, wanted) => {
+  if (got === wanted) return;
+  bad++;
+  console.log(`FAIL ${name}: ${got}\n  and not ${wanted}`);
+};
+const built = async (code) => {
+  const files = new Map([["main.tsugi", encoder.encode(code)]]);
+  let said = "";
+  const write = (bytes) => said += new TextDecoder().decode(bytes);
+  try {
+    await addModules(files, how);
+  } catch (e) {
+    return e.words.replace(/\{(\d)\}/g, (_, n) => e.given[n]);
+  }
+  const host = memoryHost({ files, write, error: write });
+  const wasm = await buildAsync(compiler, "main.tsugi", host, true);
+  if (wasm) await runAsync(wasm, host);
+  return said.trim();
+};
+const names = Object.keys(ours);
+right(
+  "all of modules/",
+  await built(
+    names.map((n, i) => `use m${i} from './modules/${n}'\n`).join("") +
+      "say(1)",
+  ),
+  "1",
+);
+for (const at of ["./modules/", AT]) {
+  const use = `use { BigFloat } from '${at}bignum.tsugi'\n`;
+  const root = "sqrt(BigFloat(2))";
+  const two = "1.41421356237309504880168872420969807857";
+  right(at, await built(use + `say(${root})`), two);
+  const [cell] = await notebook([use + `say(${root})`]);
+  right("notebook: " + at, (cell.said + cell.text).trim(), two);
+}
+right(
+  "a module is fetched once",
+  String(asked.filter((url) => url === AT + "rational.tsugi").length),
+  "1",
+);
+right(
+  "a module that is not there",
+  await built(`use { a } from '${AT}none.tsugi'\nsay(a)`),
+  AT + "none.tsugi could not be fetched: its server says 404.",
+);
+right(
+  "a server that is not there",
+  await built("use { a } from 'https://nowhere.example/a.tsugi'\nsay(a)"),
+  "https://nowhere.example/a.tsugi could not be fetched: its server cannot be reached, or does not let a page read it.",
+);
+right(
+  "a module of tsugi's that is none",
+  await built("use { a } from './modules/none.tsugi'\nsay(a)"),
+  "main.tsugi:1:16: error: cannot find module `none` at modules/none.tsugi",
+);
 
 console.log(
   `${notebooks.flat().length} cells and ${ran} programs run, ${unsaid} with nothing to compare, ${bad} bad`,
