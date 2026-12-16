@@ -8,7 +8,7 @@
 // cells above it as they are now, and nothing else.
 import { editor, fetched, here, ms, paint, whyNot } from "./editor.js";
 import { blocks, html } from "./markdown.js";
-import { language, t } from "./words.js";
+import { language, LANGUAGES, t } from "./words.js";
 
 const MINE = "tsugi.notebook";
 const main = document.querySelector(".notebook");
@@ -506,15 +506,27 @@ async function begin() {
   borrowed = false;
   lent.hidden = true;
   const kept = mine();
-  if (kept !== null) show(kept);
+  if (kept !== null && !await foreign(kept)) show(kept);
   else showFirst(await first());
 }
 // The notebook that a visitor begins with.
-const first = async () => {
-  const answer = await fetch(here(`notebook.${language}.md`));
+const first = async (lang = language) => {
+  const answer = await fetch(here(`notebook.${lang}.md`));
   if (!answer.ok) throw new Error(`${answer.status}`);
   return await answer.text();
 };
+// Whether a notebook is the first one of another language, run or not, and so
+// nothing of the visitor's own.
+async function foreign(text) {
+  const cellsOf = (text) =>
+    JSON.stringify(read(text).map((c) => [c.kind, c.source.trim()]));
+  try {
+    for (const lang of LANGUAGES.filter((l) => l !== language)) {
+      if (cellsOf(text) === cellsOf(await first(lang))) return true;
+    }
+  } catch { /* it is kept, to be safe */ }
+  return false;
+}
 function showFirst(text) {
   show(text);
   untouched = markdown(true);
