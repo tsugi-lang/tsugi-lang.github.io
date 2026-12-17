@@ -93,6 +93,38 @@ nil
 1
 ```
 
+### A set is spelled as an array
+
+A set is written as a map with no values, `[3:, 1:]`, and its type as `[I64:]`. `[:]` is an empty one. It needs nothing that a map literal doesn't already have, so any language with one could write sets this way too.
+
+```python title="Python"
+{3, 1, 4, 5}
+{}  # a dict, not a set
+set([3, 1, 4, 5])
+# a set of one list?
+```
+
+```swift title="Swift; JavaScript has new Set([...])"
+let s: Set = [3, 1, 4, 5]
+// without ": Set", an array
+```
+
+```tsugi
+let primes = [2:, 3:, 5:, 7:]
+var seen:[I64:] = [:]
+seen.insert(3)
+seen.insert(4)
+say(primes)
+say(seen)
+say(primes & seen)
+```
+
+```text
+[2:, 3:, 5:, 7:]
+[3:, 4:]
+[3:]
+```
+
 ### I changed b, and a changed
 
 Arrays, maps and structs are values, copied only when one of them changes. Sharing is written: `b^` is a link to `b`.

@@ -10,6 +10,7 @@ const KEYWORDS = {
   python: "def return if else for in import from True False None print",
   go: "func var for range if else return map package import",
   rust: "fn let mut return if else for in match",
+  swift: "let var func return if else for in true false nil",
   java: "return new if else for int void class public static",
   c: "int return if else for while",
   bash: "",
