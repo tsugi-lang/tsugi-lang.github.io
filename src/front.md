@@ -125,6 +125,64 @@ say(primes & seen)
 [3:]
 ```
 
+### An array that is a map in disguise
+
+An array's index is an `Int64` from 0, below its `count`. One of another type is an error, and one out of range traps. Change `a[1]` to `a[1.5]` to see.
+
+```js title="JavaScript"
+const a = [10, 20, 30]
+a[1.5] = "in between"
+a.length        // 3
+Object.keys(a)  // [..., "2", "1.5"]
+```
+
+```php title="PHP"
+$a = [10, 20, 30];
+$a[1.5] = "in between";
+// 1.5 is cut to 1: 20 is gone
+```
+
+```tsugi
+var a = [10, 20, 30]
+a[1] = 25
+say(a, " ", a.count)
+```
+
+```text
+[10, 25, 30] 3
+```
+
+### Keys that must be strings
+
+A key is anything `Hashable`: a number, a text, an array, a set, a tuple. `Map` may also be written `Dictionary` or `Hash`, by the names other languages know it by.
+
+```js title="JavaScript"
+const o = {}
+o[[192, 168, 0, 1]] = "router"
+Object.keys(o)  // ["192,168,0,1"]
+const m = new Map()
+m.set([192, 168, 0, 1], "router")
+m.get([192, 168, 0, 1])  // undefined
+```
+
+```python title="Python"
+{[192, 168, 0, 1]: "router"}
+# TypeError: unhashable type: 'list'
+```
+
+```tsugi
+var hosts:Dictionary<[I64], Text> = [:]
+hosts[[192, 168, 0, 1]] = "router"
+hosts[[10, 0, 0, 1]] = "gateway"
+say(hosts[[192, 168, 0, 1]])
+say(hosts)
+```
+
+```text
+some("router")
+[[192, 168, 0, 1]: "router", [10, 0, 0, 1]: "gateway"]
+```
+
 ### I changed b, and a changed
 
 Arrays, maps and structs are values, copied only when one of them changes. Sharing is written: `b^` is a link to `b`.

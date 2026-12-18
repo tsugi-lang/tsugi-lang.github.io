@@ -11,6 +11,7 @@ const KEYWORDS = {
   go: "func var for range if else return map package import",
   rust: "fn let mut return if else for in match",
   swift: "let var func return if else for in true false nil",
+  php: "function return if else for foreach as new echo true false null",
   java: "return new if else for int void class public static",
   c: "int return if else for while",
   bash: "",
