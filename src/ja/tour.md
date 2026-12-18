@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.3.0 -->
+<!-- documents/tour.md of tsugi v0.3.1 -->
 
 # tsugi ツアー
 
@@ -637,7 +637,7 @@ let main() {
 ```
 
 - `input()` は、標準入力の残りすべてを `Bytes` で返します。
-- `readLine()` は、次の1行を改行を除いて `Bytes?` で返し、もう行がなければ `nil` を返します。待つのはその行だけなので、`while true { if let line = readLine() { say(line) } else { break } }` のように、来た行に次々と応えられます。`T?` は `Option<T>` の略で、`union Option<T> { .some(T), nil }` と宣言された標準の型です。
+- `readLine()` は、次の1行を改行を除いて `Bytes?` で返し、もう行がなければ `nil` を返します。待つのはその行だけなので、`while let line = readLine() { say(line) }` のように、来た行に次々と応えられます。`T?` は `Option<T>` の略で、`union Option<T> { .some(T), nil }` と宣言された標準の型です。
 - `args()` はコマンドラインを `[Bytes]` で返します。プログラム自身の名前は含みません。
 - `readFile(path)` は `Result<Bytes, FileError>` を返します。読めれば `.ok(contents)`、読めなければ `.err(why)` です。`Result` も標準の型 `union Result<T, E> { .ok(T), .err(E) }` で、詳しくは[失敗](#failures)の章で見ます。`FileError` は `.notFound`、`.denied`、`.isDirectory`、`.noSpace`、`.other(n)` のどれかで、`text()` が理由を言葉にします。
 
