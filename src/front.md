@@ -112,8 +112,8 @@ let s: Set = [3, 1, 4, 5]
 ```tsugi
 let primes = [2:, 3:, 5:, 7:]
 var seen:[I64:] = [:]
-seen.insert(3)
-seen.insert(4)
+seen.push(3)
+seen.push(4)
 say(primes)
 say(seen)
 say(primes & seen)
