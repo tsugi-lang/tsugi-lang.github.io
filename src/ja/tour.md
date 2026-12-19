@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.3.1 -->
+<!-- documents/tour.md of tsugi v0.4.0 -->
 
 # tsugi ツアー
 
@@ -413,7 +413,7 @@ let main() {
 | --- | --- | --- |
 | `Equatable` | `let .equals(b:Self):Bool` | `==` と `!=` |
 | `Comparable` | `let .less(b:Self):Bool` | `<`、`>`、`<=`、`>=` |
-| `Printable` | `let .text():Text` | `say`、`print` |
+| `Textable` | `let .toText():Text` | `say`、`print` |
 
 数値、`Bool`、`Bytes` と、その配列は、3つとも実装済みです。自分の型に実装すれば、その型でも、その配列でも、演算子と `say` が使えるようになります。
 
@@ -423,7 +423,7 @@ let main() {
 ```
 ```
 
-数値をテキストにするのも `text` です。`(42).text()` は [Text](Text.md) の `"42"` で、`(42).text(radix: 16)` は `"2a"` です。ひとつの型が持てる同じ名前の関数はひとつだけなので、自作のトレイトが `Int64` に別の `text` を求めることはできません。
+数値をテキストにするのも `toText` です。`(42).toText()` は [Text](Text.md) の `"42"` で、`(42).toText(radix: 16)` は `"2a"` です。ひとつの型が持てる同じ名前の関数はひとつだけなので、自作のトレイトが `Int64` に別の `toText` を求めることはできません。
 
 `==` は型の `equals` に尋ねます。`===` は型には何も尋ねず、ふたつの値が同一かどうかを答えます。数値ならビット単位で同じか、そうでなければまさに同じオブジェクトかどうかです。`!==` はその逆です。
 
@@ -547,7 +547,7 @@ let main() {
 
 `push` は配列の末尾に加え、`pop` は末尾から取り出します。`[K:V]` はキーから値を引くマップです。配列と同じ書き方で、各項目に `:` を入れて書き、`[ ]` で読み書きします。
 
-型は、その値と同じ形に書きます。`[Bytes]` は `Bytes` の配列、`[Bytes:I64]` は `Bytes` から `I64` へのマップです。同じ調子で、`I64?` は「ないかもしれない `I64`」で、値は `.some(n)` か `nil` です。正式な名前は、それぞれ `Array<Bytes>`、`Map<Bytes, I64>`、`Option<I64>` です。
+型は、その値と同じ形に書きます。`[Bytes]` は `Bytes` の配列、`[Bytes:I64]` は `Bytes` から `I64` へのマップです。同じ調子で、`I64?` は「ないかもしれない `I64`」で、値は `.some(n)` か `nil` です。正式な名前は、それぞれ `Array<Bytes>`、`Dict<Bytes, I64>`、`Option<I64>` です。
 
 ```
 let main() {
@@ -639,7 +639,7 @@ let main() {
 - `input()` は、標準入力の残りすべてを `Bytes` で返します。
 - `readLine()` は、次の1行を改行を除いて `Bytes?` で返し、もう行がなければ `nil` を返します。待つのはその行だけなので、`while let line = readLine() { say(line) }` のように、来た行に次々と応えられます。`T?` は `Option<T>` の略で、`union Option<T> { .some(T), nil }` と宣言された標準の型です。
 - `args()` はコマンドラインを `[Bytes]` で返します。プログラム自身の名前は含みません。
-- `readFile(path)` は `Result<Bytes, FileError>` を返します。読めれば `.ok(contents)`、読めなければ `.err(why)` です。`Result` も標準の型 `union Result<T, E> { .ok(T), .err(E) }` で、詳しくは[失敗](#failures)の章で見ます。`FileError` は `.notFound`、`.denied`、`.isDirectory`、`.noSpace`、`.other(n)` のどれかで、`text()` が理由を言葉にします。
+- `readFile(path)` は `Result<Bytes, FileError>` を返します。読めれば `.ok(contents)`、読めなければ `.err(why)` です。`Result` も標準の型 `union Result<T, E> { .ok(T), .err(E) }` で、詳しくは[失敗](#failures)の章で見ます。`FileError` は `.notFound`、`.denied`、`.isDirectory`、`.noSpace`、`.other(n)` のどれかで、`toText()` が理由を言葉にします。
 
 ## 出力
 
@@ -750,7 +750,7 @@ JavaScript エンジン向けに `--js` をつけてビルドするプログラ�
 ## 次に読むもの
 
 - [reference.md](reference.md) に、すべての規則があります。ここから先のドキュメントは英語です。
-- 標準の型には、それぞれのページがあります。[Integers.md](Integers.md)、[BigInt.md](BigInt.md)、[FloatingPoint.md](FloatingPoint.md)、[Bool.md](Bool.md)、[Bytes.md](Bytes.md)、[Array.md](Array.md)、[Map.md](Map.md)、[Set.md](Set.md)、[Sequence.md](Sequence.md)、[Optional.md](Optional.md)、[Result.md](Result.md)、[Promise.md](Promise.md)、[Tuple.md](Tuple.md) です。
+- 標準の型には、それぞれのページがあります。[Integers.md](Integers.md)、[BigInt.md](BigInt.md)、[FloatingPoint.md](FloatingPoint.md)、[Bool.md](Bool.md)、[Bytes.md](Bytes.md)、[Array.md](Array.md)、[Dict.md](Dict.md)、[Set.md](Set.md)、[Sequence.md](Sequence.md)、[Optional.md](Optional.md)、[Result.md](Result.md)、[Promise.md](Promise.md)、[Tuple.md](Tuple.md) です。
 - [type.md](type.md) は、`enum` と `typealias` も含めた型の地図です。プログラムが宣言するものについては、[Function.md](Function.md)、[struct.md](struct.md)、[union.md](union.md)、[trait.md](trait.md) が順に説明します。
 - [literals.md](literals.md) と [operators.md](operators.md) に、すべてのリテラルと演算子が載っています。
 - [TODO.md](../TODO.md) に、tsugi にまだないものが並んでいます。

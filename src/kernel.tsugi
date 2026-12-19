@@ -18,7 +18,7 @@ while true {
   if fresh() { world = spare }
   match world.eval(source) {
     .ok(.unit) => answer(true, ""),
-    .ok(value) => answer(true, value.text()),
+    .ok(value) => answer(true, value.toText()),
     .err(why) => answer(false, why),
   }
   // Made once the answer is given, so that nobody waits for it.
