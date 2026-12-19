@@ -26,6 +26,16 @@ const colored = (code, lang) =>
   ).join("");
 
 // A program and what it prints. `expected` is undefined where nobody says.
+// The release of tsugi the site is made from, under the mark of the
+// front page: `v0.4.0`, its tag, or the first digits of a commit.
+function version(ref) {
+  const tag = /^v\d/.test(ref);
+  const href = tag ? `${REPO}/releases/tag/${ref}` : `${REPO}/tree/${ref}`;
+  return `<p class="version"><a href="${href}">tsugi ${
+    tag ? ref : ref.slice(0, 7)
+  }</a></p>`;
+}
+
 function figure({ name, code, expected, given = {}, runs, wide }, t) {
   const field = given.args === undefined ? "" : `
 <label>${t("Arguments")} <input class="args" type="text" value="${
@@ -205,7 +215,10 @@ ${
     }</a>
 <a href="${REPO}">${t("Get it on GitHub")}</a></p>
 </div>
+<div class="brand">
 <img class="mark" src="/a/tsugi-icon.svg" alt="" width="240" height="240">
+${version(ref)}
+</div>
 ${figure({ ...program, wide: true }, t)}
 </section>
 <section class="peeves">
