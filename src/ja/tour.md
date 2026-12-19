@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.4.0 -->
+<!-- documents/tour.md of tsugi v0.4.1 -->
 
 # tsugi ツアー
 
