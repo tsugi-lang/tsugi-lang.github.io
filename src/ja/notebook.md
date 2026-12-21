@@ -48,7 +48,7 @@ points.map({ p in p.size })
 
 ## モジュール
 
-tsugi には[いくつかのモジュール](https://github.com/dankogai/tsugi/tree/main/modules)が付いています。分数、任意精度の浮動小数点数、素数、CSV、バージョン番号です。`1n.over(10)` は分数の 1/10 で、誤差がありません。ほかの場所にあるモジュールは、URL で使えます。
+tsugi には[いくつかのモジュール](https://github.com/dankogai/tsugi/tree/main/modules)が付いています。分数、任意精度の浮動小数点数、素数、CSV、バージョン番号、キーの順に並ぶマップとセット、コピーの軽いマップとセットです。`1n.over(10)` は分数の 1/10 で、誤差がありません。ほかの場所にあるモジュールは、URL で使えます。
 
 ```tsugi
 use rational from './modules/rational.tsugi'

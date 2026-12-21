@@ -8,7 +8,7 @@
 // cells above it as they are now, and nothing else.
 import { editor, fetched, here, ms, paint, whyNot } from "./editor.js";
 import { blocks, html } from "./markdown.js";
-import { language, LANGUAGES, t } from "./words.js";
+import { language, t } from "./words.js";
 
 const MINE = "tsugi.notebook";
 const main = document.querySelector(".notebook");
@@ -421,7 +421,7 @@ function show(text) {
 // ---- Keeping, sharing and opening ----
 
 let borrowed = false; // whether the notebook came by a link
-let untouched; // what it has of its own when it is the first notebook
+let untouched; // the cells of the first notebook, when it is that
 let timer;
 function keep() {
   if (borrowed) return;
@@ -432,11 +432,10 @@ function keepNow() {
   clearTimeout(timer);
   if (borrowed) return;
   try {
-    // One that is as it first was is not kept: another time it may be
-    // another, or in another language.
-    const now = markdown(true);
-    if (now === untouched) localStorage.removeItem(MINE);
-    else localStorage.setItem(MINE, now);
+    // One whose cells are as they first were is not kept, run or not:
+    // another time it may be another, or in another language.
+    if (markdown(false) === untouched) localStorage.removeItem(MINE);
+    else localStorage.setItem(MINE, markdown(true));
   } catch {
     say(t("This browser keeps nothing here: download the notebook."), true);
   }
@@ -506,7 +505,7 @@ async function begin() {
   borrowed = false;
   lent.hidden = true;
   const kept = mine();
-  if (kept !== null && !await foreign(kept)) show(kept);
+  if (kept !== null && !await stale(kept)) show(kept);
   else showFirst(await first());
 }
 // The notebook that a visitor begins with.
@@ -515,21 +514,26 @@ const first = async (lang = language) => {
   if (!answer.ok) throw new Error(`${answer.status}`);
   return await answer.text();
 };
-// Whether a notebook is the first one of another language, run or not, and so
-// nothing of the visitor's own.
-async function foreign(text) {
-  const cellsOf = (text) =>
-    JSON.stringify(read(text).map((c) => [c.kind, c.source.trim()]));
+// Whether a notebook is a first one of before, run or not, and so nothing of
+// the visitor's own: until 2026-12-21 one that had been run was kept.
+const BEFORE = ["e8ebf41224", "17cf9b9234", "1ffdb9b96c", "43ce635200"];
+async function stale(text) {
+  const all = JSON.stringify(read(text).map((c) => [c.kind, c.source.trim()]));
   try {
-    for (const lang of LANGUAGES.filter((l) => l !== language)) {
-      if (cellsOf(text) === cellsOf(await first(lang))) return true;
-    }
-  } catch { /* it is kept, to be safe */ }
-  return false;
+    const hash = new Uint8Array(
+      await crypto.subtle.digest("SHA-256", new TextEncoder().encode(all)),
+    );
+    return BEFORE.includes(
+      [...hash].slice(0, 5).map((b) => b.toString(16).padStart(2, "0"))
+        .join(""),
+    );
+  } catch {
+    return false; // it is kept, to be safe
+  }
 }
 function showFirst(text) {
   show(text);
-  untouched = markdown(true);
+  untouched = markdown(false);
 }
 function leave() {
   history.replaceState(null, "", location.pathname);

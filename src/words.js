@@ -115,8 +115,6 @@ const JA = {
   "MIT License": "MIT ライセンス",
 };
 
-export const LANGUAGES = ["en", "ja"];
-
 export const speaker = (lang) => (words, ...given) =>
   (lang === "ja" ? JA[words] ?? words : words)
     .replace(/\{(\d)\}/g, (_, n) => given[n]);

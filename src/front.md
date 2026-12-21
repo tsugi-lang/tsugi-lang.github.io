@@ -154,7 +154,7 @@ say(a, " ", a.count)
 
 ### Keys that must be strings
 
-A key is anything `Hashable`: a number, a text, an array, a set, a tuple. `Map` may also be written `Dictionary` or `Hash`, by the names other languages know it by.
+A key is anything `Hashable`: a number, a text, an array, a set, a tuple. The type is `Dict`, and may also be written `Map`, `Dictionary` or `Hash`, by the names other languages know it by.
 
 ```js title="JavaScript"
 const o = {}
@@ -266,7 +266,7 @@ Or open a [notebook](/notebook/) and write your own.
 
 ## Run it on your machine
 
-The compiler is itself a WebAssembly program, kept built in the repository. All it needs is [wasmtime](https://wasmtime.dev).
+The compiler is itself a WebAssembly program, kept built in the repository. All it needs is [wasmtime](https://wasmtime.dev) 47 or later.
 
 ```bash
 git clone https://github.com/dankogai/tsugi

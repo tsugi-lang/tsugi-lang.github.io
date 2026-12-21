@@ -77,7 +77,10 @@ export function pieces(source, lang = "tsugi") {
       } else if ((s = take(/[\p{L}_$][\p{L}\p{M}\p{N}_]*/uy))) {
         const field = source[i - 1] === "." && source[i - 2] !== ".";
         i += s.length;
-        const key = known.has(s) && !field;
+        // `recursive` is one only before what it says that of.
+        const key = !field && (known.has(s) ||
+          lang === "tsugi" && s === "recursive" &&
+            take(/\s+(?:struct|union|typealias)\b/y) !== null);
         const call = take(/\s*\(/y) !== null;
         add(
           key ? "keyword" : /^\p{Lu}/u.test(s) ? "type" : call ? "call" : "",

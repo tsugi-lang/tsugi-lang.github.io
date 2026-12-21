@@ -48,7 +48,7 @@ points.map({ p in p.size })
 
 ## Modules
 
-[A few modules](https://github.com/dankogai/tsugi/tree/main/modules) come with tsugi: fractions, floating-point numbers of any precision, primes, CSV and version numbers. `1n.over(10)` is the fraction 1/10, and exact. A module from anywhere else is used by its URL.
+[A few modules](https://github.com/dankogai/tsugi/tree/main/modules) come with tsugi: fractions, floating-point numbers of any precision, primes, CSV, version numbers, maps and sets in the order of their keys, and others that are cheap to copy. `1n.over(10)` is the fraction 1/10, and exact. A module from anywhere else is used by its URL.
 
 ```tsugi
 use rational from './modules/rational.tsugi'
