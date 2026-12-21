@@ -403,7 +403,7 @@ function whole(page, assets) {
   const tsugi = "<i>tsugi</i>";
   const lone = page.path.endsWith(".html"); // 404.html, the one for all
   return `<!DOCTYPE html>
-<html lang="${lang.code}">
+<html lang="${lang.code}"${lang.dir ? ` dir="${lang.dir}"` : ""}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -447,7 +447,7 @@ ${
         lone ? "/" : path
       }" lang="${l.code}" hreflang="${l.code}"${
         l.code === lang.code ? ' aria-current="true"' : ""
-      }>${l.name}</a></li>`
+      }><bdi>${l.name}</bdi></a></li>`
     ).join("\n")
   }
 </ul></details>
@@ -648,7 +648,7 @@ if (import.meta.main) {
 <p>It may have moved. The <a href="/">front page</a> and the <a href="/tour/hello/">tour</a> are still here.</p>
 ${
         others.map((l) =>
-          `<p lang="${l.code}">${
+          `<p lang="${l.code}"${l.dir ? ` dir="${l.dir}"` : ""}>${
             l.lost.replace(/\[(.*)\]/, `<a href="${l.base}/">$1</a>`)
           }</p>`
         ).join("\n")

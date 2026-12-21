@@ -4,7 +4,8 @@
 //
 // `code` is what HTML calls it, and `locale` what Open Graph does. `reviewed`
 // is whether somebody whose language it is has read it through: until then
-// each page says so. `lost` is what 404.html says in it, with the link in [].
+// each page says so. `dir` is "rtl" for one read from right to left, and left
+// out for the rest. `lost` is what 404.html says in it, with the link in [].
 export const languages = [
   {
     code: "en",
@@ -73,5 +74,14 @@ export const languages = [
     reviewed: false,
     lost:
       "Cette page est introuvable. Repartez de la [page d’accueil en français].",
+  },
+  {
+    code: "ar",
+    base: "/ar",
+    name: "العربية",
+    locale: "ar_AR",
+    dir: "rtl",
+    reviewed: false,
+    lost: "لم نجد هذه الصفحة. ابدأ من جديد من [الصفحة الأولى بالعربية].",
   },
 ];

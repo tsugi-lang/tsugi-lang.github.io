@@ -35,18 +35,29 @@
 /* Japanese, Chinese and Korean have no capitals to stand above a line, and
    are not to be set slanted. The first two break anywhere, Japanese better not
    within a phrase, where a browser knows one; Korean breaks between words. The
-   same character has another shape in each, so each has fonts of its own. */
+   same character has another shape in each, so each has fonts of its own.
+   Arabic has neither capitals nor a slant either, its letters are joined, so
+   that no space may be put between them, and its lines are tall. */
 :root:lang(ja) { --serif: Georgia, "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif; }
 :root:lang(zh-Hans) { --serif: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif; }
 :root:lang(zh-Hant) { --serif: Georgia, "Songti TC", "Noto Serif CJK TC", "Source Han Serif TC", PMingLiU, serif; }
 :root:lang(ko) { --serif: Georgia, AppleMyungjo, "Noto Serif CJK KR", "Source Han Serif KR", Batang, serif; }
-:is(:lang(ja), :lang(zh), :lang(ko)) body { line-height: 1.8; }
-:is(:lang(ja), :lang(zh), :lang(ko)) :is(h1, h2, h3, .go, .pager) { line-height: 1.35; }
-:is(:lang(ja), :lang(zh), :lang(ko)) :is(em, i) { font-style: normal; }
+:root:lang(ar) {
+  --serif: Georgia, "Times New Roman", "Noto Naskh Arabic", serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Geeza Pro", "Segoe UI", "Noto Sans Arabic", monospace;
+}
+:is(:lang(ja), :lang(zh), :lang(ko), :lang(ar)) body { line-height: 1.8; }
+:is(:lang(ja), :lang(zh), :lang(ko), :lang(ar)) :is(h1, h2, h3, .go, .pager) { line-height: 1.35; }
+:is(:lang(ja), :lang(zh), :lang(ko), :lang(ar)) :is(em, i) { font-style: normal; }
 :lang(ja) :is(h1, h2, h3, .go, .pager) { word-break: auto-phrase; }
-:lang(zh) em, :lang(ko) em { font-weight: 700; }
+:is(:lang(zh), :lang(ko), :lang(ar)) em { font-weight: 700; }
 :lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
 * { box-sizing: border-box; }
+/* A page may be read from right to left, so a side is said here as the start
+   or the end of a line. Code and what it prints is from left to right in any
+   page, and a piece of it in a line is kept apart from the words around. */
+pre, .joint .code, .snippet, .joint label input, .joint label textarea, .said input { direction: ltr; }
+[dir=rtl] :not(pre) > code { direction: ltr; unicode-bidi: isolate; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
   margin: 0;
@@ -81,6 +92,7 @@ pre code { font: inherit; }
   padding: 1rem 1.5rem;
 }
 .top .name {
+  direction: ltr;
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -90,11 +102,11 @@ pre code { font: inherit; }
   text-decoration: none;
 }
 .top .name b { color: var(--vermilion); margin-left: -0.6rem; }
-.top nav { display: flex; gap: 1.5rem; margin-left: auto; }
+.top nav { display: flex; gap: 1.5rem; margin-inline-start: auto; }
 .languages { position: relative; font-size: 0.9375rem; }
 .languages summary { padding: 0.35rem 0; cursor: pointer; white-space: nowrap; }
 .languages summary:hover { text-decoration: underline; }
-.languages ul { position: absolute; right: 0; z-index: 2; margin: 0.25rem 0 0; padding: 0.4rem 0; list-style: none; background: var(--ground); border: 1px solid var(--line); }
+.languages ul { position: absolute; inset-inline-end: 0; z-index: 2; margin: 0.25rem 0 0; padding: 0.4rem 0; list-style: none; background: var(--ground); border: 1px solid var(--line); }
 .languages a { display: block; padding: 0.4rem 1.25rem; color: var(--ink); text-decoration: none; white-space: nowrap; }
 .languages a:hover { background: var(--wash); text-decoration: underline; }
 .languages a[aria-current] { font-weight: 700; }
@@ -176,7 +188,7 @@ footer .unread { color: var(--ink); margin-bottom: 1rem; }
 }
 .joint .run {
   position: absolute;
-  left: 1.25rem;
+  inset-inline-start: 1.25rem;
   top: 0;
   translate: 0 calc(-50% - var(--seam) / 2);
   min-width: 6rem;
@@ -221,13 +233,14 @@ footer .unread { color: var(--ink); margin-bottom: 1rem; }
 }
 @media (min-width: 60rem) {
   .joint.wide { grid-template-columns: 3fr 2fr; }
-  .joint.wide .output { padding: 2.75rem 1.5rem 0.75rem 4.5rem; }
+  .joint.wide .output { padding-block: 2.75rem 0.75rem; padding-inline: 4.5rem 1.5rem; }
   .joint.wide .run {
-    left: 0;
+    inset-inline-start: 0;
     top: 50%;
     translate: calc(-50% - var(--seam) / 2) -50%;
     padding-block: 0.9rem;
   }
+  [dir=rtl] .joint.wide .run { translate: calc(50% + var(--seam) / 2) -50%; }
 }
 
 .comment { color: #a0a7bb; }
@@ -246,7 +259,7 @@ footer .unread { color: var(--ink); margin-bottom: 1rem; }
 
 .table { overflow-x: auto; }
 table { border-collapse: collapse; font-size: 0.9375rem; }
-th, td { padding: 0.4rem 1.25rem 0.4rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th, td { padding-block: 0.4rem; padding-inline: 0 1.25rem; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
 
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
@@ -260,9 +273,9 @@ th, td { padding: 0.4rem 1.25rem 0.4rem 0; border-bottom: 1px solid var(--line);
   padding-top: 2rem;
 }
 .hero h1 { margin: 0; font-size: clamp(2.4rem, 1.4rem + 4vw, 4.25rem); line-height: 1.06; letter-spacing: -0.02em; }
-:is(:lang(ja), :lang(zh), :lang(ko)) .hero h1 { font-size: clamp(2.1rem, 1.2rem + 3.6vw, 3.6rem); line-height: 1.25; letter-spacing: 0; }
+:is(:lang(ja), :lang(zh), :lang(ko), :lang(ar)) .hero h1 { font-size: clamp(2.1rem, 1.2rem + 3.6vw, 3.6rem); line-height: 1.25; letter-spacing: 0; }
 :lang(zh) .hero h1 { word-break: keep-all; overflow-wrap: break-word; } /* so at its comma */
-:is(:lang(ja), :lang(zh), :lang(ko)) .hero .words p { line-height: 1.8; }
+:is(:lang(ja), :lang(zh), :lang(ko), :lang(ar)) .hero .words p { line-height: 1.8; }
 .hero .words p { max-width: 38rem; font-size: 1.1875rem; line-height: 1.55; }
 .hero .mark { display: none; }
 .hero .version { margin: 0.75rem 0 0; color: var(--quiet); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
@@ -309,7 +322,7 @@ th, td { padding: 0.4rem 1.25rem 0.4rem 0; border-bottom: 1px solid var(--line);
 .tour .chapters a[aria-current] { color: var(--ink); font-weight: 700; }
 .pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 3.5rem; border-top: 1px solid var(--line); padding-top: 1rem; }
 .pager a { font-family: var(--serif); font-size: 1.1875rem; font-weight: 700; }
-.pager a[rel=next] { margin-left: auto; text-align: right; }
+.pager a[rel=next] { margin-inline-start: auto; text-align: end; }
 .pager a span { display: block; color: var(--quiet); font: 0.875rem system-ui, sans-serif; }
 @media (min-width: 60rem) {
   .tour { display: grid; grid-template-columns: 14rem minmax(0, 1fr); column-gap: 4rem; }
@@ -337,11 +350,11 @@ th, td { padding: 0.4rem 1.25rem 0.4rem 0; border-bottom: 1px solid var(--line);
 .notebook > .said input { width: 100%; font: 0.875rem var(--mono); }
 .notebook .link { border: 0; background: none; padding: 0; color: var(--link); text-decoration: underline; text-underline-offset: 0.15em; }
 .notebook .lent { margin: 0.5rem 0 1rem; padding: 0.75rem 1rem; border: 2px solid var(--link); }
-.notebook .lent .link { margin-right: 1rem; }
+.notebook .lent .link { margin-inline-end: 1rem; }
 .cell .joint { margin: 0; }
 .cell .joint .output { padding-bottom: 0.5rem; }
 .cell .joint .output pre:empty { display: none; }
-.cell .joint .said { margin-top: 0.25rem; text-align: right; }
+.cell .joint .said { margin-top: 0.25rem; text-align: end; }
 .cell .joint .output pre:empty + .said { margin-top: 0; }
 .cell .output .value { color: var(--link); font-weight: 600; }
 .cell.stale .output pre { opacity: 0.55; }
@@ -359,10 +372,11 @@ th, td { padding: 0.4rem 1.25rem 0.4rem 0; border-bottom: 1px solid var(--line);
 .cell .words p, .cell .words ul, .cell .words ol { max-width: 42rem; }
 .cell .words .quiet { color: var(--quiet); }
 .cell textarea.words { display: block; width: 100%; min-height: 9rem; field-sizing: content; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: 0; background: var(--ground); color: var(--ink); font: 1rem/1.55 var(--mono); resize: vertical; }
+[dir=rtl] .cell textarea.words { unicode-bidi: plaintext; } /* each line as it begins */
 .cell [hidden] { display: none !important; }
 .add { display: flex; gap: 0.5rem; padding: 0.4rem 0; }
 .add button { border: 0; background: none; color: var(--quiet); font-size: 0.875rem; padding: 0.3rem 0.5rem; }
-.add button:first-child { margin-left: -0.5rem; }
+.add button:first-child { margin-inline-start: -0.5rem; }
 .add button:hover { color: var(--ink); text-decoration: underline; }
 @media (max-width: 42rem) {
   .top { padding-inline: 1.5rem; flex-wrap: wrap; row-gap: 0.25rem; }

@@ -29,7 +29,9 @@ export const whyNot = (
     ? t("This browser is too old for this: it needs {0}, or later.", t(needs))
     : t("The program could not be fetched: {0}.", e.message);
 
-export const ms = (t) => t < 10 ? `${t.toFixed(1)} ms` : `${Math.round(t)} ms`;
+// A time, kept from left to right among words that are not.
+export const ms = (t) =>
+  `\u2066${t < 10 ? t.toFixed(1) : Math.round(t)} ms\u2069`;
 
 export function paint(code, source, lang) {
   const parts = pieces(source, lang).map(([what, text]) => {
