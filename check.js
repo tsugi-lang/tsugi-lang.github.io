@@ -2,10 +2,9 @@
 // prints with what the page says:
 //
 //   deno run -A check.js [CHECKOUT]     ../tsugi unless it says
-import { japanese, kernel, modules, site } from "./build.js";
+import { english, kernel, modules, site, translations } from "./build.js";
 import { blocks } from "./lib/markdown.js";
 import { addModules } from "./src/modules.js";
-import { known } from "./src/words.js";
 
 const here = new URL(".", import.meta.url).pathname;
 const tsugi = (Deno.args[0] ?? here + "../tsugi").replace(/\/?$/, "/");
@@ -15,17 +14,14 @@ const { buildAsync, memoryHost, runAsync } = await import(
 const compiler = await WebAssembly.compile(
   Deno.readFileSync(tsugi + "bootstrap/tsugi.wasm"),
 );
-const pages = site(
-  Deno.readTextFileSync(tsugi + "documents/tour.md"),
-  Deno.readTextFileSync(here + "src/bytes-and-text.md"),
-  Deno.readTextFileSync(here + "src/front.md"),
-  "main",
-  japanese(),
-);
+const others = await translations();
+const pages = site(english(tsugi), "main", others);
 const encoder = new TextEncoder();
 let bad = 0, ran = 0, unsaid = 0;
 
-// What the pages say is all there in Japanese.
+// What the pages say is all there in every language, with the same places
+// for what is given, and no language has more.
+const all = new Set();
 const asking =
   /\b(?:t|failed|whyNot)\(\s*(?:[^"()]*[?,]\s*)?("(?:[^"\\]|\\.)*")(?:\s*:\s*("(?:[^"\\]|\\.)*"))?/g;
 for (
@@ -38,21 +34,40 @@ for (
   for (
     const [, ...asked] of Deno.readTextFileSync(here + name).matchAll(asking)
   ) {
-    for (const words of asked.filter(Boolean).map((w) => JSON.parse(w))) {
-      if (known(words)) continue;
-      bad++;
-      console.log(`FAIL ${name}: not in Japanese: ${words}`);
+    for (const words of asked.filter(Boolean)) all.add(JSON.parse(words));
+  }
+}
+const holes = (words) => (words.match(/\{\d\}/g) ?? []).sort().join();
+for (const { name, words } of others) {
+  const wrong = (what, asked) => {
+    bad++;
+    console.log(`FAIL ${name}: ${what}: ${asked}`);
+  };
+  for (const asked of all) {
+    if (!(asked in words)) wrong("not said", asked);
+    else if (
+      new Set(holes(asked).split(",")).symmetricDifference(
+        new Set(holes(words[asked]).split(",")),
+      ).size
+    ) wrong("something given is not said", asked);
+  }
+  // The scripts pass a few on by a name, which `asking` does not see. So what
+  // nobody asks for is let be, and what one language alone lacks is wrong.
+  for (const asked of Object.keys(words)) {
+    if (!others.every((o) => asked in o.words)) {
+      wrong("another language lacks", asked);
     }
   }
 }
 
-// The build sees that the tour in Japanese has the headings and the code of
-// the English one, but not whether its words still say the same.
+// The build sees that a tour has the headings and the code of the English
+// one, but not whether its words still say the same.
 const ref = Deno.readTextFileSync(here + "tsugi.ref").trim();
-const of = japanese().tour.match(/^<!-- .* of tsugi (\S+) -->/)?.[1];
-if (of !== ref) {
+for (const { base, tour } of others) {
+  const of = tour.match(/^<!-- .* of tsugi (\S+) -->/)?.[1];
+  if (of === ref) continue;
   console.log(
-    `NOTE src/ja/tour.md is of tsugi ${of}, and the site of ${ref}: see what changed in documents/tour.md`,
+    `NOTE src${base}/tour.md is of tsugi ${of}, and the site of ${ref}: see what changed in documents/tour.md`,
   );
 }
 
@@ -144,8 +159,8 @@ const cellsOf = (text) =>
   blocks(text).filter((b) => b.kind === "code" && b.lang === "tsugi")
     .map((b) => b.code);
 const notebooks = [
-  cellsOf(Deno.readTextFileSync(here + "src/notebook.md")),
-  cellsOf(japanese().notebook),
+  cellsOf(english(tsugi).notebook),
+  ...others.map((o) => cellsOf(o.notebook)),
 ];
 const WRONG = "fib(2.5)";
 async function notebook(cells, fresh = () => false) {

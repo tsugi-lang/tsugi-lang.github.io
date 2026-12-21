@@ -5,12 +5,13 @@
 // From the checkout come the tour, documents/tour.md, a page for each of its
 // chapters; the compiler; the host that runs a program; and the pictures.
 // The second tour, on Bytes and Text, is src/bytes-and-text.md, made into
-// pages as the first is. The pages in Japanese are under /ja/, at the
-// addresses that the English ones have: their words are in src/ja/ and
-// src/words.js.
+// pages as the first is. The pages in another of src/languages.js are under
+// its own directory, /ja/, at the addresses that the English ones have, and
+// their words are in the same one of src/.
 import { blocks, escapeHtml, html, inline, slug } from "./lib/markdown.js";
 import { paired } from "./lib/pair.js";
 import { pieces } from "./src/highlight.js";
+import { languages } from "./src/languages.js";
 import { speaker } from "./src/words.js";
 
 const REPO = "https://github.com/dankogai/tsugi";
@@ -135,28 +136,32 @@ function chapters(all) {
 }
 
 // The site: its pages by path, each the HTML that stands in <main>, and
-// their programs, for check.js. `ja` has the words of both in Japanese.
-export function site(tour, lessons, front, ref, ja) {
-  const english = pagesIn(
-    "en",
-    blocks(tour),
-    blocks(lessons),
-    blocks(front),
-    ref,
-  );
-  const japanese = pagesIn(
-    "ja",
-    paired(ja.tour, tour, "src/ja/tour.md"),
-    paired(ja.lessons, lessons, "src/ja/bytes-and-text.md"),
-    paired(ja.front, front, "src/ja/front.md"),
-    ref,
-  );
-  return [...english, ...japanese];
+// their programs, for check.js. Each of `others` is a language, with the
+// words of all three in it.
+export function site({ tour, lessons, front }, ref, others) {
+  return [
+    ...pagesIn(
+      languages[0],
+      blocks(tour),
+      blocks(lessons),
+      blocks(front),
+      ref,
+    ),
+    ...others.flatMap((of) =>
+      pagesIn(
+        of,
+        paired(of.tour, tour, `src${of.base}/tour.md`),
+        paired(of.lessons, lessons, `src${of.base}/bytes-and-text.md`),
+        paired(of.front, front, `src${of.base}/front.md`),
+        ref,
+      )
+    ),
+  ];
 }
 
 function pagesIn(lang, tour, lessons, front, ref) {
-  const t = speaker(lang);
-  const base = lang === "en" ? "" : "/" + lang;
+  const { base } = lang;
+  const t = speaker(lang.words);
   // An address as it is written in a page. `places` is what each #name of
   // the tour that the page is of stands on.
   const linkIn = (places) => (to) => {
@@ -389,16 +394,16 @@ ${c.blocks.map((b) => render(b, link, t)).join("\n")}
   return pages;
 }
 
-// A page of either language links to the same one in the other.
+// A page of each language links to the same one in the others.
 function whole(page, assets) {
   const { lang } = page;
-  const t = speaker(lang);
-  const base = lang === "en" ? "" : "/" + lang;
+  const t = speaker(lang.words);
+  const { base } = lang;
   const path = page.path.slice(base.length);
   const tsugi = "<i>tsugi</i>";
-  const lone = page.path.endsWith(".html"); // 404.html, the one for both
+  const lone = page.path.endsWith(".html"); // 404.html, the one for all
   return `<!DOCTYPE html>
-<html lang="${lang}">
+<html lang="${lang.code}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -407,18 +412,22 @@ function whole(page, assets) {
 <meta property="og:title" content="${escapeHtml(page.title)}">
 <meta property="og:description" content="${escapeHtml(page.about)}">
 <meta property="og:type" content="website">
-<meta property="og:locale" content="${lang === "ja" ? "ja_JP" : "en_US"}">
+<meta property="og:locale" content="${lang.locale}">
 <meta property="og:url" content="${SITE}${page.path}">
 <meta property="og:image" content="${SITE}${assets}social.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="${SITE}${page.path}">${
-    lone ? "" : `
-<link rel="alternate" hreflang="en" href="${SITE}${path}">
-<link rel="alternate" hreflang="ja" href="${SITE}/ja${path}">
-<link rel="alternate" hreflang="x-default" href="${SITE}${path}">`
+    lone ? "" : [...languages, { code: "x-default", base: "" }].map((l) => `
+<link rel="alternate" hreflang="${l.code}" href="${SITE}${l.base}${path}">`)
+      .join("")
   }
 <link rel="icon" type="image/svg+xml" href="/a/tsugi-icon.svg">
-<link rel="stylesheet" href="/a/style.css">
+<link rel="stylesheet" href="/a/style.css">${
+    lang.words
+      ? `
+<link rel="modulepreload" href="/a/words.${lang.code}.js">`
+      : ""
+  }
 <script type="module" src="/a/${page.script ?? "page.js"}"></script>
 </head>
 <body>
@@ -428,16 +437,33 @@ function whole(page, assets) {
 <a href="${base}/notebook/">${t("Notebook")}</a>
 <a href="${REPO}/tree/main/documents">${t("Documents")}</a>
 <a href="${REPO}">GitHub</a></nav>
+<details class="languages"><summary aria-label="${
+    t("Language")
+  }: ${lang.name}">${lang.name}</summary>
+<ul>
 ${
-    lang === "en"
-      ? `<a class="other" href="/ja${
+    languages.map((l) =>
+      `<li><a href="${l.base}${
         lone ? "/" : path
-      }" lang="ja" hreflang="ja">日本語</a>`
-      : `<a class="other" href="${path}" lang="en" hreflang="en">English</a>`
+      }" lang="${l.code}" hreflang="${l.code}"${
+        l.code === lang.code ? ' aria-current="true"' : ""
+      }>${l.name}</a></li>`
+    ).join("\n")
   }
+</ul></details>
 </header>
 ${page.body}
-<footer><p>${
+<footer>${
+    lang.reviewed ? "" : `<p class="unread">${
+      t(
+        "No native reader has reviewed this translation yet. {0}",
+        `<a href="https://github.com/tsugi-lang/tsugi-lang.github.io/issues">${
+          t("Tell us what to mend.")
+        }</a>`,
+      )
+    }</p>
+`
+  }<p>${
     t(
       "次 is read {0}, and means “next”. 継ぎ is read {0} too, and means “a join”.",
       tsugi,
@@ -486,12 +512,29 @@ export const modules = (tsugi) =>
       .map((name) => [name, Deno.readTextFileSync(tsugi + "modules/" + name)]),
   );
 
-// The words of the site in Japanese.
-export const japanese = () => {
+// The words of the site in every language but English.
+export const translations = () =>
+  Promise.all(
+    languages.slice(1).map(async (l) => {
+      const at = (name) => new URL(`src${l.base}/${name}`, import.meta.url);
+      const read = (name) => Deno.readTextFileSync(at(name));
+      return {
+        ...l,
+        words: (await import(at("words.js").href)).default,
+        tour: read("tour.md"),
+        lessons: read("bytes-and-text.md"),
+        front: read("front.md"),
+        notebook: read("notebook.md"),
+      };
+    }),
+  );
+
+// The same in English, where the tour is the checkout's.
+export const english = (tsugi) => {
   const read = (name) =>
-    Deno.readTextFileSync(new URL("src/ja/" + name, import.meta.url));
+    Deno.readTextFileSync(new URL("src/" + name, import.meta.url));
   return {
-    tour: read("tour.md"),
+    tour: Deno.readTextFileSync(tsugi + "documents/tour.md"),
     lessons: read("bytes-and-text.md"),
     front: read("front.md"),
     notebook: read("notebook.md"),
@@ -509,19 +552,15 @@ if (import.meta.main) {
   const tsugi = (Deno.args[0] ?? here + "../tsugi").replace(/\/?$/, "/");
   const out = here + "_site";
   const ref = Deno.readTextFileSync(here + "tsugi.ref").trim();
-  const pages = site(
-    Deno.readTextFileSync(tsugi + "documents/tour.md"),
-    Deno.readTextFileSync(here + "src/bytes-and-text.md"),
-    Deno.readTextFileSync(here + "src/front.md"),
-    ref,
-    japanese(),
-  );
+  const others = await translations();
+  const pages = site(english(tsugi), ref, others);
   const files = new Map();
   for (
     const name of [
       "editor.js",
       "highlight.js",
       "kernel.js",
+      "menu.js",
       "modules.js",
       "notebook.js",
       "page.js",
@@ -536,7 +575,16 @@ if (import.meta.main) {
   );
   files.set("markdown.js", Deno.readFileSync(here + "lib/markdown.js"));
   files.set("notebook.en.md", Deno.readFileSync(here + "src/notebook.md"));
-  files.set("notebook.ja.md", Deno.readFileSync(here + "src/ja/notebook.md"));
+  for (const { code, base } of others) {
+    files.set(
+      `notebook.${code}.md`,
+      Deno.readFileSync(`${here}src${base}/notebook.md`),
+    );
+    files.set(
+      `words.${code}.js`,
+      Deno.readFileSync(`${here}src${base}/words.js`),
+    );
+  }
   files.set("social.png", Deno.readFileSync(here + "src/social.png"));
   files.set("tsugi.js", Deno.readFileSync(tsugi + "host/tsugi.js"));
   files.set(
@@ -572,8 +620,8 @@ if (import.meta.main) {
       whole(page, assets),
     );
   }
-  for (const base of ["", "/ja"]) {
-    const t = speaker(base === "" ? "en" : "ja");
+  for (const { base, words } of [languages[0], ...others]) {
+    const t = speaker(words);
     for (
       const [at, first, name] of [
         ["/tour", "hello", t("The tour")],
@@ -592,13 +640,19 @@ if (import.meta.main) {
   Deno.writeTextFileSync(
     out + "/404.html",
     whole({
-      lang: "en",
+      lang: languages[0],
       path: "/404.html",
       title: "Not found · tsugi",
       about: "There is no such page.",
       body: `<main class="lost"><h1>There is no such page</h1>
 <p>It may have moved. The <a href="/">front page</a> and the <a href="/tour/hello/">tour</a> are still here.</p>
-<p lang="ja">お探しのページは見つかりませんでした。<a href="/ja/">日本語のトップページ</a>からどうぞ。</p></main>`,
+${
+        others.map((l) =>
+          `<p lang="${l.code}">${
+            l.lost.replace(/\[(.*)\]/, `<a href="${l.base}/">$1</a>`)
+          }</p>`
+        ).join("\n")
+      }</main>`,
     }, assets),
   );
   console.log(

@@ -8,6 +8,7 @@
 // cells above it as they are now, and nothing else.
 import { editor, fetched, here, ms, paint, whyNot } from "./editor.js";
 import { blocks, html } from "./markdown.js";
+import "./menu.js";
 import { language, t } from "./words.js";
 
 const MINE = "tsugi.notebook";
@@ -59,6 +60,7 @@ function codeCell(source = "", before = "") {
   out.tabIndex = 0;
   out.setAttribute("aria-label", t("Output"));
   const took = make("p", "said");
+  took.dataset.before = t("From before. "); // said where the cell is stale
   const caption = make("figcaption", "", make("span", "", "tsugi"));
   const figure = make(
     "figure",

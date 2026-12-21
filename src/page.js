@@ -2,6 +2,7 @@
 // <figure class="joint"> that reads as it is without this: a program, and
 // what it prints.
 import { editor, fetched, here, ms, whyNot } from "./editor.js";
+import "./menu.js";
 import { t } from "./words.js";
 
 // The compiler, fetched once, when an example is first touched or run.
