@@ -105,6 +105,13 @@ const JA = {
     "{0}: tsugi ツアーの一章。例はどれもページの中で動きます。",
   "The tour": "ツアー",
   "The tour: {0}": "ツアー: {0}",
+  "Another tour: Bytes and Text": "もうひとつのツアー: バイト列とテキスト",
+  "The tour of tsugi": "tsugi ツアー",
+  "Bytes and Text": "バイト列とテキスト",
+  "Bytes and Text: {0}": "バイト列とテキスト: {0}",
+  "{0} · Bytes and Text · tsugi": "{0} · バイト列とテキスト · tsugi",
+  "{0}: a lesson on the difference between bytes and text, whose examples run in the page.":
+    "{0}: バイト列とテキストの違いを学ぶレッスン。例はどれもページの中で動きます。",
   "Chapters": "章",
   "Before": "前へ",
   "Next": "次へ",

@@ -4,8 +4,10 @@
 //
 // From the checkout come the tour, documents/tour.md, a page for each of its
 // chapters; the compiler; the host that runs a program; and the pictures.
-// The pages in Japanese are under /ja/, at the addresses that the English
-// ones have: their words are in src/ja/ and src/words.js.
+// The second tour, on Bytes and Text, is src/bytes-and-text.md, made into
+// pages as the first is. The pages in Japanese are under /ja/, at the
+// addresses that the English ones have: their words are in src/ja/ and
+// src/words.js.
 import { blocks, escapeHtml, html, inline, slug } from "./lib/markdown.js";
 import { paired } from "./lib/pair.js";
 import { pieces } from "./src/highlight.js";
@@ -116,7 +118,7 @@ const render = (b, link, t) =>
     ? snippet(b)
     : html(b, link);
 
-// The chapters of the tour: { name, slug, blocks }.
+// The chapters of a tour: { name, slug, blocks }.
 function chapters(all) {
   const out = [];
   for (const b of all) {
@@ -134,33 +136,34 @@ function chapters(all) {
 
 // The site: its pages by path, each the HTML that stands in <main>, and
 // their programs, for check.js. `ja` has the words of both in Japanese.
-export function site(tour, front, ref, ja) {
-  const english = pagesIn("en", blocks(tour), blocks(front), ref);
+export function site(tour, lessons, front, ref, ja) {
+  const english = pagesIn(
+    "en",
+    blocks(tour),
+    blocks(lessons),
+    blocks(front),
+    ref,
+  );
   const japanese = pagesIn(
     "ja",
     paired(ja.tour, tour, "src/ja/tour.md"),
+    paired(ja.lessons, lessons, "src/ja/bytes-and-text.md"),
     paired(ja.front, front, "src/ja/front.md"),
     ref,
   );
   return [...english, ...japanese];
 }
 
-function pagesIn(lang, tour, front, ref) {
+function pagesIn(lang, tour, lessons, front, ref) {
   const t = speaker(lang);
   const base = lang === "en" ? "" : "/" + lang;
-  const all = chapters(tour);
-  const places = new Map(); // what each #name of the tour is on
-  for (const c of all) {
-    places.set(c.slug, `${base}/tour/${c.slug}/`);
-    for (const b of c.blocks) {
-      if (b.kind === "heading") {
-        const id = b.id ?? slug(b.text);
-        places.set(id, `${base}/tour/${c.slug}/#${id}`);
-      }
+  // An address as it is written in a page. `places` is what each #name of
+  // the tour that the page is of stands on.
+  const linkIn = (places) => (to) => {
+    if (to.startsWith("/")) {
+      if (!there.has(to)) throw new Error("no page called " + to);
+      return base + to;
     }
-  }
-  const link = (to) => {
-    if (to.startsWith("/")) return base + to;
     if (/^https?:/.test(to)) return to;
     if (to.startsWith("#")) {
       const at = places.get(to.slice(1));
@@ -170,6 +173,35 @@ function pagesIn(lang, tour, front, ref) {
     const path = new URL(to, "http://x/documents/");
     return `${REPO}/blob/${ref}${path.pathname}${path.hash}`;
   };
+  // A tour under the address `at`: its chapters, and what is before them.
+  const guided = (at, words) => {
+    const all = chapters(words);
+    const places = new Map();
+    for (const c of all) {
+      places.set(c.slug, `${base}${at}/${c.slug}/`);
+      for (const b of c.blocks) {
+        if (b.kind === "heading") {
+          const id = b.id ?? slug(b.text);
+          places.set(id, `${base}${at}/${c.slug}/#${id}`);
+        }
+      }
+    }
+    const first = words.findIndex((b) => b.kind === "heading" && b.level === 2);
+    return {
+      at,
+      name: words.find((b) => b.kind === "heading").text,
+      intro: words.slice(0, first).filter((b) => b.kind === "paragraph"),
+      all,
+      link: linkIn(places),
+    };
+  };
+  const whole = guided("/tour", tour);
+  const other = guided("/bytes-and-text", lessons);
+  const there = new Set(["/notebook/"]);
+  for (const { at, all } of [whole, other]) {
+    for (const c of all) there.add(`${at}/${c.slug}/`);
+  }
+  const link = whole.link;
   const pages = [];
 
   // The front page.
@@ -184,10 +216,10 @@ function pagesIn(lang, tour, front, ref) {
     if (b.kind === "heading") list.push([b]);
     else list[list.length - 1].push(b);
   }
-  const contents = (here) =>
+  const contents = ({ at, all, link }, here) =>
     `<ol class="chapters">\n${
       all.map((c) =>
-        `<li><a href="${base}/tour/${c.slug}/"${
+        `<li><a href="${base}${at}/${c.slug}/"${
           c.slug === here ? ' aria-current="page"' : ""
         }>${inline(c.name, link)}</a></li>`
       ).join("\n")
@@ -210,7 +242,7 @@ ${
         html(b, link)
       ).join("\n")
     }
-<p class="go"><a class="first" href="${base}/tour/${all[0].slug}/">${
+<p class="go"><a class="first" href="${base}/tour/${whole.all[0].slug}/">${
       t("Take the tour")
     }</a>
 <a href="${REPO}">${t("Get it on GitHub")}</a></p>
@@ -242,7 +274,10 @@ ${ours.map((b) => figure(b, t)).join("\n")}
 </section>
 <section class="learn">
 ${f.slice(learn, get).map((b) => render(b, link, t)).join("\n")}
-${contents()}
+${contents(whole)}
+<h3>${inline(other.name, link)}</h3>
+${other.intro.map((b) => html(b, link)).join("\n")}
+${contents(other)}
 </section>
 <section class="get">
 ${f.slice(get).map((b) => render(b, link, t)).join("\n")}
@@ -250,46 +285,77 @@ ${f.slice(get).map((b) => render(b, link, t)).join("\n")}
 </main>`,
   });
 
-  // The tour.
-  all.forEach((c, i) => {
-    const [before, after] = [all[i - 1], all[i + 1]];
-    const name = c.name.replace(/`/g, "");
-    pages.push({
-      lang,
-      path: `${base}/tour/${c.slug}/`,
-      title: t("{0} · A tour of tsugi", name),
-      about: t(
-        "{0}: a chapter of the tour of tsugi, whose examples run in the page.",
-        name,
-      ),
-      programs: c.blocks.filter((b) => b.kind === "program"),
-      body: `<div class="tour">
-<nav aria-label="${t("The tour")}"><details><summary>${
-        t("The tour: {0}", inline(c.name, link))
-      }</summary>
-${contents(c.slug)}
+  // A tour. Its title, what it is about and what it is called are said in
+  // the words given.
+  const chaptersOf = (guide, title, about, label, summary, next) => {
+    const { at, all, link } = guide;
+    // The chapters, and the way to the other tour.
+    const list = (here) =>
+      `<div class="contents">${contents(guide, here)}
+<p><a href="${base}${next.at}/${
+        next.all[0].slug
+      }/">${next.words}</a></p></div>`;
+    all.forEach((c, i) => {
+      const [before, after] = [all[i - 1], all[i + 1]];
+      const name = c.name.replace(/`/g, "");
+      pages.push({
+        lang,
+        path: `${base}${at}/${c.slug}/`,
+        title: title(name),
+        about: about(name),
+        programs: c.blocks.filter((b) => b.kind === "program"),
+        body: `<div class="tour">
+<nav aria-label="${label}"><details><summary>${
+          summary(inline(c.name, link))
+        }</summary>
+${list(c.slug)}
 </details>
-${contents(c.slug)}</nav>
+${list(c.slug)}</nav>
 <main>
 <h1>${inline(c.name, link)}</h1>
 ${c.blocks.map((b) => render(b, link, t)).join("\n")}
 <nav class="pager" aria-label="${t("Chapters")}">${
-        before
-          ? `<a rel="prev" href="${base}/tour/${before.slug}/"><span>${
-            t("Before")
-          }</span> ${inline(before.name, link)}</a>`
-          : "<span></span>"
-      }${
-        after
-          ? `<a rel="next" href="${base}/tour/${after.slug}/"><span>${
-            t("Next")
-          }</span> ${inline(after.name, link)}</a>`
-          : ""
-      }</nav>
+          before
+            ? `<a rel="prev" href="${base}${at}/${before.slug}/"><span>${
+              t("Before")
+            }</span> ${inline(before.name, link)}</a>`
+            : "<span></span>"
+        }${
+          after
+            ? `<a rel="next" href="${base}${at}/${after.slug}/"><span>${
+              t("Next")
+            }</span> ${inline(after.name, link)}</a>`
+            : ""
+        }</nav>
 </main>
 </div>`,
+      });
     });
-  });
+  };
+  chaptersOf(
+    whole,
+    (name) => t("{0} · A tour of tsugi", name),
+    (name) =>
+      t(
+        "{0}: a chapter of the tour of tsugi, whose examples run in the page.",
+        name,
+      ),
+    t("The tour"),
+    (name) => t("The tour: {0}", name),
+    { ...other, words: t("Another tour: Bytes and Text") },
+  );
+  chaptersOf(
+    other,
+    (name) => t("{0} · Bytes and Text · tsugi", name),
+    (name) =>
+      t(
+        "{0}: a lesson on the difference between bytes and text, whose examples run in the page.",
+        name,
+      ),
+    t("Bytes and Text"),
+    (name) => t("Bytes and Text: {0}", name),
+    { ...whole, words: t("The tour of tsugi") },
+  );
   pages.push({
     lang,
     path: base + "/notebook/",
@@ -426,6 +492,7 @@ export const japanese = () => {
     Deno.readTextFileSync(new URL("src/ja/" + name, import.meta.url));
   return {
     tour: read("tour.md"),
+    lessons: read("bytes-and-text.md"),
     front: read("front.md"),
     notebook: read("notebook.md"),
   };
@@ -444,6 +511,7 @@ if (import.meta.main) {
   const ref = Deno.readTextFileSync(here + "tsugi.ref").trim();
   const pages = site(
     Deno.readTextFileSync(tsugi + "documents/tour.md"),
+    Deno.readTextFileSync(here + "src/bytes-and-text.md"),
     Deno.readTextFileSync(here + "src/front.md"),
     ref,
     japanese(),
@@ -506,13 +574,20 @@ if (import.meta.main) {
   }
   for (const base of ["", "/ja"]) {
     const t = speaker(base === "" ? "en" : "ja");
-    const first = `${base}/tour/hello/`;
-    Deno.writeTextFileSync(
-      out + base + "/tour/index.html",
-      `<!DOCTYPE html><meta charset="utf-8"><title>${t("The tour")}</title>` +
-        `<meta http-equiv="refresh" content="0; url=${first}">` +
-        `<a href="${first}">${t("The tour")}</a>\n`,
-    );
+    for (
+      const [at, first, name] of [
+        ["/tour", "hello", t("The tour")],
+        ["/bytes-and-text", "one-byte-one-letter", t("Bytes and Text")],
+      ]
+    ) {
+      const url = `${base}${at}/${first}/`;
+      Deno.writeTextFileSync(
+        out + base + at + "/index.html",
+        `<!DOCTYPE html><meta charset="utf-8"><title>${name}</title>` +
+          `<meta http-equiv="refresh" content="0; url=${url}">` +
+          `<a href="${url}">${name}</a>\n`,
+      );
+    }
   }
   Deno.writeTextFileSync(
     out + "/404.html",

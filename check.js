@@ -17,6 +17,7 @@ const compiler = await WebAssembly.compile(
 );
 const pages = site(
   Deno.readTextFileSync(tsugi + "documents/tour.md"),
+  Deno.readTextFileSync(here + "src/bytes-and-text.md"),
   Deno.readTextFileSync(here + "src/front.md"),
   "main",
   japanese(),

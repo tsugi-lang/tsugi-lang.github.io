@@ -31,7 +31,7 @@ The largest is 12.0
 
 ### An emoji is four long
 
-A `Text` counts what a reader counts. Code points and bytes are views of it, asked for by name.
+A `Text` counts what a reader counts. Code points and bytes are views of it, asked for by name. [Eleven lessons](/bytes-and-text/one-byte-one-letter/) say why.
 
 ```js title="JavaScript"
 "👍🏽".length  // 4
