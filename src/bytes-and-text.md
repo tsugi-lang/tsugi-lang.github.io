@@ -430,7 +430,7 @@ true
 6 7
 ```
 
-The last line has one letter more in capitals. Adding 32 to a byte makes a small letter of a capital in ASCII and nowhere else.
+The last line has one letter more in capitals. Adding 32 to a byte to make a small letter of a capital is a trick of the ASCII table, not a rule of letters.
 
 Keep what the user wrote, and compare keys made from it. `key("①")` is `"1"`, which is good for finding and bad for storing.
 

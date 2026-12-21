@@ -47,4 +47,31 @@ export const languages = [
     lost:
       "페이지를 찾을 수 없습니다. [한국어 첫 페이지]에서 다시 시작해 주세요.",
   },
+  {
+    code: "es",
+    base: "/es",
+    name: "Español",
+    locale: "es_ES",
+    reviewed: false,
+    lost:
+      "No hemos encontrado esta página. Vuelve a empezar desde la [portada en español].",
+  },
+  {
+    code: "pt-BR",
+    base: "/pt-br",
+    name: "Português (Brasil)",
+    locale: "pt_BR",
+    reviewed: false,
+    lost:
+      "Não encontramos esta página. Recomece pela [página inicial em português].",
+  },
+  {
+    code: "fr",
+    base: "/fr",
+    name: "Français",
+    locale: "fr_FR",
+    reviewed: false,
+    lost:
+      "Cette page est introuvable. Repartez de la [page d’accueil en français].",
+  },
 ];

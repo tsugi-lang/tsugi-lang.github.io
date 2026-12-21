@@ -32,7 +32,7 @@ A checkout somewhere else is named after either script.
 | `src/kernel.tsugi`, `src/kernel.js` | runs the cells of a notebook: a program in tsugi that evaluates them in a [`World`](https://github.com/dankogai/tsugi/blob/main/documents/World.md), and the worker it runs in |
 | `src/bytes-and-text.md` | the second tour, on the difference between bytes and text: a page for each of its chapters |
 | `src/languages.js` | the languages of the site |
-| `src/ja/`, `src/zh-hans/`, `src/zh-hant/`, `src/ko/` | the words of the front page, the tours and the notebook in each, and in `words.js` those of the buttons and the notices |
+| `src/ja/`, `src/zh-hans/`, `src/zh-hant/`, `src/ko/`, `src/es/`, `src/pt-br/`, `src/fr/` | the words of the front page, the tours and the notebook in each, and in `words.js` those of the buttons and the notices |
 | `src/words.js` | finds those of the page's language |
 | `src/highlight.js` | the colors of code, for the build and the editor |
 | `build.js`, `lib/markdown.js`, `lib/pair.js` | makes the pages |

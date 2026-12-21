@@ -2,6 +2,9 @@
 // prints with what the page says:
 //
 //   deno run -A check.js [CHECKOUT]     ../tsugi unless it says
+//
+// The programs take the most of it, so it runs copies of itself, given a
+// share of them each: `check.js CHECKOUT 0/4` runs the first of four.
 import { english, kernel, modules, site, translations } from "./build.js";
 import { blocks } from "./lib/markdown.js";
 import { addModules } from "./src/modules.js";
@@ -17,6 +20,8 @@ const compiler = await WebAssembly.compile(
 const others = await translations();
 const pages = site(english(tsugi), "main", others);
 const encoder = new TextEncoder();
+const [share, shares] = (Deno.args[1] ?? "").split("/").map(Number);
+const whole = shares === undefined;
 let bad = 0, ran = 0, unsaid = 0;
 
 // What the pages say is all there in every language, with the same places
@@ -38,7 +43,7 @@ for (
   }
 }
 const holes = (words) => (words.match(/\{\d\}/g) ?? []).sort().join();
-for (const { name, words } of others) {
+for (const { name, words } of whole ? others : []) {
   const wrong = (what, asked) => {
     bad++;
     console.log(`FAIL ${name}: ${what}: ${asked}`);
@@ -63,7 +68,7 @@ for (const { name, words } of others) {
 // The build sees that a tour has the headings and the code of the English
 // one, but not whether its words still say the same.
 const ref = Deno.readTextFileSync(here + "tsugi.ref").trim();
-for (const { base, tour } of others) {
+for (const { base, tour } of whole ? others : []) {
   const of = tour.match(/^<!-- .* of tsugi (\S+) -->/)?.[1];
   if (of === ref) continue;
   console.log(
@@ -94,10 +99,22 @@ const how = {
   ours: () => Promise.resolve(ours),
 };
 
-const once = new Set(); // what has run: most programs are the same in both
+// The shares of the others begin here, and are told of at the end.
+const most = Math.min(4, navigator.hardwareConcurrency);
+const helpers = whole
+  ? Array.from({ length: most }, (_, k) =>
+    new Deno.Command(Deno.execPath(), {
+      args: ["run", "-A", import.meta.filename, tsugi, `${k}/${most}`],
+      stderr: "inherit",
+    }).output())
+  : [];
+
+const once = new Set(); // what has run: most programs are the same in all
 for (const page of pages) {
-  const left = page.body.replace(/<(pre|code)\b[\s\S]*?<\/\1>/g, "")
-    .match(/\]\(|\*\*|```|^\|.*/m);
+  const left = !whole
+    ? null
+    : page.body.replace(/<(pre|code)\b[\s\S]*?<\/\1>/g, "")
+      .match(/\]\(|\*\*|```|^\|.*/m);
   if (left) {
     bad++;
     console.log(`FAIL ${page.path}: Markdown is left: ${left[0]}`);
@@ -107,6 +124,7 @@ for (const page of pages) {
     const all = JSON.stringify([p, others.map((o) => o.code)]);
     if (once.has(all)) continue;
     once.add(all);
+    if (whole || once.size % shares !== share) continue;
     let said = "", out = "";
     const write = (bytes) => {
       said += new TextDecoder().decode(bytes);
@@ -151,6 +169,10 @@ for (const page of pages) {
       console.log(`FAIL ${page.path} ${first}\n${said}`);
     }
   }
+}
+if (!whole) {
+  console.log(JSON.stringify({ bad, ran, unsaid }));
+  Deno.exit();
 }
 
 // The notebook that a visitor begins with, its cells run in turn by the
@@ -276,6 +298,18 @@ right(
   "main.tsugi:1:16: error: cannot find module `none` at modules/none.tsugi",
 );
 
+for (const { success, stdout } of await Promise.all(helpers)) {
+  const lines = new TextDecoder().decode(stdout).trimEnd().split("\n");
+  const its = success ? JSON.parse(lines.pop()) : { bad: 1, ran: 0, unsaid: 0 };
+  if (lines.length > 0) console.log(lines.join("\n"));
+  bad += its.bad;
+  ran += its.ran;
+  unsaid += its.unsaid;
+}
+if (ran !== once.size) {
+  bad++;
+  console.log(`FAIL ${once.size} programs, and ${ran} run`);
+}
 console.log(
   `${notebooks.flat().length} cells and ${ran} programs run, ${unsaid} with nothing to compare, ${bad} bad`,
 );
