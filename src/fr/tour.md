@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.4.4 -->
+<!-- documents/tour.md of tsugi v0.4.5 -->
 
 # Visite guidée de tsugi
 
