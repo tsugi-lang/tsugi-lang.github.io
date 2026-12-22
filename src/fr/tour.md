@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.4.5 -->
+<!-- documents/tour.md of tsugi v0.4.6 -->
 
 # Visite guidée de tsugi
 
@@ -481,7 +481,7 @@ Une fermeture qui est le dernier argument d’un appel peut s’écrire après l
 Un nom est toujours la fonction elle-même, et ce sont les parenthèses qui l’appellent. Cela vaut pour les fonctions standard et pour celles d’un type : après une valeur, le nom donne la fonction avec cette valeur déjà en main.
 
 ```
-let each<T>(xs:[T], f:(T):Unit) {
+let each<T>(xs:[T], f:(T):()) {
   var i = 0
   while i < xs.count {
     f(xs[i])
@@ -660,7 +660,7 @@ Un programme lit trois choses : l’entrée standard, sa ligne de commande et d
 ```
 ```
 
-`exit` et `die` ne reviennent jamais : c’est pourquoi la branche `.err` ci-dessus peut finir par l’un d’eux là où l’on attend des `Bytes`. `writeFile` remplace le fichier s’il existe. Il n’a rien à rendre quand tout va bien, seulement une raison dans le cas contraire : il renvoie donc un `Result<Unit, FileError>`.
+`exit` et `die` ne reviennent jamais : c’est pourquoi la branche `.err` ci-dessus peut finir par l’un d’eux là où l’on attend des `Bytes`. `writeFile` remplace le fichier s’il existe. Il n’a rien à rendre quand tout va bien, seulement une raison dans le cas contraire : il renvoie donc un `Result<(), FileError>`.
 
 `print` est `say` sans le saut de ligne, pour une sortie composée morceau par morceau, et `eprint` en est l’équivalent sur la sortie d’erreur.
 
@@ -679,7 +679,7 @@ Un programme lit trois choses : l’entrée standard, sa ligne de commande et d
 - `try` marche aussi sur une `Option`, dans une fonction qui en renvoie une : un `nil` est transmis plus haut.
 - `map` et `flatMap` s’appliquent à un `Result` comme à un optionnel, et `mapError` et `flatMapError` à sa raison : celle de `number(s).mapError(f)` est du type que donne `f`, et c’est peut-être ce que `try` réclame.
 
-Une fonction qui peut échouer, mais n’a rien à renvoyer quand elle réussit, renvoie un `Result<Unit, E>`. `Unit` est le type de rien, celui d’une fonction sans type de retour, et `()` est sa valeur :
+Une fonction qui peut échouer, mais n’a rien à renvoyer quand elle réussit, renvoie un `Result<(), E>`. `()` est le type de rien, celui d’une fonction sans type de retour, et s’écrit comme sa seule valeur :
 
 ```
 ```

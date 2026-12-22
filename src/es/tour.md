@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.4.5 -->
+<!-- documents/tour.md of tsugi v0.4.6 -->
 
 # Un recorrido por tsugi
 
@@ -481,7 +481,7 @@ Una clausura que es el último argumento de una llamada se puede escribir despu�
 Un nombre es siempre la función misma, y lo que la llama son los paréntesis. Vale para las funciones estándar y para las de un tipo: detrás de un valor, el nombre da la función con ese valor ya incorporado.
 
 ```
-let each<T>(xs:[T], f:(T):Unit) {
+let each<T>(xs:[T], f:(T):()) {
   var i = 0
   while i < xs.count {
     f(xs[i])
@@ -660,7 +660,7 @@ Un programa lee tres cosas: la entrada estándar, su línea de comandos y archiv
 ```
 ```
 
-`exit` y `die` nunca regresan, y por eso la rama `.err` de arriba puede acabar en uno de ellos donde se espera un `Bytes`. `writeFile` reemplaza el archivo si ya existe. Cuando funciona no tiene nada que devolver, y cuando no, solo un motivo, así que devuelve un `Result<Unit, FileError>`.
+`exit` y `die` nunca regresan, y por eso la rama `.err` de arriba puede acabar en uno de ellos donde se espera un `Bytes`. `writeFile` reemplaza el archivo si ya existe. Cuando funciona no tiene nada que devolver, y cuando no, solo un motivo, así que devuelve un `Result<(), FileError>`.
 
 `print` es `say` sin el salto de línea, para una salida que se va armando poco a poco, y `eprint` es lo mismo en la salida de errores.
 
@@ -679,7 +679,7 @@ Un programa lee tres cosas: la entrada estándar, su línea de comandos y archiv
 - `try` también funciona con un `Option`, en una función que devuelve uno: un `nil` se pasa hacia arriba.
 - `map` y `flatMap` funcionan con un `Result` como con un opcional, y `mapError` y `flatMapError`, con su motivo: en `number(s).mapError(f)`, el motivo es del tipo que da `f`, que puede ser justo lo que `try` necesita.
 
-Una función que puede fallar, pero que no tiene nada que devolver cuando no falla, devuelve un `Result<Unit, E>`. `Unit` es el tipo de la nada, el que tiene una función sin tipo de retorno, y `()` es su valor:
+Una función que puede fallar, pero que no tiene nada que devolver cuando no falla, devuelve un `Result<(), E>`. `()` es el tipo de la nada, el que tiene una función sin tipo de retorno, y se escribe igual que su único valor:
 
 ```
 ```

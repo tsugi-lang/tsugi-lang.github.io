@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.4.5 -->
+<!-- documents/tour.md of tsugi v0.4.6 -->
 
 # tsugi 導覽
 
@@ -481,7 +481,7 @@ let main() {
 名字永遠代表函式本身，小括號才是呼叫。標準函式如此，型別的函式也是如此：寫在值的後面時，名字代表的是已經帶著那個值的函式。
 
 ```
-let each<T>(xs:[T], f:(T):Unit) {
+let each<T>(xs:[T], f:(T):()) {
   var i = 0
   while i < xs.count {
     f(xs[i])
@@ -660,7 +660,7 @@ let main() {
 ```
 ```
 
-`exit` 和 `die` 永遠不會返回，所以上面的 `.err` 分支可以用它結尾，即使那裡要的是 `Bytes`。`writeFile` 會取代已經存在的檔案。它成功時沒有東西可以交回，只有失敗時才有原因，所以回傳 `Result<Unit, FileError>`。
+`exit` 和 `die` 永遠不會返回，所以上面的 `.err` 分支可以用它結尾，即使那裡要的是 `Bytes`。`writeFile` 會取代已經存在的檔案。它成功時沒有東西可以交回，只有失敗時才有原因，所以回傳 `Result<(), FileError>`。
 
 `print` 是不換行的 `say`，用在一點一點拼起來的輸出；`eprint` 也一樣，只是寫到標準錯誤。
 
@@ -679,7 +679,7 @@ let main() {
 - `try` 也可以用在 `Option` 上，前提是函式回傳的是 `Option`：遇到 `nil` 就往上傳。
 - `map` 和 `flatMap` 用在 `Result` 上，就和用在可選值上一樣；`mapError` 和 `flatMapError` 則用在原因上。`number(s).mapError(f)` 的原因是 `f` 所給出的型別，可以用來配合 `try` 的要求。
 
-可能失敗、但成功時沒有東西可以回傳的函式，回傳的是 `Result<Unit, E>`。`Unit` 是「什麼都沒有」的型別，沒寫回傳型別的函式就是這個型別，它的值是 `()`：
+可能失敗、但成功時沒有東西可以回傳的函式，回傳的是 `Result<(), E>`。`()` 是「什麼都沒有」的型別，沒寫回傳型別的函式就是這個型別，它唯一的值也寫作 `()`：
 
 ```
 ```

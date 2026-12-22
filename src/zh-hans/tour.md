@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.4.5 -->
+<!-- documents/tour.md of tsugi v0.4.6 -->
 
 # tsugi 语言之旅
 
@@ -481,7 +481,7 @@ let main() {
 名字始终指函数本身，加上圆括号才是调用。标准函数和类型的函数都是这样。写在一个值后面的函数名，得到的是已经拿着这个值的函数。
 
 ```
-let each<T>(xs:[T], f:(T):Unit) {
+let each<T>(xs:[T], f:(T):()) {
   var i = 0
   while i < xs.count {
     f(xs[i])
@@ -660,7 +660,7 @@ let main() {
 ```
 ```
 
-`exit` 和 `die` 永远不会返回，所以上面的 `.err` 分支虽然应该给出 `Bytes`，却可以用 `die` 收尾。文件已经存在时，`writeFile` 会把它替换掉。写成功了没有什么可返回的，失败了才有原因，所以它返回 `Result<Unit, FileError>`。
+`exit` 和 `die` 永远不会返回，所以上面的 `.err` 分支虽然应该给出 `Bytes`，却可以用 `die` 收尾。文件已经存在时，`writeFile` 会把它替换掉。写成功了没有什么可返回的，失败了才有原因，所以它返回 `Result<(), FileError>`。
 
 `print` 是不换行的 `say`，用来一点一点地拼出一行；`eprint` 也一样，只是写到标准错误。
 
@@ -679,7 +679,7 @@ let main() {
 - `try` 也可以用在 `Option` 上，只要所在的函数返回的是 `Option`：遇到 `nil` 就往上传。
 - `map` 和 `flatMap` 也能用在 `Result` 上，和可选值一样；`mapError` 和 `flatMapError` 则作用于原因。`number(s).mapError(f)` 的原因是 `f` 返回的类型，可以借此凑成 `try` 需要的类型。
 
-有的函数可能失败，成功时却没有什么可返回的，它就返回 `Result<Unit, E>`。`Unit` 表示“什么都没有”，不写返回类型的函数，返回的就是它；它的值是 `()`：
+有的函数可能失败，成功时却没有什么可返回的，它就返回 `Result<(), E>`。`()` 表示“什么都没有”，不写返回类型的函数，返回的就是它；它唯一的值也写作 `()`：
 
 ```
 ```
