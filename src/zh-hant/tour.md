@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi c696a440a1b976db38d6b30576950e9d1cdb66ffbbde78e1c992122c9be01ccf -->
+<!-- documents/tour.md of tsugi v0.4.7 -->
 
 # tsugi 導覽
 
