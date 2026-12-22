@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.4.6 -->
+<!-- documents/tour.md of tsugi c696a440a1b976db38d6b30576950e9d1cdb66ffbbde78e1c992122c9be01ccf -->
 
 # Visite guidée de tsugi
 
@@ -68,13 +68,36 @@ Elles sont créées de haut en bas : l’une peut donc se construire à partir 
 
 ## Fonctions
 
+Une fonction est une valeur. Sous sa forme complète, elle s’écrit entre accolades, `{ (x:T, y:U):R in ... }` : ce qu’elle prend, ce qu’elle renvoie, `in`, puis son corps.
+
 ```
+let main() {
+  let add = { (x:I64, y:I64):I64 in x + y }
+  let greet = { (name:Text):() in say("0: ", "hello, " ++ name) }
+
+  greet("tsugi")
+  say("1: ", add(1, 2))
+  say("2: ", { (x:F64):F64 in x * x }(1.5))     // appelée sur place
+  say("3: ", typenameOf(add))
+  say("4: ", typenameOf(greet))
+  say("5: ", typenameOf({ say("Hello") }))
+}
 ```
 
 ```
 ```
 
-Le type des paramètres s’écrit toujours. Le type de retour suit la liste des paramètres ; on l’omet pour une fonction qui ne renvoie rien. La valeur d’une fonction est celle de la dernière expression de son corps, ou ce qu’un `return` a renvoyé plus tôt. Une fonction qui ne renvoie rien jette cette valeur.
+Le type d’une fonction s’écrit comme elle commence : ce qu’elle prend, deux-points, ce qu’elle renvoie. `()` veut dire « rien » : `():()` est donc une fonction qui ne prend rien et ne renvoie rien.
+
+`let` donne un nom à une fonction comme à toute autre valeur, et dispose pour cela d’une forme plus courte. Les paramètres et le type de retour passent devant l’accolade, juste après le nom, et `in` devient inutile. `let add(x:I64, y:I64):I64 { x + y }` est la fonction `add` ci-dessus, et c’est ainsi que l’on déclare la plupart des fonctions :
+
+```
+```
+
+```
+```
+
+Une déclaration donne toujours le type de ses paramètres. On peut omettre le type de retour si la fonction ne renvoie rien. La valeur d’une fonction est celle de la dernière expression de son corps, ou ce qu’un `return` a renvoyé plus tôt. Une fonction qui ne renvoie rien jette cette valeur.
 
 Un paramètre est un `let` : le corps ne peut pas l’affecter, et travaille sur un `var` à lui. Déclaré `var`, c’est au contraire la variable de l’appelant, que l’appel passe en écrivant `var x`, et l’appelant voit ce qu’on en a fait :
 
@@ -84,7 +107,7 @@ Un paramètre est un `let` : le corps ne peut pas l’affecter, et travaille su
 ```
 ```
 
-Une fonction est une valeur comme une autre, et c’est pourquoi `let` la déclare. La déclaration ci-dessus est la forme courte ; la longue donne un nom, un type et une fonction entre accolades, dont les paramètres précèdent `in`, ou ne sont pas nommés et s’écrivent `$0`, `$1` là où ils servent :
+Une fonction entre accolades peut omettre ce que l’on déduit de l’endroit où elle se trouve : les types, puis les parenthèses, puis même les noms, remplacés par `$0` et `$1`. Voici quatre écritures d’une seule et même fonction, de plus en plus courtes :
 
 ```
 ```
@@ -92,7 +115,7 @@ Une fonction est une valeur comme une autre, et c’est pourquoi `let` la décla
 ```
 ```
 
-`(I64, I64):I64` est le type des trois. Les fonctions entre accolades reviennent [plus loin](#functions-as-values).
+Ici, c’est `apply` qui dit ce qu’elle veut, une `(I64, I64):I64`. La première forme peut se mettre n’importe où, puisqu’elle dit tout elle-même. Les fonctions entre accolades reviennent [plus loin](#functions-as-values).
 
 Le dernier paramètre peut être variadique : on écrit `...` après son type. C’est alors un tableau des arguments qui suivent les autres, quel qu’en soit le nombre, même zéro :
 
@@ -217,7 +240,7 @@ let main() {
 ```
 ```
 
-C’est le nom du type qui en construit une valeur, comme en Swift, et il n’y a pas de `new`. Sans étiquettes, les valeurs sont celles des champs dans l’ordre de la déclaration. Avec elles, l’ordre est libre : `Point(y: 20, x: 10)` est `Point(x: 10, y: 20)`. C’est tous les champs par leur nom, ou aucun. Pour une structure générique, les arguments de type se déduisent des valeurs, ou s’écrivent : `Pair<I64, I64>(1, 2)`. La même valeur peut s’écrire sous forme de littéral, `Point { x: 1, y: 2 }`.
+C’est le nom du type qui en construit une valeur, comme en Swift, et il n’y a pas de `new` : `Point(1, 2)` appelle une fonction, le [constructeur](#constructors) de `Point`. Sans étiquettes, les valeurs sont celles des champs dans l’ordre de la déclaration. Avec elles, l’ordre est libre : `Point(y: 20, x: 10)` est `Point(x: 10, y: 20)`. C’est tous les champs par leur nom, ou aucun. Pour une structure générique, les arguments de type se déduisent des valeurs, ou s’écrivent : `Pair<I64, I64>(1, 2)`. La même valeur peut s’écrire sous forme de littéral, `Point { x: 1, y: 2 }`.
 
 Un motif défait une structure comme on la construit. `Point(x: 0, y: y)` convient à celle dont le `x` vaut 0 et lie son `y`, et `Point(x: 0)` ne regarde pas `y`.
 
@@ -383,6 +406,62 @@ On peut donner un autre nom à un type, et lui demander le sien :
 
 `typealias` ne crée pas de nouveau type : un `Path` est un `[Point]`, et c’est là son nom. Un alias peut avoir ses propres paramètres de type : `typealias Try<T> = Result<T, Text>` fait de `Try<I64>` un autre nom de `Result<I64, Text>`. `Type.name` est le nom d’un type, en `Bytes` ; dans une fonction générique, `T.name` est le nom de ce qu’est `T`.
 
+## Constructeurs
+
+Un constructeur n’est qu’une fonction, qui appartient à un type et en construit une valeur. Une structure en a un d’origine, qui prend ses champs. On peut en donner d’autres à n’importe quel type, avec `let Type::(...):Self`. C’est ainsi que se déclare toute fonction d’un type, mais aucun nom ne suit ici `::`, car c’est par le nom du type lui-même qu’on l’appelle :
+
+```
+struct Point { .x:F64, .y:F64 }
+
+let Point::(radius:F64, angle:F64):Self {
+  Self(radius * F64::cos(angle), radius * F64::sin(angle))
+}
+
+let Point::(both:F64):Self { Self(both, both) }
+
+let Text::(stars:I64):Self { "*".repeat(stars) }
+
+let main() {
+  say("0: ", Point(3.0, 4.0))                 // celui qu'elle a d'origine
+  say("1: ", Point(radius: 2.0, angle: 0.0))
+  say("2: ", Point(both: 1.0))
+  say("3: ", Text(stars: 5))                  // un type intégré en a aussi
+}
+```
+
+```
+```
+
+`Self` est le type auquel appartient le constructeur. Un type peut en avoir plusieurs, et ce sont les noms des paramètres qui disent, dans l’appel, duquel il s’agit. Dans `extend Point { ... }`, il se déclare `let ::(...):Self`.
+
+Le `::` compte, car `Point` est un type et non une fonction. `Point(...)` appelle toujours un constructeur, mais `Point` seul n’en est pas un, ni aucune autre sorte de valeur : on ne peut ni le passer en argument ni le mettre dans une variable. Là où il faut une fonction, écrivez-en une qui appelle le constructeur :
+
+```
+```
+
+```
+```
+
+Un constructeur qui ne peut pas toujours tirer une valeur de ce qu’on lui donne renvoie un `Self?`, une valeur qui [peut manquer](#growing-arrays-and-maps). Et celui dont les paramètres portent les noms de tous les champs prend la place de celui que la structure a d’origine. Aucun `Even` n’est donc impair :
+
+```
+struct Even { .n:I64 }
+
+let Even::(n:I64):Self? {
+  n % 2 == 0 ? Self { n: n } : nil      // remplit directement les champs
+}
+
+let main() {
+  say("0: ", Even(4))
+  say("1: ", Even(5))
+}
+```
+
+```
+```
+
+Le reste des règles est dans [struct.md](struct.md#constructors).
+
 ## Traits
 
 Un trait nomme des fonctions qu’un type peut promettre d’avoir. `extend Type:Trait` tient la promesse pour un type, et une contrainte comme `T:Described` permet à une fonction générique de compter dessus.
@@ -437,7 +516,7 @@ C’est aussi par `toText` qu’un nombre devient du texte : `(42).toText()` es
 
 ## Des fonctions comme valeurs
 
-On peut passer des fonctions, en renvoyer, en conserver. Une fonction s’écrit entre accolades : `{ x in x + n }` nomme son paramètre devant `in`, et n’a d’ordinaire besoin d’aucun type, car ils viennent de l’endroit où elle sert. Sans aucun nom, les paramètres sont `$0`, `$1` et ainsi de suite. Elle peut se servir des variables `let` et des paramètres qui l’entourent.
+On peut passer des fonctions, en renvoyer, en conserver. Dans `{ (x:T, y:U):R in ... }`, on omet d’ordinaire les types, car ils viennent de l’endroit où la fonction sert : `{ x in x + n }`. Sans aucun nom, les paramètres sont `$0`, `$1` et ainsi de suite. Une telle fonction peut se servir des variables `let` et des paramètres qui l’entourent.
 
 ```
 let twice(f:(I64):I64):(I64):I64 {
@@ -445,7 +524,7 @@ let twice(f:(I64):I64):(I64):I64 {
 }
 
 let adder(n:I64):(I64):I64 {
-  { x in x + n }
+  { (x:I64):I64 in x + n }
 }
 
 let double(x:I64):I64 { x * 2 }
@@ -478,7 +557,7 @@ Une fermeture qui est le dernier argument d’un appel peut s’écrire après l
 ```
 ```
 
-Un nom est toujours la fonction elle-même, et ce sont les parenthèses qui l’appellent. Cela vaut pour les fonctions standard et pour celles d’un type : après une valeur, le nom donne la fonction avec cette valeur déjà en main.
+Un nom est toujours la fonction elle-même, et ce sont les parenthèses qui l’appellent. Cela vaut pour les fonctions standard et pour celles d’un type : après une valeur, le nom donne la fonction avec cette valeur déjà en main. Seul le nom d’un type n’est pas une fonction, même si, suivi de parenthèses, il appelle [l’un de ses constructeurs](#constructors).
 
 ```
 let each<T>(xs:[T], f:(T):()) {

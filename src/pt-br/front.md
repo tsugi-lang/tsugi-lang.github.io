@@ -52,6 +52,41 @@ Uma chave que pode não existir devolve um opcional, e o compilador não deixa v
 ```
 ```
 
+### Um lambda é meia função
+
+Uma função é um valor e, na forma completa, se escreve `{ (x:T, y:U):R in ... }`, com tipos, instruções e tudo. `let mul(...)` é um jeito mais curto de dar nome a uma.
+
+```python title="Python"
+add = lambda x, y: x + y
+# sem tipos e com uma só expressão
+# Para mais, def e um nome
+```
+
+```
+```
+
+```
+```
+
+### Uma classe que diz ser função
+
+Um construtor é só uma função do seu tipo, declarada como `let Point::(...)`, e um tipo pode ter vários. `Point(...)` sempre chama um deles, mas `Point` sozinho é um tipo, não uma função.
+
+```js title="JavaScript"
+class Point {
+  constructor(x, y) { /* ... */ }
+  // e nenhum outro construtor
+}
+typeof Point  // "function"
+Point(3, 4)   // TypeError: falta o 'new'
+```
+
+```
+```
+
+```
+```
+
 ### O conjunto escrito como array
 
 Escreve-se um conjunto como um mapa sem os valores, `[3:, 1:]`, e o tipo dele é `[I64:]`. O conjunto vazio é `[:]`. Não é preciso nada que um literal de mapa já não tenha, então qualquer linguagem com literais de mapa poderia fazer o mesmo.

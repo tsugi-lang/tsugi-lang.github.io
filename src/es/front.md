@@ -52,6 +52,41 @@ Una clave que puede faltar da un opcional, y el compilador no deja que lo olvide
 ```
 ```
 
+### Una lambda es media función
+
+Una función es un valor, y en su forma completa se escribe `{ (x:T, y:U):R in ... }`, con sus tipos y todas las sentencias que quieras. `let mul(...)` es una forma más corta de darle nombre.
+
+```python title="Python"
+add = lambda x, y: x + y
+# sin tipos y con una sola expresión
+# Para más, def y un nombre
+```
+
+```
+```
+
+```
+```
+
+### Una clase que dice ser una función
+
+Un constructor no es más que una función de su tipo, que se declara como `let Point::(...)`, y un tipo puede tener varios. `Point(...)` llama siempre a uno, pero `Point` a solas es un tipo, no una función.
+
+```js title="JavaScript"
+class Point {
+  constructor(x, y) { /* ... */ }
+  // y ningún otro constructor
+}
+typeof Point  // "function"
+Point(3, 4)   // TypeError: falta 'new'
+```
+
+```
+```
+
+```
+```
+
 ### Un conjunto que se escribe como un array
 
 Un conjunto se escribe como un mapa sin valores, `[3:, 1:]`, y su tipo es `[I64:]`. El vacío es `[:]`. No hace falta nada que no esté ya en los literales de mapa, así que cualquier lenguaje que los tenga podría escribir así sus conjuntos.

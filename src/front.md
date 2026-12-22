@@ -93,6 +93,65 @@ nil
 1
 ```
 
+### A lambda is half a function
+
+A function is a value, written in full as `{ (x:T, y:U):R in ... }`: types, statements and all. `let mul(...)` is a shorter way to give one a name.
+
+```python title="Python"
+add = lambda x, y: x + y
+# no types, and one expression.
+# For more, def and a name
+```
+
+```tsugi
+let add = { (x:I64, y:I64):I64 in x + y }
+let mul(x:I64, y:I64):I64 { x * y }
+
+say(add(6, 7))
+say(mul(6, 7))
+say({ (x:F64):F64 in x * x }(1.5))
+say(typenameOf(add))
+say(typenameOf({ say("Hello") }))
+```
+
+```text
+13
+42
+2.25
+(Int64, Int64):Int64
+():()
+```
+
+### A class that calls itself a function
+
+A constructor is just a function of its type, declared as `let Point::(...)`, and a type can have several. `Point(...)` always calls one, but `Point` itself is a type, not a function.
+
+```js title="JavaScript"
+class Point {
+  constructor(x, y) { /* ... */ }
+  // and no second constructor
+}
+typeof Point  // "function"
+Point(3, 4)   // TypeError: no 'new'
+```
+
+```tsugi
+struct Point { .x:F64, .y:F64 }
+
+let Point::(radius:F64, angle:F64):Self {
+  Self(radius * F64::cos(angle),
+       radius * F64::sin(angle))
+}
+
+say(Point(3.0, 4.0))
+say(Point(radius: 2.0, angle: 0.0))
+```
+
+```text
+Point(x: 3.0, y: 4.0)
+Point(x: 2.0, y: 0.0)
+```
+
 ### A set is spelled as an array
 
 A set is written as a map with no values, `[3:, 1:]`, and its type as `[I64:]`. `[:]` is an empty one. It needs nothing that a map literal doesn't already have, so any language with one could write sets this way too.

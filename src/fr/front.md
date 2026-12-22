@@ -52,6 +52,41 @@ Une clé peut manquer : la lecture donne donc un optionnel, et le compilateur n
 ```
 ```
 
+### Une lambda n’est qu’une demi-fonction
+
+Une fonction est une valeur, et s’écrit en entier `{ (x:T, y:U):R in ... }`, avec des types, des instructions et tout le reste. `let mul(...)` est une façon plus courte de lui donner un nom.
+
+```python title="Python"
+add = lambda x, y: x + y
+# sans types, une seule expression
+# Pour plus, def et un nom
+```
+
+```
+```
+
+```
+```
+
+### Une classe qui se dit fonction
+
+Un constructeur n’est qu’une fonction de son type, qui se déclare `let Point::(...)`, et un type peut en avoir plusieurs. `Point(...)` en appelle toujours un, mais `Point` seul est un type, pas une fonction.
+
+```js title="JavaScript"
+class Point {
+  constructor(x, y) { /* ... */ }
+  // et pas d'autre constructeur
+}
+typeof Point  // "function"
+Point(3, 4)   // TypeError : il manque 'new'
+```
+
+```
+```
+
+```
+```
+
 ### Un ensemble qui s’écrit comme un tableau
 
 Un ensemble s’écrit comme un dictionnaire sans valeurs, `[3:, 1:]`, et son type `[I64:]`. `[:]` est l’ensemble vide. Rien là que l’écriture des dictionnaires n’ait déjà : tout langage qui en possède une pourrait écrire ses ensembles ainsi.
