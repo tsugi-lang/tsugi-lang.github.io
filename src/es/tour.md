@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi 344a28a8345690972fcf730e0a05af229514bb91aa4ad1a6e025d361be619551 -->
+<!-- documents/tour.md of tsugi v0.4.4 -->
 
 # Un recorrido por tsugi
 
@@ -164,7 +164,7 @@ Una `union` es un tipo cuyos valores son una de varias variantes. Una variante s
 
 `area` espera un `Shape`, así que ahí basta con `.circle(2)`. Donde nada dice de qué unión se trata, hay que nombrarla: `let s = Shape.circle(2)`. En un patrón basta siempre con el punto, porque el tipo de lo que se compara ya se conoce. La historia completa está en [union.md](union.md).
 
-`match` tiene que cubrir todos los casos, y el compilador dice cuál falta. Los patrones se anidan, y pueden contener literales, nombres que toman un valor, y `_` para “cualquier cosa”:
+`match` tiene que cubrir todos los casos, y el compilador dice cuál falta, por hondo que esté: `` `match` does not cover `.some(nil)` ``. Los patrones se anidan, y pueden contener literales, nombres que toman un valor, y `_` para “cualquier cosa”:
 
 ```
 ```
@@ -218,6 +218,8 @@ let main() {
 ```
 
 El nombre de un tipo es lo que crea sus valores, como en Swift, y no hay `new`. Sin etiquetas, los valores son los campos en el orden en que se declararon. Con ellas, el orden es libre: `Point(y: 20, x: 10)` es `Point(x: 10, y: 20)`. O se nombran todos los campos o no se nombra ninguno. En una estructura genérica, los argumentos de tipo se deducen de los valores, o se escriben: `Pair<I64, I64>(1, 2)`. El mismo valor se puede escribir como literal: `Point { x: 1, y: 2 }`.
+
+Un patrón desarma una estructura tal como se crea. `Point(x: 0, y: y)` encaja con una cuyo `x` es 0 y da nombre a su `y`, y `Point(x: 0)` no mira `y`.
 
 El último campo puede ser variádico, con `...` después de su tipo. Es un array de los valores que vienen, sin nombre, después de los demás, se dieran estos como se dieran, y queda vacío si no viene ninguno:
 

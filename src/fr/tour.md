@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi 344a28a8345690972fcf730e0a05af229514bb91aa4ad1a6e025d361be619551 -->
+<!-- documents/tour.md of tsugi v0.4.4 -->
 
 # Visite guidée de tsugi
 
@@ -164,7 +164,7 @@ Une `union` est un type dont chaque valeur est l’une de plusieurs variantes. U
 
 `area` veut un `Shape` : `.circle(2)` y suffit donc. Là où rien ne dit de quelle union il s’agit, nommez-la : `let s = Shape.circle(2)`. Dans un motif, le point suffit toujours, car on connaît le type de ce qu’on examine. [union.md](union.md) dit tout le reste.
 
-`match` doit couvrir tous les cas, et le compilateur dit lequel manque. Les motifs s’emboîtent, et peuvent contenir des littéraux, des noms à lier, et `_` pour « n’importe quoi » :
+`match` doit couvrir tous les cas, et le compilateur dit lequel manque, si profond soit-il : `` `match` does not cover `.some(nil)` ``. Les motifs s’emboîtent, et peuvent contenir des littéraux, des noms à lier, et `_` pour « n’importe quoi » :
 
 ```
 ```
@@ -218,6 +218,8 @@ let main() {
 ```
 
 C’est le nom du type qui en construit une valeur, comme en Swift, et il n’y a pas de `new`. Sans étiquettes, les valeurs sont celles des champs dans l’ordre de la déclaration. Avec elles, l’ordre est libre : `Point(y: 20, x: 10)` est `Point(x: 10, y: 20)`. C’est tous les champs par leur nom, ou aucun. Pour une structure générique, les arguments de type se déduisent des valeurs, ou s’écrivent : `Pair<I64, I64>(1, 2)`. La même valeur peut s’écrire sous forme de littéral, `Point { x: 1, y: 2 }`.
+
+Un motif défait une structure comme on la construit. `Point(x: 0, y: y)` convient à celle dont le `x` vaut 0 et lie son `y`, et `Point(x: 0)` ne regarde pas `y`.
 
 Le dernier champ peut être variadique : on écrit `...` après son type. C’est un tableau des valeurs qui viennent, sans nom, après les autres, quelle que soit la façon dont celles-ci ont été données, et il est vide quand il n’en vient pas :
 

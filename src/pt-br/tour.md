@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi 344a28a8345690972fcf730e0a05af229514bb91aa4ad1a6e025d361be619551 -->
+<!-- documents/tour.md of tsugi v0.4.4 -->
 
 # Um tour pelo tsugi
 
@@ -164,7 +164,7 @@ Uma `union` é um tipo cujos valores são uma entre várias alternativas. Uma al
 
 `area` pede uma `Shape`, então ali basta `.circle(2)`. Onde nada indica de qual union se trata, diga o nome: `let s = Shape.circle(2)`. Em um padrão, o ponto sozinho sempre basta, porque o tipo do valor examinado é conhecido. A história completa está em [union.md](union.md).
 
-`match` precisa cobrir todos os casos, e o compilador diz qual está faltando. Os padrões podem ficar uns dentro dos outros e conter literais, nomes que recebem valores e `_`, que significa “qualquer coisa”:
+`match` precisa cobrir todos os casos, e o compilador diz qual está faltando, por mais fundo que esteja: `` `match` does not cover `.some(nil)` ``. Os padrões podem ficar uns dentro dos outros e conter literais, nomes que recebem valores e `_`, que significa “qualquer coisa”:
 
 ```
 ```
@@ -218,6 +218,8 @@ let main() {
 ```
 
 É o nome do tipo que cria um valor, como em Swift; não existe `new`. Sem rótulos, os valores são os campos, na ordem em que foram declarados. Com rótulos, a ordem é livre: `Point(y: 20, x: 10)` é `Point(x: 10, y: 20)`. Ou todos os campos vão pelo nome, ou nenhum. Em uma struct genérica, os argumentos de tipo são inferidos dos valores, ou escritos: `Pair<I64, I64>(1, 2)`. O mesmo valor pode ser escrito como literal, `Point { x: 1, y: 2 }`.
+
+Um padrão desmonta uma struct do mesmo jeito que ela é criada. `Point(x: 0, y: y)` casa com uma cujo `x` é 0 e dá nome ao seu `y`, e `Point(x: 0)` nem olha para `y`.
 
 O último campo pode ser variádico, com `...` depois do tipo. Ele é um array dos valores que vêm sem nome depois dos outros, não importa como os outros foram passados, e fica vazio quando não vem nenhum:
 
