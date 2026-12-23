@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.4.7 -->
+<!-- documents/tour.md of tsugi v0.5.0 -->
 
 # Visite guidée de tsugi
 
@@ -195,6 +195,16 @@ Une `union` est un type dont chaque valeur est l’une de plusieurs variantes. U
 ```
 ```
 
+Une branche peut demander plus que ce que dit son motif, avec une garde : `if` et une condition après le motif, qui peut utiliser les noms qu’il lie. Si la condition est fausse, on essaie les branches suivantes. Une garde ne promet rien : les branches qui n’en ont pas doivent donc couvrir tous les cas à elles seules :
+
+```
+```
+
+```
+```
+
+Le compilateur signale aussi une branche qui ne peut jamais être atteinte, parce que celles d’au-dessus prennent tout ce qui lui correspond.
+
 Les champs d’une variante peuvent avoir des noms plutôt que des positions. On les donne alors par leur nom, dans n’importe quel ordre, et un motif ne cite que les champs qui l’intéressent. Un champ qui a une valeur par défaut peut être omis.
 
 ```
@@ -300,7 +310,7 @@ On peut donner des noms aux membres, qui sont alors une autre façon de les atte
 
 Un tuple s’affiche, se compare avec `==` et `<`, et peut servir de clé dans un dictionnaire, dès lors que ses membres le peuvent. On ne peut pas affecter ses membres : faites un autre tuple.
 
-Un motif entre parenthèses démonte un tuple, dans `match` comme dans `if let`, et `for` nomme de la même façon les membres de chaque élément. Pour faire un `match` sur deux valeurs à la fois, mettez-les dans un tuple :
+Un motif entre parenthèses démonte un tuple, dans `match` comme dans `if let`, et `for` nomme de la même façon les membres de chaque élément. Une fermeture qui en reçoit un fait de même : `pairs.map { ((a, b)) in a + b }`. Pour faire un `match` sur deux valeurs à la fois, mettez-les dans un tuple :
 
 ```
 ```

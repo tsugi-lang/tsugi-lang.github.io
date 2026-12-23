@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.4.7 -->
+<!-- documents/tour.md of tsugi v0.5.0 -->
 
 # Un recorrido por tsugi
 
@@ -195,6 +195,16 @@ Una `union` es un tipo cuyos valores son una de varias variantes. Una variante s
 ```
 ```
 
+Una rama puede pedir más de lo que dice su patrón, con una guarda: `if` y una condición después del patrón, que puede usar los nombres que este introduce. Si la condición es falsa, se prueban las ramas de abajo. Una guarda no promete nada, así que las ramas que no la tienen deben cubrir por sí solas todos los casos:
+
+```
+```
+
+```
+```
+
+El compilador también avisa si a una rama no se puede llegar nunca, porque las de arriba se quedan con todo lo que encaja en ella.
+
 Los campos de una variante pueden tener nombres en lugar de posiciones. Entonces se dan por su nombre, en cualquier orden, y un patrón nombra solo los que le interesan. Un campo con valor por defecto se puede omitir.
 
 ```
@@ -300,7 +310,7 @@ A los miembros se les puede poner nombre, y eso da otra manera de llegar a ellos
 
 Una tupla se imprime, se compara con `==` y `<` y puede ser clave de un mapa siempre que sus miembros puedan. A sus miembros no se les puede asignar nada: crea otra tupla.
 
-Un patrón entre paréntesis desarma una tupla, en `match` y en `if let`, y `for` nombra de la misma manera los miembros de cada elemento. Para hacer `match` con dos valores a la vez, ponlos en una tupla:
+Un patrón entre paréntesis desarma una tupla, en `match` y en `if let`, y `for` nombra de la misma manera los miembros de cada elemento. Lo mismo hace una clausura que recibe una: `pairs.map { ((a, b)) in a + b }`. Para hacer `match` con dos valores a la vez, ponlos en una tupla:
 
 ```
 ```

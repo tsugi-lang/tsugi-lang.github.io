@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.4.7 -->
+<!-- documents/tour.md of tsugi v0.5.0 -->
 
 # Um tour pelo tsugi
 
@@ -195,6 +195,16 @@ Uma `union` é um tipo cujos valores são uma entre várias alternativas. Uma al
 ```
 ```
 
+Um ramo pode exigir mais do que o padrão diz, com uma guarda: `if` e uma condição depois do padrão, que pode usar os nomes que ele introduz. Se a condição for falsa, os ramos de baixo são tentados. Uma guarda não promete nada, então os ramos sem guarda precisam cobrir sozinhos todos os casos:
+
+```
+```
+
+```
+```
+
+O compilador também avisa quando nunca se pode chegar a um ramo, porque os de cima ficam com tudo o que se encaixa nele.
+
 Os campos de uma alternativa podem ter nomes em vez de posições. Nesse caso são passados pelo nome, em qualquer ordem, e um padrão só menciona os campos que quer. Um campo com valor padrão pode ser omitido.
 
 ```
@@ -300,7 +310,7 @@ Os membros podem ganhar nomes, que passam a ser outra maneira de acessá-los. Os
 
 Uma tupla pode ser impressa, comparada com `==` e `<` e usada como chave de um mapa sempre que os seus membros puderem. Não se pode atribuir nada aos membros: crie outra tupla.
 
-Um padrão entre parênteses desmonta uma tupla, em `match` e em `if let`, e `for` dá nomes aos membros de cada elemento do mesmo jeito. Para fazer `match` com dois valores de uma vez, ponha os dois em uma tupla:
+Um padrão entre parênteses desmonta uma tupla, em `match` e em `if let`, e `for` dá nomes aos membros de cada elemento do mesmo jeito. Uma closure que recebe uma tupla também a desmonta: `pairs.map { ((a, b)) in a + b }`. Para fazer `match` com dois valores de uma vez, ponha os dois em uma tupla:
 
 ```
 ```
