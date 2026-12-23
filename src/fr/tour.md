@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.5.1 -->
+<!-- documents/tour.md of tsugi v0.5.2 -->
 
 # Visite guidée de tsugi
 
@@ -846,6 +846,8 @@ Et dans un programme compilé avec `--js`, pour un moteur JavaScript, un module 
 
 ```
 ```
+
+Un tel programme peut aussi évaluer du JavaScript : avec `JSValue::eval("6 * 7")`, ou morceau par morceau dans un `JSWorld`, qui garde ce que déclare chaque morceau.
 
 `export` est le seul contrôle d’accès. `geometry.width(a, b)` dans `main.tsugi` est une erreur, `` `geometry.width` is not exported by its module ``, et une fonction exportée ne peut ni prendre ni rendre un type qui ne l’est pas. Les champs d’un type suivent le type, et `export extend Point { ... }` exporte les fonctions qu’il contient.
 

@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.5.1 -->
+<!-- documents/tour.md of tsugi v0.5.2 -->
 
 # tsugi 투어
 
@@ -846,6 +846,8 @@ JavaScript 엔진용으로 `--js`를 붙여 빌드하는 프로그램에서는 J
 
 ```
 ```
+
+이런 프로그램은 JavaScript를 평가할 수도 있습니다. `JSValue::eval("6 * 7")`라고 쓰거나, `JSWorld`에서 한 조각씩 평가합니다. `JSWorld`는 각 조각이 선언한 것을 간직합니다.
 
 접근 제어는 `export` 하나뿐입니다. `main.tsugi`에 `geometry.width(a, b)`라고 쓰면 `` `geometry.width` is not exported by its module ``라는 오류가 납니다. 내보낸 함수가 내보내지 않은 타입을 받거나 반환할 수도 없습니다. 타입의 필드는 타입을 따라 함께 나가고, `export extend Point { ... }`는 그 안의 함수를 내보냅니다.
 

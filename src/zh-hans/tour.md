@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.5.1 -->
+<!-- documents/tour.md of tsugi v0.5.2 -->
 
 # tsugi 语言之旅
 
@@ -846,6 +846,8 @@ tsugi 仓库里的 [`modules/`](../modules/README.md) 目录有一些现成的�
 
 ```
 ```
+
+这样的程序还可以对 JavaScript 求值：可以写 `JSValue::eval("6 * 7")`，也可以用 `JSWorld` 一段一段地求值，每一段声明的东西它都会保留。
 
 访问控制只有 `export` 一种。在 `main.tsugi` 里写 `geometry.width(a, b)` 会报错：`` `geometry.width` is not exported by its module ``。导出的函数，参数和返回值里不能出现没有导出的类型。类型的字段随类型一起导出，`export extend Point { ... }` 则导出其中的函数。
 

@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.5.1 -->
+<!-- documents/tour.md of tsugi v0.5.2 -->
 
 # tsugi ツアー
 
@@ -846,6 +846,8 @@ JavaScript エンジン向けに `--js` をつけてビルドするプログラ�
 
 ```
 ```
+
+そのようなプログラムは JavaScript を評価することもできます。`JSValue::eval("6 * 7")` と書くか、`JSWorld` でひとつずつ順に評価します。`JSWorld` は、それぞれの断片が宣言したものを覚えています。
 
 アクセス制御は `export` だけです。`main.tsugi` に `geometry.width(a, b)` と書くと `` `geometry.width` is not exported by its module `` というエラーになり、`export` した関数が、`export` していない型を受け取ったり返したりすることもできません。型のフィールドは型と一緒に公開され、`export extend Point { ... }` は中の関数を公開します。
 

@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.5.1 -->
+<!-- documents/tour.md of tsugi v0.5.2 -->
 
 # tsugi 導覽
 
@@ -846,6 +846,8 @@ tsugi 儲存庫的 [`modules/`](../modules/README.md) 資料夾裡有一些現�
 
 ```
 ```
+
+這樣的程式也可以對 JavaScript 求值：可以寫 `JSValue::eval("6 * 7")`，也可以用 `JSWorld` 一段一段地求值，每一段宣告的東西它都會保留。
 
 存取控制只有 `export` 這一種。在 `main.tsugi` 裡寫 `geometry.width(a, b)` 是錯誤，訊息是 `` `geometry.width` is not exported by its module ``；匯出的函式也不能接受或給出沒有匯出的型別。型別走到哪裡，欄位就跟到哪裡，而 `export extend Point { ... }` 會匯出裡面的函式。
 

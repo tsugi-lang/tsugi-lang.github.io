@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.5.1 -->
+<!-- documents/tour.md of tsugi v0.5.2 -->
 
 # جولة في tsugi
 
@@ -846,6 +846,8 @@ let main() {
 
 ```
 ```
+
+ويستطيع مثل هذا البرنامج أن يقيّم شيفرة JavaScript أيضًا: بكتابة `JSValue::eval("6 * 7")`، أو قطعةً قطعةً في `JSWorld` يحتفظ بما تصرّح به كل قطعة.
 
 و`export` هي وسيلة التحكم الوحيدة في الوصول. فكتابة `geometry.width(a, b)` في `main.tsugi` خطأ، نصّه `` `geometry.width` is not exported by its module ``، والدالة المصدَّرة لا تأخذ ولا تعطي نوعًا غير مصدَّر. وحقول النوع تذهب معه حيث ذهب، و`export extend Point { ... }` تصدّر الدوال التي فيها.
 
