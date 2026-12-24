@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.5.3 -->
+<!-- documents/tour.md of tsugi v0.5.4 -->
 
 # Un recorrido por tsugi
 
@@ -429,7 +429,7 @@ let Point::(radius:F64, angle:F64):Self {
 
 let Point::(both:F64):Self { Self(both, both) }
 
-let Text::(stars:I64):Self { "*".repeat(stars) }
+let Text::(stars:I64):Self { "*".repeated(stars) }
 
 let main() {
   say("0: ", Point(3.0, 4.0))                 // el que ya trae
@@ -567,7 +567,7 @@ Una clausura que es el último argumento de una llamada se puede escribir despu�
 ```
 ```
 
-Un nombre es siempre la función misma, y lo que la llama son los paréntesis. Vale para las funciones estándar y para las de un tipo: detrás de un valor, el nombre da la función con ese valor ya incorporado. La única excepción es el nombre de un tipo: no es una función, aunque con paréntesis detrás llama a [uno de sus constructores](#constructors).
+Un nombre es siempre la función misma, y lo que la llama son los paréntesis. Vale para las funciones estándar y para las de un tipo: detrás de un valor, el nombre da la función con ese valor ya incorporado. Para recibir el valor como argumento está la clausura, `{ $0.trimmed() }`. La única excepción es el nombre de un tipo: no es una función, aunque con paréntesis detrás llama a [uno de sus constructores](#constructors).
 
 ```
 let each<T>(xs:[T], f:(T):()) {
@@ -584,8 +584,7 @@ let main() {
   each([1, 2, 3], seen.push)     // el `push` de este array
   say("0: ", seen)
   seen.push(4)
-  let trim = Text::trim          // recibe el texto como argumento
-  say("1: ", trim("  x  "))
+  say("1: ", ["  x ", " y"].map { $0.trimmed() })
 }
 ```
 
@@ -594,7 +593,7 @@ let main() {
 
 ## Bytes y arrays
 
-`[T]` contiene cualquier cantidad de valores de un tipo. `Bytes` contiene bytes, números del 0 al 255: lo que hay en un archivo antes de que alguien diga qué significa, y lo que JavaScript guardaría en un `Uint8Array`. Se escribe entre comillas simples, y todo lo que no sea ASCII imprimible va como secuencia de escape. Un array y un `Bytes` comparten unas cuantas operaciones. `Bytes` no es para palabras: para eso está [`Text`](Text.md), entre comillas dobles, que también se llama `String` y tiene [su propio capítulo](#text).
+`[T]` contiene cualquier cantidad de valores de un tipo. `Bytes` es un `[Byte]` y contiene bytes, números del 0 al 255: lo que hay en un archivo antes de que alguien diga qué significa, y lo que JavaScript guardaría en un `Uint8Array`. Se escribe entre comillas simples, y todo lo que no sea ASCII imprimible va como secuencia de escape. Tiene además todo lo que tiene un [array](Array.md). `Bytes` no es para palabras: para eso está [`Text`](Text.md), entre comillas dobles, que también se llama `String` y tiene [su propio capítulo](#text).
 
 ```
 let sum(xs:[I64]):I64 {
@@ -612,7 +611,7 @@ let main() {
   say("0: ", xs.count)
   say("1: ", xs[2], " ", xs[-1])  // desde el principio, o desde el final
   say("2: ", sum(xs ++ [9, 2, 6]))
-  say("3: ", sum(xs.slice(1, 3)))
+  say("3: ", sum(xs.sliced(1, 3)))
 
   let squares = array(5) { i in i * i }
   say("4: ", squares[4])
@@ -623,16 +622,16 @@ let main() {
   let png = '\x89PNG\r\n\x1a\n'  // así empieza todo archivo PNG
   say("6: ", png.count)
   say("7: ", png[0].u8)       // el número de un byte, un U8
-  say("8: ", png.slice(1, 4))
+  say("8: ", png.sliced(1, 4))
   say("9: ", "次".bytes.map { $0.u8 })  // el UTF-8 de un Text
-  say("10: ", png.slice(0, 4) == '\x89' ++ 'PNG')
+  say("10: ", png.sliced(0, 4) == '\x89' ++ 'PNG')
 }
 ```
 
 ```
 ```
 
-Los arrays y las estructuras son valores: asignar uno a otro nombre da una copia, que solo se hace cuando uno de los dos cambia, así que un cambio hecho a través de un nombre no se ve desde el otro. `Bytes` y `Text` no cambian nunca. Lo que se quiere compartir se guarda detrás de un [enlace](Link.md), `T^`.
+Los arrays y las estructuras son valores: asignar uno a otro nombre da una copia, que solo se hace cuando uno de los dos cambia, así que un cambio hecho a través de un nombre no se ve desde el otro. Un `Text` no cambia nunca. Lo que se quiere compartir se guarda detrás de un [enlace](Link.md), `T^`.
 
 ## Arrays que crecen, y mapas
 

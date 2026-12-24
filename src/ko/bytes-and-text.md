@@ -112,7 +112,7 @@ say(latin1(served))
 
 // 아직은 아무것도 잃지 않았으므로 되돌릴 수 있다.
 // 같은 바이트로 되돌린 다음, 원래 인코딩으로 읽으면 된다.
-let again = bytes(latin1(served).codepoints.map { Byte($0) })
+let again = latin1(served).codepoints.map { Byte($0) }
 say(Text::fromUTF8(again) ?? "not UTF-8")
 ```
 
@@ -129,8 +129,8 @@ EUC-KR에는 현대 한글 11172자 가운데 2350자밖에 없습니다. `똠`�
 let cp949 = '\x8c\x63'           // CP949의 ‘똠’
 let utf8 = "똠".bytes            // UTF-8의 ‘똠’
 
-say(cp949.find('c'))
-say(utf8.find('c'))
+say(cp949.indexOf('c'))
+say(utf8.indexOf('c'))
 ```
 
 ```text own
@@ -265,7 +265,7 @@ UTF-8은 1992년 어느 저녁, 켄 톰프슨과 롭 파이크가 뉴저지의 �
 ```tsugi own
 let s = "다음 역"
 
-say(s.bytes[0..<4].escape())
+say(s.bytes[0..<4].escaped())
 say(Text::fromUTF8(s.bytes[0..<4]))
 say(s[0..<2])
 ```
@@ -323,7 +323,7 @@ say(a, " ", b)
 say((a.count, b.count))
 say((a.bytes.count, b.bytes.count))
 say(a == b)
-say(a.normalize() == b.normalize())
+say(a.normalized() == b.normalized())
 ```
 
 ```text own
@@ -338,7 +338,7 @@ true
 
 한국 사람이라면 이미 본 적이 있는 일입니다. 맥에서 만든 ‘한글.txt’가 Windows에 가면 ‘ㅎㅏㄴㄱㅡㄹ.txt’가 됩니다. 맥의 옛 파일 시스템이 모든 이름을 풀어서 저장했기 때문입니다. 깨진 것도 아니고 잃은 것도 없습니다. 풀려 있을 뿐입니다. 하지만 서버에서 ‘한글.txt’라는 이름으로 찾으면 나오지 않습니다.
 
-`normalize()`는 둘 중 한쪽으로 맞춰 줍니다. 비교하거나 찾거나 키로 쓰기 전에 양쪽 모두에 적용하세요. 한글만의 이야기도 아닙니다. 프랑스어의 `é`는 `e`와 악센트로, 일본어의 `が`는 `か`와 탁점으로 나누어 적을 수 있습니다.
+`normalized()`는 둘 중 한쪽으로 맞춰 줍니다. 비교하거나 찾거나 키로 쓰기 전에 양쪽 모두에 적용하세요. 한글만의 이야기도 아닙니다. 프랑스어의 `é`는 `e`와 악센트로, 일본어의 `が`는 `か`와 탁점으로 나누어 적을 수 있습니다.
 
 ### 목적에 따라서는 같은 글자
 
@@ -346,12 +346,12 @@ true
 
 ```tsugi own
 // 대문자와 소문자, 전각과 반각을 구별하지 않는다.
-let key(s:Text):Text { s.normalize(form: .nfkc).fold() }
+let key(s:Text):Text { s.normalized(form: .nfkc).folded() }
 
 say(key("ＴＳＵＧＩ　２０２６"))
 say(key("㈜이음") == key("(주)이음"))
 say(key("Straße") == key("STRASSE"))
-say("straße".count, " ", "straße".upper().count)
+say("straße".count, " ", "straße".uppered().count)
 ```
 
 ```text own
@@ -377,7 +377,7 @@ true
 ```tsugi own
 let greeting(data:Bytes):Text {
   match Text::fromUTF8(data) {
-    .some(name) => `Hello, ${name.trim()}!`
+    .some(name) => `Hello, ${name.trimmed()}!`
     nil => "Is that UTF-8? Please send UTF-8."
   }
 }
@@ -496,7 +496,7 @@ let name = "José 🍣"
 say(`Content-Length: ${name.count}`)
 
 // 2. 처음 네 글자
-say(name.bytes[0..<4].escape())
+say(name.bytes[0..<4].escaped())
 
 // 3. 같은 사람일까?
 say(name == "Jose\u{301} 🍣")
@@ -505,7 +505,7 @@ say(name == "Jose\u{301} 🍣")
 ```
 ```
 
-올바른 출력은 `Content-Length: 10`, `José`, `true`입니다. 첫째는 바이트를, 둘째는 글자를 세어야 하고, 셋째는 양쪽에 `normalize()`가 필요합니다.
+올바른 출력은 `Content-Length: 10`, `José`, `true`입니다. 첫째는 바이트를, 둘째는 글자를 세어야 하고, 셋째는 양쪽에 `normalized()`가 필요합니다.
 
 ### 기억해 둘 다섯 가지
 

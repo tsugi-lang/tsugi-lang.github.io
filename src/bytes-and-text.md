@@ -120,7 +120,7 @@ say(latin1(served))
 
 // Nothing is lost yet, so it can be undone: back to the same bytes,
 // and read as what they are.
-let again = bytes(latin1(served).codepoints.map { Byte($0) })
+let again = latin1(served).codepoints.map { Byte($0) }
 say(Text::fromUTF8(again) ?? "not UTF-8")
 ```
 
@@ -137,8 +137,8 @@ In Shift_JIS the second byte of a character may be any of many, and some of thos
 let sjis = '\x95\x5c'            // 表 in Shift_JIS
 let utf8 = "表".bytes            // and in UTF-8
 
-say(sjis.find('\\'))
-say(utf8.find('\\'))
+say(sjis.indexOf('\\'))
+say(utf8.indexOf('\\'))
 ```
 
 ```text
@@ -157,7 +157,7 @@ The way out was one list for everybody. Unicode gives each character of the worl
 ```tsugi
 for c in "Aé次🍣".codepoints {
   let s = Text::fromCodePoints([c]) ?? ""
-  let hex = c.toText(radix: 16).upper().padStart(4, with: "0")
+  let hex = c.toText(radix: 16).uppered().paddedStart(4, with: "0")
   say(`${s} is U+${hex}, ${c.name}`)
 }
 ```
@@ -224,12 +224,12 @@ The first byte says how many there are, and the rest begin with `10`. The bits o
 let rest(n:U32):Byte { Byte((n & 0x3f) | 0x80) }
 
 let utf8(c:U32):Bytes {
-  bytes(match c {
+  match c {
     ..<0x80 => [Byte(c)],
     0x80..<0x800 => [Byte((c >> 6) | 0xc0), rest(c)],
     0x800..<0x10000 => [Byte((c >> 12) | 0xe0), rest(c >> 6), rest(c)],
     _ => [Byte((c >> 18) | 0xf0), rest(c >> 12), rest(c >> 6), rest(c)],
-  })
+  }
 }
 
 for ch in "Aé次🍣" {
@@ -330,7 +330,7 @@ A place in `Bytes` is a byte, and a place in a `Text` is a character:
 ```tsugi
 let s = "次の駅"
 
-say(s.bytes[0..<4].escape())
+say(s.bytes[0..<4].escaped())
 say(Text::fromUTF8(s.bytes[0..<4]))
 say(s[0..<2])
 ```
@@ -374,7 +374,7 @@ let s = "cafe\u{301}s 🇯🇵"
 let points = s.codepoints.toArray().reversed()
 
 say(Text::fromCodePoints(points) ?? "")
-say(s.reversed())
+say(Text(s.toArray().reversed()))
 ```
 
 ```text
@@ -394,7 +394,7 @@ say(a, " ", b)
 say((a.count, b.count))
 say((a.bytes.count, b.bytes.count))
 say(a == b)
-say(a.normalize() == b.normalize())
+say(a.normalized() == b.normalized())
 ```
 
 ```text
@@ -405,7 +405,7 @@ false
 true
 ```
 
-They look the same, and to a reader they are. Unicode has both because the older encodings had both. `normalize()` picks one, so do it to both before you compare them, look one up or use it as a key.
+They look the same, and to a reader they are. Unicode has both because the older encodings had both. `normalized()` picks one, so do it to both before you compare them, look one up or use it as a key.
 
 French isn't alone in this. `が` can be `か` and a mark, and `한` can be the three letters it's made of. The Mac's old file system kept every name taken apart, so a file named `ガ` on a Mac was not found by that name on a server.
 
@@ -415,12 +415,12 @@ What counts as the same depends on what you ask. To search, you may want to go f
 
 ```tsugi
 // Whatever the case, and whatever the width.
-let key(s:Text):Text { s.normalize(form: .nfkc).fold() }
+let key(s:Text):Text { s.normalized(form: .nfkc).folded() }
 
 say(key("ＴＳＵＧＩ　２０２６"))
 say(key("ﾂｷﾞ") == key("ツギ"))
 say(key("Straße") == key("STRASSE"))
-say("straße".count, " ", "straße".upper().count)
+say("straße".count, " ", "straße".uppered().count)
 ```
 
 ```text
@@ -446,7 +446,7 @@ Decoding can fail, as bytes can be anything. That's why it gives a `Text?`, and 
 ```tsugi
 let greeting(data:Bytes):Text {
   match Text::fromUTF8(data) {
-    .some(name) => `Hello, ${name.trim()}!`
+    .some(name) => `Hello, ${name.trimmed()}!`
     nil => "Is that UTF-8? Please send UTF-8."
   }
 }
@@ -529,7 +529,7 @@ let look(b:Bytes):Text {
 let png = '\x89PNG\r\n\x1a\n'
 say(look(png))
 say(look(png.splitted('\r\n').joined(separator: '\n')))
-say(look(bytes(png.map { ($0.u8 & 0x7f).byte })))
+say(look(png.map { ($0.u8 & 0x7f).byte }))
 say(Text::fromUTF8(png))
 ```
 
@@ -594,7 +594,7 @@ let name = "José 🍣"
 say(`Content-Length: ${name.count}`)
 
 // 2. The first four characters
-say(name.bytes[0..<4].escape())
+say(name.bytes[0..<4].escaped())
 
 // 3. Is it the same person?
 say(name == "Jose\u{301} 🍣")
@@ -606,7 +606,7 @@ Jos\xc3
 false
 ```
 
-It should print `Content-Length: 10`, `José` and `true`. The first wants bytes, the second characters, and the third `normalize()` on both sides.
+It should print `Content-Length: 10`, `José` and `true`. The first wants bytes, the second characters, and the third `normalized()` on both sides.
 
 ### Five things to take home
 

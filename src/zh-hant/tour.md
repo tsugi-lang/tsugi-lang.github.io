@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.5.3 -->
+<!-- documents/tour.md of tsugi v0.5.4 -->
 
 # tsugi 導覽
 
@@ -429,7 +429,7 @@ let Point::(radius:F64, angle:F64):Self {
 
 let Point::(both:F64):Self { Self(both, both) }
 
-let Text::(stars:I64):Self { "*".repeat(stars) }
+let Text::(stars:I64):Self { "*".repeated(stars) }
 
 let main() {
   say("0: ", Point(3.0, 4.0))                 // 本來就有的那個
@@ -567,7 +567,7 @@ let main() {
 ```
 ```
 
-名字永遠代表函式本身，小括號才是呼叫。標準函式如此，型別的函式也是如此：寫在值的後面時，名字代表的是已經帶著那個值的函式。只有型別的名字不是函式，不過在後面加上小括號，就會呼叫[它的某個建構函式](#constructors)。
+名字永遠代表函式本身，小括號才是呼叫。標準函式如此，型別的函式也是如此：寫在值的後面時，名字代表的是已經帶著那個值的函式。想要一個以那個值為引數的函式，就寫閉包：`{ $0.trimmed() }`。只有型別的名字不是函式，不過在後面加上小括號，就會呼叫[它的某個建構函式](#constructors)。
 
 ```
 let each<T>(xs:[T], f:(T):()) {
@@ -584,8 +584,7 @@ let main() {
   each([1, 2, 3], seen.push)     // 這個陣列的 `push`
   say("0: ", seen)
   seen.push(4)
-  let trim = Text::trim          // 以文字作為引數
-  say("1: ", trim("  x  "))
+  say("1: ", ["  x ", " y"].map { $0.trimmed() })
 }
 ```
 
@@ -594,7 +593,7 @@ let main() {
 
 ## Bytes 與陣列
 
-`[T]` 可以裝任意多個同一型別的值。`Bytes` 裝的是位元組，也就是 0 到 255 的數字：檔案的內容在還沒有人說明是什麼意思之前就是它，在 JavaScript 裡會放進 `Uint8Array` 的也是它。它寫在單引號裡，可印出的 ASCII 以外的內容，都寫成跳脫序列。陣列和 `Bytes` 有幾個共通的操作。`Bytes` 不是用來裝文字的，文字要用 [`Text`](Text.md)，寫在雙引號裡，也可以叫做 `String`，後面有[專門的一章](#text)。
+`[T]` 可以裝任意多個同一型別的值。`Bytes` 就是 `[Byte]`，裝的是位元組，也就是 0 到 255 的數字：檔案的內容在還沒有人說明是什麼意思之前就是它，在 JavaScript 裡會放進 `Uint8Array` 的也是它。它寫在單引號裡，可印出的 ASCII 以外的內容，都寫成跳脫序列。[陣列](Array.md)能做的，它都能做。`Bytes` 不是用來裝文字的，文字要用 [`Text`](Text.md)，寫在雙引號裡，也可以叫做 `String`，後面有[專門的一章](#text)。
 
 ```
 let sum(xs:[I64]):I64 {
@@ -612,7 +611,7 @@ let main() {
   say("0: ", xs.count)
   say("1: ", xs[2], " ", xs[-1])  // 從頭數，或從末尾數
   say("2: ", sum(xs ++ [9, 2, 6]))
-  say("3: ", sum(xs.slice(1, 3)))
+  say("3: ", sum(xs.sliced(1, 3)))
 
   let squares = array(5) { i in i * i }
   say("4: ", squares[4])
@@ -623,16 +622,16 @@ let main() {
   let png = '\x89PNG\r\n\x1a\n'  // 每個 PNG 檔都是這樣開頭
   say("6: ", png.count)
   say("7: ", png[0].u8)       // 位元組的數值，型別是 U8
-  say("8: ", png.slice(1, 4))
+  say("8: ", png.sliced(1, 4))
   say("9: ", "次".bytes.map { $0.u8 })  // Text 的 UTF-8
-  say("10: ", png.slice(0, 4) == '\x89' ++ 'PNG')
+  say("10: ", png.sliced(0, 4) == '\x89' ++ 'PNG')
 }
 ```
 
 ```
 ```
 
-陣列和結構都是值：賦值給另一個名字就會得到一份複本，不過要等其中一方被修改時才真的複製。所以透過一個名字做的修改，從另一個名字看不到。`Bytes` 和 `Text` 則根本不會改變。想共用的東西，要透過[連結](Link.md) `T^` 持有。
+陣列和結構都是值：賦值給另一個名字就會得到一份複本，不過要等其中一方被修改時才真的複製。所以透過一個名字做的修改，從另一個名字看不到。`Text` 則根本不會改變。想共用的東西，要透過[連結](Link.md) `T^` 持有。
 
 ## 會長大的陣列，以及字典
 

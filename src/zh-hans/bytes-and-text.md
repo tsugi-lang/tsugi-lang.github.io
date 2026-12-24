@@ -108,7 +108,7 @@ say(latin1(served))
 
 // 到这一步什么都没丢，所以还能救回来：
 // 变回原来的字节，再按正确的编码读。
-let again = bytes(latin1(served).codepoints.map { Byte($0) })
+let again = latin1(served).codepoints.map { Byte($0) }
 say(Text::fromUTF8(again) ?? "not UTF-8")
 ```
 
@@ -145,7 +145,7 @@ let gbk(b:Bytes):[Bytes] {
 let safe = addslashes('\xbf\x27')
 say(safe.toHex())
 say(gbk(safe))
-say("縗".bytes.find('\\'))        // UTF-8 的“縗”里有反斜杠吗？
+say("縗".bytes.indexOf('\\'))        // UTF-8 的“縗”里有反斜杠吗？
 ```
 
 ```text own
@@ -295,7 +295,7 @@ e: 1, 1, 1
 ```tsugi own
 let s = "下一站"
 
-say(s.bytes[0..<4].escape())
+say(s.bytes[0..<4].escaped())
 say(Text::fromUTF8(s.bytes[0..<4]))
 say(s[0..<2])
 ```
@@ -352,13 +352,13 @@ say(a, " ", b)
 say((a.count, b.count))
 say((a.bytes.count, b.bytes.count))
 say(a == b)
-say(a.normalize() == b.normalize())
+say(a.normalized() == b.normalized())
 ```
 
 ```
 ```
 
-它们看起来一样，在读者眼里也确实是同一个词。Unicode 两种写法都有，是因为以前的编码里两种都有。`normalize()` 会统一成其中一种，所以在比较、查找或者拿来当键之前，两边都要先做一遍。
+它们看起来一样，在读者眼里也确实是同一个词。Unicode 两种写法都有，是因为以前的编码里两种都有。`normalized()` 会统一成其中一种，所以在比较、查找或者拿来当键之前，两边都要先做一遍。
 
 这不只是法语的事。带声调的拼音也有两种写法，`ǐ` 可以拆成 `i` 和一个声调符号。日语的“が”可以拆成“か”和浊点，韩语的“한”可以拆成三个字母。Mac 的旧文件系统会把文件名全部拆开保存，所以在 Mac 上起名叫 `é` 的文件，到了服务器上用这个名字却找不到。
 
@@ -368,12 +368,12 @@ say(a.normalize() == b.normalize())
 
 ```tsugi own
 // 不分大小写，也不分全角半角。
-let key(s:Text):Text { s.normalize(form: .nfkc).fold() }
+let key(s:Text):Text { s.normalized(form: .nfkc).folded() }
 
 say(key("ＴＳＵＧＩ　２０２６"))
 say(key("\u{2f42}字") == key("文字"))   // 部首“⽂”，不是汉字“文”
 say(key("Straße") == key("STRASSE"))
-say("straße".count, " ", "straße".upper().count)
+say("straße".count, " ", "straße".uppered().count)
 ```
 
 ```text own
@@ -401,7 +401,7 @@ true
 ```tsugi own
 let greeting(data:Bytes):Text {
   match Text::fromUTF8(data) {
-    .some(name) => `Hello, ${name.trim()}!`
+    .some(name) => `Hello, ${name.trimmed()}!`
     nil => "Is that UTF-8? Please send UTF-8."
   }
 }
@@ -520,7 +520,7 @@ let name = "José 🍣"
 say(`Content-Length: ${name.count}`)
 
 // 2. 前四个字符
-say(name.bytes[0..<4].escape())
+say(name.bytes[0..<4].escaped())
 
 // 3. 是同一个人吗？
 say(name == "Jose\u{301} 🍣")
@@ -529,7 +529,7 @@ say(name == "Jose\u{301} 🍣")
 ```
 ```
 
-正确的输出是 `Content-Length: 10`、`José` 和 `true`。第一处要数字节，第二处要取字符，第三处要在两边都加上 `normalize()`。
+正确的输出是 `Content-Length: 10`、`José` 和 `true`。第一处要数字节，第二处要取字符，第三处要在两边都加上 `normalized()`。
 
 ### 记住这五件事
 

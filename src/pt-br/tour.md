@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.5.3 -->
+<!-- documents/tour.md of tsugi v0.5.4 -->
 
 # Um tour pelo tsugi
 
@@ -429,7 +429,7 @@ let Point::(radius:F64, angle:F64):Self {
 
 let Point::(both:F64):Self { Self(both, both) }
 
-let Text::(stars:I64):Self { "*".repeat(stars) }
+let Text::(stars:I64):Self { "*".repeated(stars) }
 
 let main() {
   say("0: ", Point(3.0, 4.0))                 // o que já vem com a struct
@@ -567,7 +567,7 @@ Uma closure que seja o último argumento de uma chamada pode vir depois dela e, 
 ```
 ```
 
-Um nome é sempre a própria função, e são os parênteses que a chamam. Isso vale para as funções padrão e para as funções de um tipo: depois de um valor, o nome dá a função já com aquele valor em mãos. A única exceção é o nome de um tipo: ele não é uma função, embora, seguido de parênteses, chame [um dos seus construtores](#constructors).
+Um nome é sempre a própria função, e são os parênteses que a chamam. Isso vale para as funções padrão e para as funções de um tipo: depois de um valor, o nome dá a função já com aquele valor em mãos. Para receber o valor como argumento, existe a closure, `{ $0.trimmed() }`. A única exceção é o nome de um tipo: ele não é uma função, embora, seguido de parênteses, chame [um dos seus construtores](#constructors).
 
 ```
 let each<T>(xs:[T], f:(T):()) {
@@ -584,8 +584,7 @@ let main() {
   each([1, 2, 3], seen.push)     // o `push` deste array
   say("0: ", seen)
   seen.push(4)
-  let trim = Text::trim          // recebe o texto como argumento
-  say("1: ", trim("  x  "))
+  say("1: ", ["  x ", " y"].map { $0.trimmed() })
 }
 ```
 
@@ -594,7 +593,7 @@ let main() {
 
 ## Bytes e arrays
 
-`[T]` guarda qualquer quantidade de valores de um tipo. `Bytes` guarda bytes, números de 0 a 255: o que há em um arquivo antes que alguém diga o que aquilo significa, e o que o JavaScript poria em um `Uint8Array`. Ele se escreve entre aspas simples, com um escape para tudo o que não for ASCII imprimível. Um array e um `Bytes` têm em comum um punhado de operações. `Bytes` não serve para palavras. Palavras são um [`Text`](Text.md), entre aspas duplas, que também atende por `String` e tem [um capítulo próprio](#text).
+`[T]` guarda qualquer quantidade de valores de um tipo. `Bytes` é um `[Byte]` e guarda bytes, números de 0 a 255: o que há em um arquivo antes que alguém diga o que aquilo significa, e o que o JavaScript poria em um `Uint8Array`. Ele se escreve entre aspas simples, com um escape para tudo o que não for ASCII imprimível. Ele tem também tudo o que um [array](Array.md) tem. `Bytes` não serve para palavras. Palavras são um [`Text`](Text.md), entre aspas duplas, que também atende por `String` e tem [um capítulo próprio](#text).
 
 ```
 let sum(xs:[I64]):I64 {
@@ -612,7 +611,7 @@ let main() {
   say("0: ", xs.count)
   say("1: ", xs[2], " ", xs[-1])  // do começo, ou do fim
   say("2: ", sum(xs ++ [9, 2, 6]))
-  say("3: ", sum(xs.slice(1, 3)))
+  say("3: ", sum(xs.sliced(1, 3)))
 
   let squares = array(5) { i in i * i }
   say("4: ", squares[4])
@@ -623,16 +622,16 @@ let main() {
   let png = '\x89PNG\r\n\x1a\n'  // o começo de todo arquivo PNG
   say("6: ", png.count)
   say("7: ", png[0].u8)       // o número de um byte, um U8
-  say("8: ", png.slice(1, 4))
+  say("8: ", png.sliced(1, 4))
   say("9: ", "次".bytes.map { $0.u8 })  // o UTF-8 de um Text
-  say("10: ", png.slice(0, 4) == '\x89' ++ 'PNG')
+  say("10: ", png.sliced(0, 4) == '\x89' ++ 'PNG')
 }
 ```
 
 ```
 ```
 
-Arrays e structs são valores: atribuir um deles a outro nome dá uma cópia, feita só quando um dos dois muda, então o que se muda por um nome não aparece no outro. `Bytes` e `Text` não mudam nunca. O que é para ser compartilhado fica atrás de um [link](Link.md), `T^`.
+Arrays e structs são valores: atribuir um deles a outro nome dá uma cópia, feita só quando um dos dois muda, então o que se muda por um nome não aparece no outro. Um `Text` não muda nunca. O que é para ser compartilhado fica atrás de um [link](Link.md), `T^`.
 
 ## Arrays que crescem, e mapas
 

@@ -21,7 +21,7 @@ seen.count
 ```tsugi
 for word in seen.keys() {
   let n = seen[word] ?? 0
-  say(`${n} ${"█".repeat(n).padEnd(3)} ${word}`)
+  say(`${n} ${"█".repeated(n).paddedEnd(3)} ${word}`)
 }
 ```
 

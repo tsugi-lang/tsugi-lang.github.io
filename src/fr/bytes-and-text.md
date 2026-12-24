@@ -114,7 +114,7 @@ say(latin1(served))
 
 // Rien n'est encore perdu : on peut revenir aux mêmes octets,
 // et les lire pour ce qu'ils sont.
-let again = bytes(latin1(served).codepoints.map { Byte($0) })
+let again = latin1(served).codepoints.map { Byte($0) }
 say(Text::fromUTF8(again) ?? "not UTF-8")
 ```
 
@@ -140,7 +140,7 @@ let trimmed(b:Bytes):Bytes {
 }
 
 for s in ["été ", "déjà ", "voilà"] {
-  say(s.trim(), ": ", Text::fromUTF8(trimmed(s.bytes)))
+  say(s.trimmed(), ": ", Text::fromUTF8(trimmed(s.bytes)))
 }
 ```
 
@@ -279,7 +279,7 @@ Dans des `Bytes`, une position est un octet ; dans un `Text`, c’est un caract
 ```tsugi own
 let s = "Prochain arrêt"
 
-say(s.bytes[0..<13].escape())
+say(s.bytes[0..<13].escaped())
 say(Text::fromUTF8(s.bytes[0..<13]))
 say(s[0..<13])
 ```
@@ -337,13 +337,13 @@ say(a, " ", b)
 say((a.count, b.count))
 say((a.bytes.count, b.bytes.count))
 say(a == b)
-say(a.normalize() == b.normalize())
+say(a.normalized() == b.normalized())
 ```
 
 ```
 ```
 
-Ils se ressemblent, et pour un lecteur c’est la même chose. Unicode a les deux parce que les encodages plus anciens avaient les deux. `normalize()` en choisit un : appliquez-le des deux côtés avant de comparer, de chercher ou de vous en servir comme clé.
+Ils se ressemblent, et pour un lecteur c’est la même chose. Unicode a les deux parce que les encodages plus anciens avaient les deux. `normalized()` en choisit un : appliquez-le des deux côtés avant de comparer, de chercher ou de vous en servir comme clé.
 
 L’ancien système de fichiers du Mac rangeait tous les noms ainsi démontés. Un fichier nommé `été.txt` sur un Mac restait donc introuvable sous ce nom sur un serveur, alors qu’on l’y voyait dans la liste. Le français n’est pas seul : `が` peut être `か` et une marque, et `한` les trois lettres qui le composent.
 
@@ -353,13 +353,13 @@ Ce qui compte comme identique dépend de ce que l’on cherche. Pour une recherc
 
 ```tsugi own
 // Sans tenir compte de la casse, ni des ligatures copiées d'un PDF.
-let key(s:Text):Text { s.normalize(form: .nfkc).fold() }
+let key(s:Text):Text { s.normalized(form: .nfkc).folded() }
 
 say(key("DÉJÀ VU"))
 say(key("dé\u{fb01}") == key("DÉFI"))        // ﬁ, un seul caractère
 say(key("cœur") == key("coeur"))
 say(key("Straße") == key("STRASSE"))
-say("straße".count, " ", "straße".upper().count)
+say("straße".count, " ", "straße".uppered().count)
 ```
 
 ```text own
@@ -386,7 +386,7 @@ Le décodage peut échouer, puisque des octets peuvent être n’importe quoi. C
 ```tsugi own
 let greeting(data:Bytes):Text {
   match Text::fromUTF8(data) {
-    .some(name) => `Hello, ${name.trim()}!`
+    .some(name) => `Hello, ${name.trimmed()}!`
     nil => "Is that UTF-8? Please send UTF-8."
   }
 }
@@ -505,7 +505,7 @@ let name = "José 🍣"
 say(`Content-Length: ${name.count}`)
 
 // 2. Les quatre premiers caractères
-say(name.bytes[0..<4].escape())
+say(name.bytes[0..<4].escaped())
 
 // 3. Est-ce la même personne ?
 say(name == "Jose\u{301} 🍣")
@@ -514,7 +514,7 @@ say(name == "Jose\u{301} 🍣")
 ```
 ```
 
-Il devrait afficher `Content-Length: 10`, `José` et `true`. La première ligne veut des octets, la deuxième des caractères, et la troisième `normalize()` des deux côtés.
+Il devrait afficher `Content-Length: 10`, `José` et `true`. La première ligne veut des octets, la deuxième des caractères, et la troisième `normalized()` des deux côtés.
 
 ### Cinq choses à emporter
 

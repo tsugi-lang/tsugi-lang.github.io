@@ -21,7 +21,7 @@ seen
 ```tsugi
 for word in seen.keys() {
   let n = seen[word] ?? 0
-  say(`${"█".repeat(n)} ${n} ${word}`)
+  say(`${"█".repeated(n)} ${n} ${word}`)
 }
 ```
 

@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.5.3 -->
+<!-- documents/tour.md of tsugi v0.5.4 -->
 
 # Visite guidée de tsugi
 
@@ -429,7 +429,7 @@ let Point::(radius:F64, angle:F64):Self {
 
 let Point::(both:F64):Self { Self(both, both) }
 
-let Text::(stars:I64):Self { "*".repeat(stars) }
+let Text::(stars:I64):Self { "*".repeated(stars) }
 
 let main() {
   say("0: ", Point(3.0, 4.0))                 // celui qu'elle a d'origine
@@ -567,7 +567,7 @@ Une fermeture qui est le dernier argument d’un appel peut s’écrire après l
 ```
 ```
 
-Un nom est toujours la fonction elle-même, et ce sont les parenthèses qui l’appellent. Cela vaut pour les fonctions standard et pour celles d’un type : après une valeur, le nom donne la fonction avec cette valeur déjà en main. Seul le nom d’un type n’est pas une fonction, même si, suivi de parenthèses, il appelle [l’un de ses constructeurs](#constructors).
+Un nom est toujours la fonction elle-même, et ce sont les parenthèses qui l’appellent. Cela vaut pour les fonctions standard et pour celles d’un type : après une valeur, le nom donne la fonction avec cette valeur déjà en main. Pour recevoir la valeur en argument, on écrit une fermeture, `{ $0.trimmed() }`. Seul le nom d’un type n’est pas une fonction, même si, suivi de parenthèses, il appelle [l’un de ses constructeurs](#constructors).
 
 ```
 let each<T>(xs:[T], f:(T):()) {
@@ -584,8 +584,7 @@ let main() {
   each([1, 2, 3], seen.push)     // le `push` de ce tableau
   say("0: ", seen)
   seen.push(4)
-  let trim = Text::trim          // prend le texte en argument
-  say("1: ", trim("  x  "))
+  say("1: ", ["  x ", " y"].map { $0.trimmed() })
 }
 ```
 
@@ -594,7 +593,7 @@ let main() {
 
 ## Octets et tableaux
 
-`[T]` contient des valeurs d’un même type, en nombre quelconque. `Bytes` contient des octets (des *bytes*), nombres de 0 à 255 : ce qu’il y a dans un fichier avant que quelqu’un dise ce que cela signifie, et ce que JavaScript mettrait dans un `Uint8Array`. Il s’écrit entre apostrophes, et tout ce qui n’est pas de l’ASCII affichable y est une séquence d’échappement. Tableaux et `Bytes` partagent la même poignée d’opérations. `Bytes` n’est pas fait pour les mots : pour eux, il y a [`Text`](Text.md), entre guillemets droits, dont `String` est un autre nom, et qui a [son propre chapitre](#text).
+`[T]` contient des valeurs d’un même type, en nombre quelconque. `Bytes` est un `[Byte]` et contient des octets (des *bytes*), nombres de 0 à 255 : ce qu’il y a dans un fichier avant que quelqu’un dise ce que cela signifie, et ce que JavaScript mettrait dans un `Uint8Array`. Il s’écrit entre apostrophes, et tout ce qui n’est pas de l’ASCII affichable y est une séquence d’échappement. Il a aussi tout ce qu’a un [tableau](Array.md). `Bytes` n’est pas fait pour les mots : pour eux, il y a [`Text`](Text.md), entre guillemets droits, dont `String` est un autre nom, et qui a [son propre chapitre](#text).
 
 ```
 let sum(xs:[I64]):I64 {
@@ -612,7 +611,7 @@ let main() {
   say("0: ", xs.count)
   say("1: ", xs[2], " ", xs[-1])  // depuis le début, ou depuis la fin
   say("2: ", sum(xs ++ [9, 2, 6]))
-  say("3: ", sum(xs.slice(1, 3)))
+  say("3: ", sum(xs.sliced(1, 3)))
 
   let squares = array(5) { i in i * i }
   say("4: ", squares[4])
@@ -623,16 +622,16 @@ let main() {
   let png = '\x89PNG\r\n\x1a\n'  // ce par quoi commence tout fichier PNG
   say("6: ", png.count)
   say("7: ", png[0].u8)       // le nombre d'un octet, un U8
-  say("8: ", png.slice(1, 4))
+  say("8: ", png.sliced(1, 4))
   say("9: ", "次".bytes.map { $0.u8 })  // l'UTF-8 d'un Text
-  say("10: ", png.slice(0, 4) == '\x89' ++ 'PNG')
+  say("10: ", png.sliced(0, 4) == '\x89' ++ 'PNG')
 }
 ```
 
 ```
 ```
 
-Tableaux et structures sont des valeurs : affecter l’un à un autre nom en donne une copie, faite seulement quand l’un des deux change. Une modification faite sous un nom ne se voit donc pas sous l’autre. `Bytes` et `Text`, eux, ne se modifient pas du tout. Ce qui doit être partagé se tient au bout d’un [lien](Link.md), `T^`.
+Tableaux et structures sont des valeurs : affecter l’un à un autre nom en donne une copie, faite seulement quand l’un des deux change. Une modification faite sous un nom ne se voit donc pas sous l’autre. Un `Text`, lui, ne se modifie pas du tout. Ce qui doit être partagé se tient au bout d’un [lien](Link.md), `T^`.
 
 ## Tableaux qui grandissent, et dictionnaires
 

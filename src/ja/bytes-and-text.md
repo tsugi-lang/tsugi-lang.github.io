@@ -107,7 +107,7 @@ say(latin1(served))
 
 // この段階ではまだ何も失われていないので、元に戻せる。
 // 同じバイト列に戻して、本来の読み方で読めばいい。
-let again = bytes(latin1(served).codepoints.map { Byte($0) })
+let again = latin1(served).codepoints.map { Byte($0) }
 say(Text::fromUTF8(again) ?? "not UTF-8")
 ```
 
@@ -122,8 +122,8 @@ Shift_JIS の2バイト目には、ASCII と同じ値も使われます。「表
 let sjis = '\x95\x5c'            // Shift_JIS の「表」
 let utf8 = "表".bytes            // UTF-8 の「表」
 
-say(sjis.find('\\'))
-say(utf8.find('\\'))
+say(sjis.indexOf('\\'))
+say(utf8.indexOf('\\'))
 ```
 
 ```
@@ -299,13 +299,13 @@ say(a, " ", b)
 say((a.count, b.count))
 say((a.bytes.count, b.bytes.count))
 say(a == b)
-say(a.normalize() == b.normalize())
+say(a.normalized() == b.normalized())
 ```
 
 ```
 ```
 
-見た目は同じで、読む人にとっても同じです。両方あるのは、Unicode より前のエンコーディングに両方あったからです。`normalize()` はそれを一方にそろえます。比べる前、探す前、キーにする前に、両方にかけてください。
+見た目は同じで、読む人にとっても同じです。両方あるのは、Unicode より前のエンコーディングに両方あったからです。`normalized()` はそれを一方にそろえます。比べる前、探す前、キーにする前に、両方にかけてください。
 
 フランス語に限りません。「が」は「か」と濁点に、「한」は3つの字母に分けて書けます。Mac の古いファイルシステムは、どの名前も分けた形で持っていました。Mac で「ガ」と名づけたファイルを、サーバーでその名前で探しても見つからなかったのは、そのためです。
 
@@ -315,12 +315,12 @@ say(a.normalize() == b.normalize())
 
 ```tsugi
 // 大文字と小文字、全角と半角を区別しない。
-let key(s:Text):Text { s.normalize(form: .nfkc).fold() }
+let key(s:Text):Text { s.normalized(form: .nfkc).folded() }
 
 say(key("ＴＳＵＧＩ　２０２６"))
 say(key("ﾂｷﾞ") == key("ツギ"))
 say(key("Straße") == key("STRASSE"))
-say("straße".count, " ", "straße".upper().count)
+say("straße".count, " ", "straße".uppered().count)
 ```
 
 ```
@@ -342,7 +342,7 @@ say("straße".count, " ", "straße".upper().count)
 ```tsugi
 let greeting(data:Bytes):Text {
   match Text::fromUTF8(data) {
-    .some(name) => `Hello, ${name.trim()}!`
+    .some(name) => `Hello, ${name.trimmed()}!`
     nil => "Is that UTF-8? Please send UTF-8."
   }
 }
@@ -451,7 +451,7 @@ let name = "José 🍣"
 say(`Content-Length: ${name.count}`)
 
 // 2. 最初の4文字
-say(name.bytes[0..<4].escape())
+say(name.bytes[0..<4].escaped())
 
 // 3. 同じ人？
 say(name == "Jose\u{301} 🍣")
@@ -460,7 +460,7 @@ say(name == "Jose\u{301} 🍣")
 ```
 ```
 
-正しい出力は `Content-Length: 10`、`José`、`true` です。1つ目はバイトを、2つ目は文字を数え、3つ目は両辺に `normalize()` をかけます。
+正しい出力は `Content-Length: 10`、`José`、`true` です。1つ目はバイトを、2つ目は文字を数え、3つ目は両辺に `normalized()` をかけます。
 
 ### 持ち帰ってほしい５つのこと
 

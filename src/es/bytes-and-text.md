@@ -119,7 +119,7 @@ say(latin1(served))
 
 // Todavía no se ha perdido nada, así que tiene arreglo:
 // se vuelve a los mismos bytes y se leen como lo que son.
-let again = bytes(latin1(served).codepoints.map { Byte($0) })
+let again = latin1(served).codepoints.map { Byte($0) }
 say(Text::fromUTF8(again) ?? "no es UTF-8")
 ```
 
@@ -136,11 +136,11 @@ En UTF-8, la `í` es `c3 ad`. Pero en ISO 8859-1, `ad` es el guion opcional, que
 
 ```tsugi own
 let name = "María".bytes
-say(name.escape())
+say(name.escaped())
 
 // Quita los guiones opcionales, o eso cree.
 let clean = name.splitted('\xad').joined(separator: '')
-say(clean.escape())
+say(clean.escaped())
 say(Text::fromUTF8(clean))
 ```
 
@@ -277,7 +277,7 @@ Una posición en `Bytes` es un byte, y una posición en un `Text` es un carácte
 ```tsugi own
 let s = "Próxima estación"
 
-say(s.bytes[0..<3].escape())
+say(s.bytes[0..<3].escaped())
 say(Text::fromUTF8(s.bytes[0..<3]))
 say(s[0..<3])
 ```
@@ -321,7 +321,7 @@ let s = "Espan\u{303}a 🇪🇸"
 let points = s.codepoints.toArray().reversed()
 
 say(Text::fromCodePoints(points) ?? "")
-say(s.reversed())
+say(Text(s.toArray().reversed()))
 ```
 
 ```text own
@@ -341,7 +341,7 @@ say(a, " ", b)
 say((a.count, b.count))
 say((a.bytes.count, b.bytes.count))
 say(a == b)
-say(a.normalize() == b.normalize())
+say(a.normalized() == b.normalized())
 ```
 
 ```text own
@@ -352,7 +352,7 @@ false
 true
 ```
 
-Se ven iguales, y para quien los lee lo son. Unicode tiene las dos formas porque las codificaciones anteriores tenían las dos. `normalize()` elige una, así que aplícalo a ambos lados antes de comparar dos textos, buscar uno o usarlo como clave.
+Se ven iguales, y para quien los lee lo son. Unicode tiene las dos formas porque las codificaciones anteriores tenían las dos. `normalized()` elige una, así que aplícalo a ambos lados antes de comparar dos textos, buscar uno o usarlo como clave.
 
 A las vocales con tilde les pasa lo mismo, y no solo en español: `が` puede ser `か` y una marca, y `한` puede ser las tres letras que lo forman. El antiguo sistema de archivos del Mac guardaba todos los nombres así, desarmados, de modo que un archivo llamado `año.txt` en un Mac no aparecía con ese nombre en un servidor.
 
@@ -362,12 +362,12 @@ Qué cuenta como igual depende de lo que quieras. Para buscar, quizá te conveng
 
 ```tsugi own
 // Sin distinguir mayúsculas, ni ligaduras y otras variantes.
-let key(s:Text):Text { s.normalize(form: .nfkc).fold() }
+let key(s:Text):Text { s.normalized(form: .nfkc).folded() }
 
 say(key("ESPAÑA"))
 say(key("ﬁnal") == key("final"))   // ﬁ es un solo carácter, salido de un PDF
 say(key("Straße") == key("STRASSE"))
-say("straße".count, " ", "straße".upper().count)
+say("straße".count, " ", "straße".uppered().count)
 ```
 
 ```text own
@@ -395,7 +395,7 @@ Decodificar puede fallar, porque los bytes pueden ser cualquier cosa. Por eso da
 ```tsugi own
 let greeting(data:Bytes):Text {
   match Text::fromUTF8(data) {
-    .some(name) => `¡Hola, ${name.trim()}!`
+    .some(name) => `¡Hola, ${name.trimmed()}!`
     nil => "¿Eso es UTF-8? Envíalo en UTF-8, por favor."
   }
 }
@@ -523,7 +523,7 @@ let name = "José 🍣"
 say(`Content-Length: ${name.count}`)
 
 // 2. Los cuatro primeros caracteres
-say(name.bytes[0..<4].escape())
+say(name.bytes[0..<4].escaped())
 
 // 3. ¿Es la misma persona?
 say(name == "Jose\u{301} 🍣")
@@ -532,7 +532,7 @@ say(name == "Jose\u{301} 🍣")
 ```
 ```
 
-Debería imprimir `Content-Length: 10`, `José` y `true`. En la primera hacen falta bytes; en la segunda, caracteres; en la tercera, `normalize()` en los dos lados.
+Debería imprimir `Content-Length: 10`, `José` y `true`. En la primera hacen falta bytes; en la segunda, caracteres; en la tercera, `normalized()` en los dos lados.
 
 ### Cinco cosas para llevarte a casa
 

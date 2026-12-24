@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.5.3 -->
+<!-- documents/tour.md of tsugi v0.5.4 -->
 
 # tsugi 투어
 
@@ -429,7 +429,7 @@ let Point::(radius:F64, angle:F64):Self {
 
 let Point::(both:F64):Self { Self(both, both) }
 
-let Text::(stars:I64):Self { "*".repeat(stars) }
+let Text::(stars:I64):Self { "*".repeated(stars) }
 
 let main() {
   say("0: ", Point(3.0, 4.0))                 // 처음부터 있는 것
@@ -567,7 +567,7 @@ let main() {
 ```
 ```
 
-이름은 언제나 함수 그 자체이고, 호출하는 것은 소괄호입니다. 표준 함수도, 타입의 함수도 마찬가지입니다. 값 뒤에 함수 이름을 쓰면 그 값을 이미 쥐고 있는 함수가 됩니다. 타입의 이름만은 함수가 아니지만, 뒤에 소괄호를 붙이면 [그 타입의 생성자 가운데 하나](#constructors)를 호출합니다.
+이름은 언제나 함수 그 자체이고, 호출하는 것은 소괄호입니다. 표준 함수도, 타입의 함수도 마찬가지입니다. 값 뒤에 함수 이름을 쓰면 그 값을 이미 쥐고 있는 함수가 됩니다. 값을 인수로 받는 함수가 필요하면 `{ $0.trimmed() }`처럼 클로저로 씁니다. 타입의 이름만은 함수가 아니지만, 뒤에 소괄호를 붙이면 [그 타입의 생성자 가운데 하나](#constructors)를 호출합니다.
 
 ```
 let each<T>(xs:[T], f:(T):()) {
@@ -584,8 +584,7 @@ let main() {
   each([1, 2, 3], seen.push)     // 이 배열의 `push`
   say("0: ", seen)
   seen.push(4)
-  let trim = Text::trim          // 텍스트를 인수로 받는다
-  say("1: ", trim("  x  "))
+  say("1: ", ["  x ", " y"].map { $0.trimmed() })
 }
 ```
 
@@ -594,7 +593,7 @@ let main() {
 
 ## `Bytes`와 배열
 
-`[T]`에는 한 타입의 값이 몇 개든 들어갑니다. `Bytes`에는 바이트, 곧 0부터 255까지의 수가 들어갑니다. 아직 무엇을 뜻하는지 정해지지 않은 파일의 내용이나, JavaScript라면 `Uint8Array`에 담을 것을 위한 타입입니다. 작은따옴표로 쓰고, 출력할 수 있는 ASCII가 아닌 것은 이스케이프로 적습니다. 배열과 `Bytes`에는 공통된 연산이 몇 가지 있습니다. `Bytes`는 글을 담는 것이 아닙니다. 글에는 큰따옴표로 쓰는 [`Text`](Text.md)가 있습니다. `String`이라는 다른 이름도 있으며, [따로 한 장](#text)을 두어 설명합니다.
+`[T]`에는 한 타입의 값이 몇 개든 들어갑니다. `Bytes`는 곧 `[Byte]`이며, 바이트, 곧 0부터 255까지의 수가 들어갑니다. 아직 무엇을 뜻하는지 정해지지 않은 파일의 내용이나, JavaScript라면 `Uint8Array`에 담을 것을 위한 타입입니다. 작은따옴표로 쓰고, 출력할 수 있는 ASCII가 아닌 것은 이스케이프로 적습니다. [배열](Array.md)로 할 수 있는 것은 `Bytes`로도 모두 할 수 있습니다. `Bytes`는 글을 담는 것이 아닙니다. 글에는 큰따옴표로 쓰는 [`Text`](Text.md)가 있습니다. `String`이라는 다른 이름도 있으며, [따로 한 장](#text)을 두어 설명합니다.
 
 ```
 let sum(xs:[I64]):I64 {
@@ -612,7 +611,7 @@ let main() {
   say("0: ", xs.count)
   say("1: ", xs[2], " ", xs[-1])  // 앞에서부터, 또는 뒤에서부터
   say("2: ", sum(xs ++ [9, 2, 6]))
-  say("3: ", sum(xs.slice(1, 3)))
+  say("3: ", sum(xs.sliced(1, 3)))
 
   let squares = array(5) { i in i * i }
   say("4: ", squares[4])
@@ -623,16 +622,16 @@ let main() {
   let png = '\x89PNG\r\n\x1a\n'  // 모든 PNG 파일은 이렇게 시작한다
   say("6: ", png.count)
   say("7: ", png[0].u8)       // 바이트의 값, U8
-  say("8: ", png.slice(1, 4))
+  say("8: ", png.sliced(1, 4))
   say("9: ", "次".bytes.map { $0.u8 })  // Text의 UTF-8
-  say("10: ", png.slice(0, 4) == '\x89' ++ 'PNG')
+  say("10: ", png.sliced(0, 4) == '\x89' ++ 'PNG')
 }
 ```
 
 ```
 ```
 
-배열과 구조체는 값입니다. 다른 이름에 대입하면 복사본이 생기고, 실제 복사는 어느 한쪽이 바뀔 때만 일어납니다. 그래서 한 이름으로 바꾼 내용은 다른 이름에서 보이지 않습니다. `Bytes`와 `Text`는 아예 바꿀 수 없습니다. 공유하려는 것은 [링크](Link.md) `T^`을 통해 갖습니다.
+배열과 구조체는 값입니다. 다른 이름에 대입하면 복사본이 생기고, 실제 복사는 어느 한쪽이 바뀔 때만 일어납니다. 그래서 한 이름으로 바꾼 내용은 다른 이름에서 보이지 않습니다. `Text`는 아예 바꿀 수 없습니다. 공유하려는 것은 [링크](Link.md) `T^`을 통해 갖습니다.
 
 ## 늘어나는 배열과 맵
 

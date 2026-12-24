@@ -108,7 +108,7 @@ say(latin1(served))
 
 // 到這裡什麼都還沒遺失，所以救得回來：
 // 還原成同樣的位元組，再用正確的編碼去讀。
-let again = bytes(latin1(served).codepoints.map { Byte($0) })
+let again = latin1(served).codepoints.map { Byte($0) }
 say(Text::fromUTF8(again) ?? "not UTF-8")
 ```
 
@@ -123,8 +123,8 @@ say(Text::fromUTF8(again) ?? "not UTF-8")
 let big5 = '\xb3\x5c'            // Big5 的「許」
 let utf8 = "許".bytes            // UTF-8 的「許」
 
-say(big5.find('\\'))
-say(utf8.find('\\'))
+say(big5.indexOf('\\'))
+say(utf8.indexOf('\\'))
 ```
 
 ```text own
@@ -261,7 +261,7 @@ Unicode 原本打算用 16 個位元裝下所有字元。Windows、Java 和 Java
 ```tsugi own
 let s = "下一站"
 
-say(s.bytes[0..<4].escape())
+say(s.bytes[0..<4].escaped())
 say(Text::fromUTF8(s.bytes[0..<4]))
 say(s[0..<2])
 ```
@@ -318,15 +318,15 @@ say(a, " ", b)
 say((a.count, b.count))
 say((a.bytes.count, b.bytes.count))
 say(a == b)
-say(a.normalize() == b.normalize())
+say(a.normalized() == b.normalized())
 ```
 
 ```
 ```
 
-兩者看起來一樣，對讀者來說也就是一樣。Unicode 兩種都收，是因為以前的編碼兩種都有。`normalize()` 會統一成其中一種，所以在比較、查詢或當成鍵之前，兩邊都要先做一次。
+兩者看起來一樣，對讀者來說也就是一樣。Unicode 兩種都收，是因為以前的編碼兩種都有。`normalized()` 會統一成其中一種，所以在比較、查詢或當成鍵之前，兩邊都要先做一次。
 
-這不是法文才有的問題。`が` 可以拆成 `か` 加上濁點，`한` 可以拆成組成它的三個字母。中文也有：Big5 不小心把「兀」收了兩次，Unicode 只好跟著收成 U+5140 和 U+FA0C 兩個碼位，要經過 `normalize()` 才會變成同一個。Mac 以前的檔案系統會把所有檔名都存成拆開的樣子，所以在 Mac 上取名為 `café` 的檔案，到了伺服器上用同一個名字卻找不到。
+這不是法文才有的問題。`が` 可以拆成 `か` 加上濁點，`한` 可以拆成組成它的三個字母。中文也有：Big5 不小心把「兀」收了兩次，Unicode 只好跟著收成 U+5140 和 U+FA0C 兩個碼位，要經過 `normalized()` 才會變成同一個。Mac 以前的檔案系統會把所有檔名都存成拆開的樣子，所以在 Mac 上取名為 `café` 的檔案，到了伺服器上用同一個名字卻找不到。
 
 ### 看你要拿來做什麼
 
@@ -334,12 +334,12 @@ say(a.normalize() == b.normalize())
 
 ```tsugi
 // 不分大小寫，也不分全形半形。
-let key(s:Text):Text { s.normalize(form: .nfkc).fold() }
+let key(s:Text):Text { s.normalized(form: .nfkc).folded() }
 
 say(key("ＴＳＵＧＩ　２０２６"))
 say(key("ﾂｷﾞ") == key("ツギ"))
 say(key("Straße") == key("STRASSE"))
-say("straße".count, " ", "straße".upper().count)
+say("straße".count, " ", "straße".uppered().count)
 ```
 
 ```
@@ -363,7 +363,7 @@ say("straße".count, " ", "straße".upper().count)
 ```tsugi own
 let greeting(data:Bytes):Text {
   match Text::fromUTF8(data) {
-    .some(name) => `Hello, ${name.trim()}!`
+    .some(name) => `Hello, ${name.trimmed()}!`
     nil => "Is that UTF-8? Please send UTF-8."
   }
 }
@@ -482,7 +482,7 @@ let name = "José 🍣"
 say(`Content-Length: ${name.count}`)
 
 // 2. 前四個字元
-say(name.bytes[0..<4].escape())
+say(name.bytes[0..<4].escaped())
 
 // 3. 是同一個人嗎？
 say(name == "Jose\u{301} 🍣")
@@ -491,7 +491,7 @@ say(name == "Jose\u{301} 🍣")
 ```
 ```
 
-應該要印出 `Content-Length: 10`、`José` 和 `true`。第一個要的是位元組，第二個要的是字元，第三個要在兩邊都加上 `normalize()`。
+應該要印出 `Content-Length: 10`、`José` 和 `true`。第一個要的是位元組，第二個要的是字元，第三個要在兩邊都加上 `normalized()`。
 
 ### 帶走這五件事
 

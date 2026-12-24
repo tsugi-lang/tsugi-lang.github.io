@@ -124,7 +124,7 @@ say(latin1(served))
 
 // Nada se perdeu ainda, e dá para desfazer: é só voltar aos mesmos
 // bytes e desta vez ler como UTF-8.
-let again = bytes(latin1(served).codepoints.map { Byte($0) })
+let again = latin1(served).codepoints.map { Byte($0) }
 say(Text::fromUTF8(again) ?? "not UTF-8")
 ```
 
@@ -143,7 +143,7 @@ Em UTF-8, `à` é `c3 a0`. Em ISO 8859-1, `a0` sozinho é um espaço, aquele que
 let line = "Vou à praia"
 let words = line.bytes.splitted('\xa0')  // um espaço, em ISO 8859-1
 
-for word in words { say(word.escape(), ": ", Text::fromUTF8(word)) }
+for word in words { say(word.escaped(), ": ", Text::fromUTF8(word)) }
 say(line.splitted(" "))
 ```
 
@@ -284,7 +284,7 @@ Uma posição em `Bytes` é um byte, e uma posição em um `Text` é um caracter
 ```tsugi own
 let s = "Próxima estação"
 
-say(s.bytes[0..<3].escape())
+say(s.bytes[0..<3].escaped())
 say(Text::fromUTF8(s.bytes[0..<3]))
 say(s[0..<3])
 ```
@@ -329,7 +329,7 @@ let s = "cafe\u{301}s 🇧🇷"
 let points = s.codepoints.toArray().reversed()
 
 say(Text::fromCodePoints(points) ?? "")
-say(s.reversed())
+say(Text(s.toArray().reversed()))
 ```
 
 ```text own
@@ -349,7 +349,7 @@ say(a, " ", b)
 say((a.count, b.count))
 say((a.bytes.count, b.bytes.count))
 say(a == b)
-say(a.normalize() == b.normalize())
+say(a.normalized() == b.normalized())
 ```
 
 ```text own
@@ -360,7 +360,7 @@ false
 true
 ```
 
-Os dois parecem iguais, e para quem lê são iguais mesmo. O Unicode tem as duas formas porque as codificações mais antigas tinham as duas. `normalize()` escolhe uma, então use nos dois textos antes de comparar, procurar ou usar como chave.
+Os dois parecem iguais, e para quem lê são iguais mesmo. O Unicode tem as duas formas porque as codificações mais antigas tinham as duas. `normalized()` escolhe uma, então use nos dois textos antes de comparar, procurar ou usar como chave.
 
 Vale para todos os nossos acentos: `ç` pode ser `c` e uma cedilha, e `é` pode ser `e` e um acento agudo. O antigo sistema de arquivos do Mac guardava todos os nomes assim, desmontados. Um arquivo chamado `ação.txt` no Mac não era encontrado por esse nome em um servidor.
 
@@ -370,11 +370,11 @@ O que conta como igual depende do que você pergunta. Em uma busca, pode valer a
 
 ```tsugi own
 // Sem distinguir maiúsculas de minúsculas, nem uma ligadura das suas letras.
-let key(s:Text):Text { s.normalize(form: .nfkc).fold() }
+let key(s:Text):Text { s.normalized(form: .nfkc).folded() }
 
 // Sem os acentos também: desmonta as letras e joga fora as marcas.
 let bare(s:Text):Text {
-  let points = key(s).normalize(form: .nfd).codepoints
+  let points = key(s).normalized(form: .nfd).codepoints
   Text::fromCodePoints(points.filter { $0 < 0x300 || $0 > 0x36f }) ?? ""
 }
 
@@ -382,7 +382,7 @@ say(key("AÇÃO") == key("ação"))
 say(key("ﬁnal") == key("final"))         // `ﬁ` em um só caractere
 say(bare("São Paulo"))
 say(bare("avó"), " ", bare("avô"))
-say("straße".count, " ", "straße".upper().count)
+say("straße".count, " ", "straße".uppered().count)
 ```
 
 ```text own
@@ -413,7 +413,7 @@ A decodificação pode falhar, já que os bytes podem ser qualquer coisa. Por is
 ```tsugi own
 let greeting(data:Bytes):Text {
   match Text::fromUTF8(data) {
-    .some(name) => `Hello, ${name.trim()}!`
+    .some(name) => `Hello, ${name.trimmed()}!`
     nil => "Is that UTF-8? Please send UTF-8."
   }
 }
@@ -532,7 +532,7 @@ let name = "José 🍣"
 say(`Content-Length: ${name.count}`)
 
 // 2. Os quatro primeiros caracteres
-say(name.bytes[0..<4].escape())
+say(name.bytes[0..<4].escaped())
 
 // 3. É a mesma pessoa?
 say(name == "Jose\u{301} 🍣")
@@ -541,7 +541,7 @@ say(name == "Jose\u{301} 🍣")
 ```
 ```
 
-Ele deveria imprimir `Content-Length: 10`, `José` e `true`. A primeira parte quer bytes, a segunda quer caracteres, e a terceira, `normalize()` nos dois lados.
+Ele deveria imprimir `Content-Length: 10`, `José` e `true`. A primeira parte quer bytes, a segunda quer caracteres, e a terceira, `normalized()` nos dois lados.
 
 ### Cinco coisas para levar para casa
 

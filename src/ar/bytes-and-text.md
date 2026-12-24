@@ -122,7 +122,7 @@ say(latin1(served))
 
 // لم يضع شيء بعد: نعود إلى البايتات نفسها،
 // ثم نقرؤها على حقيقتها
-let again = bytes(latin1(served).codepoints.map { Byte($0) })
+let again = latin1(served).codepoints.map { Byte($0) }
 say(Text::fromUTF8(again) ?? "not UTF-8")
 ```
 
@@ -173,7 +173,7 @@ nil
 ```tsugi own
 for c in "Aع次🍣".codepoints {
   let s = Text::fromCodePoints([c]) ?? ""
-  let hex = c.toText(radix: 16).upper().padStart(4, with: "0")
+  let hex = c.toText(radix: 16).uppered().paddedStart(4, with: "0")
   say(`${s} is U+${hex}, ${c.name}`)
 }
 ```
@@ -229,12 +229,12 @@ A is U+0041, LATIN CAPITAL LETTER A
 let rest(n:U32):Byte { Byte((n & 0x3f) | 0x80) }
 
 let utf8(c:U32):Bytes {
-  bytes(match c {
+  match c {
     ..<0x80 => [Byte(c)],
     0x80..<0x800 => [Byte((c >> 6) | 0xc0), rest(c)],
     0x800..<0x10000 => [Byte((c >> 12) | 0xe0), rest(c >> 6), rest(c)],
     _ => [Byte((c >> 18) | 0xf0), rest(c >> 12), rest(c >> 6), rest(c)],
-  })
+  }
 }
 
 for ch in "Aع次🍣" {
@@ -337,7 +337,7 @@ s[:3]
 ```tsugi own
 let s = "سلام"
 
-say(s.bytes[0..<3].escape())
+say(s.bytes[0..<3].escaped())
 say(Text::fromUTF8(s.bytes[0..<3]))
 say(s[0..<3])
 ```
@@ -382,7 +382,7 @@ let s = "عُمان 🇪🇬"
 let points = s.codepoints.toArray().reversed()
 
 say(Text::fromCodePoints(points) ?? "")
-say(s.reversed())
+say(Text(s.toArray().reversed()))
 ```
 
 ```text own
@@ -406,7 +406,7 @@ say(a, " ", b)
 say((a.count, b.count))
 say((a.bytes.count, b.bytes.count))
 say(a == b)
-say(a.normalize() == b.normalize())
+say(a.normalized() == b.normalized())
 ```
 
 ```text own
@@ -417,9 +417,9 @@ false
 true
 ```
 
-شكلهما واحد، وهما عند القارئ واحد. وفي Unicode الاثنان: `أ` الجاهزة ورثها من الترميزات الأقدم، والهمزة المنفصلة فيه لتُوضع فوق غيرها من الحروف. تختار `normalize()` واحدًا منهما، فطبّقها على الطرفين قبل أن تقارن أو تبحث أو تتخذ النص مفتاحًا.
+شكلهما واحد، وهما عند القارئ واحد. وفي Unicode الاثنان: `أ` الجاهزة ورثها من الترميزات الأقدم، والهمزة المنفصلة فيه لتُوضع فوق غيرها من الحروف. تختار `normalized()` واحدًا منهما، فطبّقها على الطرفين قبل أن تقارن أو تبحث أو تتخذ النص مفتاحًا.
 
-ومثل ذلك الشدّة مع الفتحة: من الناس من يكتب هذه أولًا ومنهم من يكتب تلك، والشكل واحد والبايتات مختلفة، و`normalize()` ترتّبهما. ومثله في لغات أخرى: `が` قد تكون `か` وعلامة، و`한` قد تكون الحروف الثلاثة التي تتألف منها. وكان نظام ملفات Mac القديم يحفظ كل اسم مفكّكًا، فكان الملف المسمّى `أحمد.txt` على Mac لا يُعثر عليه بهذا الاسم على خادم.
+ومثل ذلك الشدّة مع الفتحة: من الناس من يكتب هذه أولًا ومنهم من يكتب تلك، والشكل واحد والبايتات مختلفة، و`normalized()` ترتّبهما. ومثله في لغات أخرى: `が` قد تكون `か` وعلامة، و`한` قد تكون الحروف الثلاثة التي تتألف منها. وكان نظام ملفات Mac القديم يحفظ كل اسم مفكّكًا، فكان الملف المسمّى `أحمد.txt` على Mac لا يُعثر عليه بهذا الاسم على خادم.
 
 لكنها لا توحّد إلا ما هو في Unicode حرف واحد. `ي` العربية و`ی` الفارسية تتطابقان في وسط الكلمة، وهما حرفان مختلفان، وكذلك `ك` و`ک`. فالاسم المكتوب بلوحة مفاتيح أخرى قد لا يطابق نفسه.
 
@@ -429,11 +429,11 @@ true
 
 ```tsugi own
 // بلا نظر إلى شكل الحرف، ولا إلى كبيره وصغيره
-let key(s:Text):Text { s.normalize(form: .nfkc).fold() }
+let key(s:Text):Text { s.normalized(form: .nfkc).folded() }
 
 // وبلا همزة ولا تشكيل
 let loose(s:Text):Text {
-  let kept = s.normalize(form: .nfkd).codepoints.filter { $0 < 0x64b || $0 > 0x655 }
+  let kept = s.normalized(form: .nfkd).codepoints.filter { $0 < 0x64b || $0 > 0x655 }
   Text::fromCodePoints(kept) ?? ""
 }
 
@@ -442,7 +442,7 @@ say(key("أحمد") == key("احمد"))
 say(loose("أحمد") == loose("احمد"))
 say(loose("عُمان") == loose("عمّان"))
 say(key("Straße") == key("STRASSE"))
-say("straße".count, " ", "straße".upper().count)
+say("straße".count, " ", "straße".uppered().count)
 ```
 
 ```text own
@@ -472,7 +472,7 @@ true
 ```tsugi own
 let greeting(data:Bytes):Text {
   match Text::fromUTF8(data) {
-    .some(name) => `Hello, ${name.trim()}!`
+    .some(name) => `Hello, ${name.trimmed()}!`
     nil => "Is that UTF-8? Please send UTF-8."
   }
 }
@@ -578,7 +578,7 @@ some("طنجة")
 | ما أعطاك إياه ملف أو مقبس الآن              | `Bytes`، إلى أن تفكّ ترميزه           |
 | حدّ يخصّ إنسانًا، «140 على الأكثر»            | `s.count`                            |
 | حدّ يخصّ آلة، مثل `Content-Length`            | `s.bytes.count`                      |
-| اسمان تقارنهما                              | `Text`، بعد `normalize()` على كليهما |
+| اسمان تقارنهما                              | `Text`، بعد `normalized()` على كليهما |
 
 ما كُتب ليقرأه إنسان فهو `Text`. وإن كنت ستستعمل له `Uint8Array` في JavaScript فهو `Bytes`.
 
@@ -593,7 +593,7 @@ let name = "أحمد 🍣"
 say(`Content-Length: ${name.count}`)
 
 // ٢. المحارف الأربعة الأولى
-say(name.bytes[0..<4].escape())
+say(name.bytes[0..<4].escaped())
 
 // ٣. أهو الشخص نفسه؟
 say(name == "\u{627}\u{654}حمد 🍣")
@@ -605,7 +605,7 @@ Content-Length: 6
 false
 ```
 
-المطلوب أن يطبع `Content-Length: 13` ثم `أحمد` ثم `true`. فالأول يريد بايتات، والثاني محارف، والثالث `normalize()` على الطرفين.
+المطلوب أن يطبع `Content-Length: 13` ثم `أحمد` ثم `true`. فالأول يريد بايتات، والثاني محارف، والثالث `normalized()` على الطرفين.
 
 ### خمسة أشياء تخرج بها
 

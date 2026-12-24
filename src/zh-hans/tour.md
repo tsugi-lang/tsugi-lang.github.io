@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.5.3 -->
+<!-- documents/tour.md of tsugi v0.5.4 -->
 
 # tsugi 语言之旅
 
@@ -429,7 +429,7 @@ let Point::(radius:F64, angle:F64):Self {
 
 let Point::(both:F64):Self { Self(both, both) }
 
-let Text::(stars:I64):Self { "*".repeat(stars) }
+let Text::(stars:I64):Self { "*".repeated(stars) }
 
 let main() {
   say("0: ", Point(3.0, 4.0))                 // 自带的那个
@@ -567,7 +567,7 @@ let main() {
 ```
 ```
 
-名字始终指函数本身，加上圆括号才是调用。标准函数和类型的函数都是这样。写在一个值后面的函数名，得到的是已经拿着这个值的函数。只有类型的名字不是函数，不过在它后面加上圆括号，就会调用[它的某个构造函数](#constructors)。
+名字始终指函数本身，加上圆括号才是调用。标准函数和类型的函数都是这样。写在一个值后面的函数名，得到的是已经拿着这个值的函数。想要一个以这个值为参数的函数，就写闭包：`{ $0.trimmed() }`。只有类型的名字不是函数，不过在它后面加上圆括号，就会调用[它的某个构造函数](#constructors)。
 
 ```
 let each<T>(xs:[T], f:(T):()) {
@@ -584,8 +584,7 @@ let main() {
   each([1, 2, 3], seen.push)     // 这个数组的 `push`
   say("0: ", seen)
   seen.push(4)
-  let trim = Text::trim          // 以文本为参数
-  say("1: ", trim("  x  "))
+  say("1: ", ["  x ", " y"].map { $0.trimmed() })
 }
 ```
 
@@ -594,7 +593,7 @@ let main() {
 
 ## Bytes 与数组
 
-`[T]` 存放任意多个同一类型的值。`Bytes` 存放字节，也就是 0 到 255 之间的数：文件的内容，在有人说明它是什么意思之前，就是这样的东西；在 JavaScript 里，会放进 `Uint8Array`。它写在单引号里，可打印的 ASCII 以外的字节都用转义来写。数组和 `Bytes` 有几个共同的操作。`Bytes` 不是用来放文字的：文字是 [`Text`](Text.md)，写在双引号里，也可以叫 `String`，后面有[专门的一章](#text)。
+`[T]` 存放任意多个同一类型的值。`Bytes` 就是 `[Byte]`，存放字节，也就是 0 到 255 之间的数：文件的内容，在有人说明它是什么意思之前，就是这样的东西；在 JavaScript 里，会放进 `Uint8Array`。它写在单引号里，可打印的 ASCII 以外的字节都用转义来写。[数组](Array.md)能做的，它都能做。`Bytes` 不是用来放文字的：文字是 [`Text`](Text.md)，写在双引号里，也可以叫 `String`，后面有[专门的一章](#text)。
 
 ```
 let sum(xs:[I64]):I64 {
@@ -612,7 +611,7 @@ let main() {
   say("0: ", xs.count)
   say("1: ", xs[2], " ", xs[-1])  // 从头数，或从末尾数
   say("2: ", sum(xs ++ [9, 2, 6]))
-  say("3: ", sum(xs.slice(1, 3)))
+  say("3: ", sum(xs.sliced(1, 3)))
 
   let squares = array(5) { i in i * i }
   say("4: ", squares[4])
@@ -623,16 +622,16 @@ let main() {
   let png = '\x89PNG\r\n\x1a\n'  // 每个 PNG 文件都这样开头
   say("6: ", png.count)
   say("7: ", png[0].u8)       // 字节的数值，类型是 U8
-  say("8: ", png.slice(1, 4))
+  say("8: ", png.sliced(1, 4))
   say("9: ", "次".bytes.map { $0.u8 })  // Text 的 UTF-8
-  say("10: ", png.slice(0, 4) == '\x89' ++ 'PNG')
+  say("10: ", png.sliced(0, 4) == '\x89' ++ 'PNG')
 }
 ```
 
 ```
 ```
 
-数组和结构体都是值：赋给另一个名字，得到的是一份副本，只有其中一份被修改时才真正复制，所以通过一个名字做的修改，从另一个名字看不到。`Bytes` 和 `Text` 则根本不能修改。需要共享的东西，通过[链接](Link.md) `T^` 来持有。
+数组和结构体都是值：赋给另一个名字，得到的是一份副本，只有其中一份被修改时才真正复制，所以通过一个名字做的修改，从另一个名字看不到。`Text` 则根本不能修改。需要共享的东西，通过[链接](Link.md) `T^` 来持有。
 
 ## 会增长的数组，以及字典
 
