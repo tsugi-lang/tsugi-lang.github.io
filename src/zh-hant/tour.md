@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.5.2 -->
+<!-- documents/tour.md of tsugi v0.5.3 -->
 
 # tsugi 導覽
 
@@ -187,7 +187,7 @@ let main() {
 
 `area` 要的是 `Shape`，所以在那裡寫 `.circle(2)` 就夠了。如果看不出是哪個聯合型別，就把名字寫出來：`let s = Shape.circle(2)`。在模式裡只寫點一定沒問題，因為要比對的值是什麼型別，編譯器早就知道了。完整的說明在 [union.md](union.md)。
 
-`match` 必須涵蓋每一種情況，少了哪一個，不管藏得多深，編譯器都會告訴你：`` `match` does not cover `.some(nil)` ``。模式可以巢狀，裡面可以放字面值、要繫結的名字，以及代表「什麼都行」的 `_`：
+`match` 必須涵蓋每一種情況，少了哪一個，不管藏得多深，編譯器都會告訴你：`` `match` does not cover `.some(nil)` ``。模式可以巢狀，裡面可以放字面值、要繫結的名字，以及代表「什麼都行」的 `_`。一個分支可以有多個模式，中間用 `|` 隔開，例如 `0 | 1 => "few"`：
 
 ```
 ```
@@ -610,7 +610,7 @@ let sum(xs:[I64]):I64 {
 let main() {
   var xs = [3, 1, 4, 1, 5]
   say("0: ", xs.count)
-  say("1: ", xs[2])
+  say("1: ", xs[2], " ", xs[-1])  // 從頭數，或從末尾數
   say("2: ", sum(xs ++ [9, 2, 6]))
   say("3: ", sum(xs.slice(1, 3)))
 

@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.5.2 -->
+<!-- documents/tour.md of tsugi v0.5.3 -->
 
 # Un recorrido por tsugi
 
@@ -187,7 +187,7 @@ Una `union` es un tipo cuyos valores son una de varias variantes. Una variante s
 
 `area` espera un `Shape`, así que ahí basta con `.circle(2)`. Donde nada dice de qué unión se trata, hay que nombrarla: `let s = Shape.circle(2)`. En un patrón basta siempre con el punto, porque el tipo de lo que se compara ya se conoce. La historia completa está en [union.md](union.md).
 
-`match` tiene que cubrir todos los casos, y el compilador dice cuál falta, por hondo que esté: `` `match` does not cover `.some(nil)` ``. Los patrones se anidan, y pueden contener literales, nombres que toman un valor, y `_` para “cualquier cosa”:
+`match` tiene que cubrir todos los casos, y el compilador dice cuál falta, por hondo que esté: `` `match` does not cover `.some(nil)` ``. Los patrones se anidan, y pueden contener literales, nombres que toman un valor, y `_` para “cualquier cosa”. Si una rama tiene varios, se separan con `|`, `0 | 1 => "few"`:
 
 ```
 ```
@@ -610,7 +610,7 @@ let sum(xs:[I64]):I64 {
 let main() {
   var xs = [3, 1, 4, 1, 5]
   say("0: ", xs.count)
-  say("1: ", xs[2])
+  say("1: ", xs[2], " ", xs[-1])  // desde el principio, o desde el final
   say("2: ", sum(xs ++ [9, 2, 6]))
   say("3: ", sum(xs.slice(1, 3)))
 

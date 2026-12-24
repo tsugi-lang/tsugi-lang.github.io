@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.5.2 -->
+<!-- documents/tour.md of tsugi v0.5.3 -->
 
 # Visite guidée de tsugi
 
@@ -187,7 +187,7 @@ Une `union` est un type dont chaque valeur est l’une de plusieurs variantes. U
 
 `area` veut un `Shape` : `.circle(2)` y suffit donc. Là où rien ne dit de quelle union il s’agit, nommez-la : `let s = Shape.circle(2)`. Dans un motif, le point suffit toujours, car on connaît le type de ce qu’on examine. [union.md](union.md) dit tout le reste.
 
-`match` doit couvrir tous les cas, et le compilateur dit lequel manque, si profond soit-il : `` `match` does not cover `.some(nil)` ``. Les motifs s’emboîtent, et peuvent contenir des littéraux, des noms à lier, et `_` pour « n’importe quoi » :
+`match` doit couvrir tous les cas, et le compilateur dit lequel manque, si profond soit-il : `` `match` does not cover `.some(nil)` ``. Les motifs s’emboîtent, et peuvent contenir des littéraux, des noms à lier, et `_` pour « n’importe quoi ». Quand une branche en a plusieurs, on les sépare par `|`, `0 | 1 => "few"` :
 
 ```
 ```
@@ -610,7 +610,7 @@ let sum(xs:[I64]):I64 {
 let main() {
   var xs = [3, 1, 4, 1, 5]
   say("0: ", xs.count)
-  say("1: ", xs[2])
+  say("1: ", xs[2], " ", xs[-1])  // depuis le début, ou depuis la fin
   say("2: ", sum(xs ++ [9, 2, 6]))
   say("3: ", sum(xs.slice(1, 3)))
 

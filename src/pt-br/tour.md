@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.5.2 -->
+<!-- documents/tour.md of tsugi v0.5.3 -->
 
 # Um tour pelo tsugi
 
@@ -187,7 +187,7 @@ Uma `union` é um tipo cujos valores são uma entre várias alternativas. Uma al
 
 `area` pede uma `Shape`, então ali basta `.circle(2)`. Onde nada indica de qual union se trata, diga o nome: `let s = Shape.circle(2)`. Em um padrão, o ponto sozinho sempre basta, porque o tipo do valor examinado é conhecido. A história completa está em [union.md](union.md).
 
-`match` precisa cobrir todos os casos, e o compilador diz qual está faltando, por mais fundo que esteja: `` `match` does not cover `.some(nil)` ``. Os padrões podem ficar uns dentro dos outros e conter literais, nomes que recebem valores e `_`, que significa “qualquer coisa”:
+`match` precisa cobrir todos os casos, e o compilador diz qual está faltando, por mais fundo que esteja: `` `match` does not cover `.some(nil)` ``. Os padrões podem ficar uns dentro dos outros e conter literais, nomes que recebem valores e `_`, que significa “qualquer coisa”. Quando um ramo tem vários, eles são separados por `|`, `0 | 1 => "few"`:
 
 ```
 ```
@@ -610,7 +610,7 @@ let sum(xs:[I64]):I64 {
 let main() {
   var xs = [3, 1, 4, 1, 5]
   say("0: ", xs.count)
-  say("1: ", xs[2])
+  say("1: ", xs[2], " ", xs[-1])  // do começo, ou do fim
   say("2: ", sum(xs ++ [9, 2, 6]))
   say("3: ", sum(xs.slice(1, 3)))
 
