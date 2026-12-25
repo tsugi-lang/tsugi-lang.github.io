@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.6.0 -->
+<!-- documents/tour.md of tsugi v0.6.1 -->
 
 # tsugi 语言之旅
 
