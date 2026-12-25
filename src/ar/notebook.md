@@ -39,7 +39,7 @@ fib(2.5)
 struct Point { .x:F64, .y:F64 }
 
 extend Point {
-  let .size:F64 { sqrt(.x * .x + .y * .y) }
+  get .size:F64 { sqrt(.x * .x + .y * .y) }
 }
 
 let points = [Point(3.0, 4.0), Point(5.0, 12.0)]

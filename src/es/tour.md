@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.5.4 -->
+<!-- documents/tour.md of tsugi v0.6.0 -->
 
 # Un recorrido por tsugi
 
@@ -264,7 +264,7 @@ El último campo puede ser variádico, con `...` después de su tipo. Es un arra
 
 Es el único lugar donde conviven valores con nombre y sin él: `Path("a", closed: false)` es un error.
 
-Un campo puede tener un valor por defecto, y entonces se puede omitir. Ese valor se calcula de nuevo para cada estructura que se crea, así que dos nunca comparten un mismo array. `x += 1` es la forma corta de `x = x + 1`, y todos los demás operadores binarios que no son comparaciones tienen la suya: `-=`, `*=`, `/=`, `%=`, `**=`, `++=`, `&=`, `|=`, `~=`, `<|=`, `|>=`, `<<=` y `>>=`, además de `&+=` y los otros operadores que dan la vuelta al desbordarse.
+Un campo puede tener un valor por defecto, y entonces se puede omitir. Ese valor se calcula de nuevo para cada estructura que se crea, así que dos nunca comparten un mismo array. `x += 1` es la forma corta de `x = x + 1`, y todos los demás operadores binarios que no son comparaciones tienen la suya: `-=`, `*=`, `/=`, `%=`, `**=`, `++=`, `&=`, `|=`, `~=`, `<|=`, `|>=`, `<<=` y `>>=`, además de `&+=` y los otros operadores que dan la vuelta al desbordarse. Con un opcional, `x ??= y` solo da un valor a `x` si no tiene ninguno.
 
 ```
 ```
@@ -330,7 +330,7 @@ Los tipos y las funciones pueden tener parámetros de tipo. Al usarlos no hace f
 
 ## Las funciones de un tipo
 
-A un tipo se le dan funciones, propiedades y variables propias con `let`, escribiendo el tipo delante del nombre. `let Point.plus(...)`, con un punto, se llama sobre un valor, que en el cuerpo es `self`. `let Point::diagonal(...)`, con `::`, pertenece al tipo mismo, igual que una variable `let Point::origin`. Una propiedad, `let Point.norm:I64 { ... }`, se calcula a partir del valor cada vez que se lee, y se lee como un campo.
+A un tipo se le dan funciones y variables propias con `let`, y propiedades con `get`, escribiendo el tipo delante del nombre. `let Point.plus(...)`, con un punto, se llama sobre un valor, que en el cuerpo es `self`. `let Point::diagonal(...)`, con `::`, pertenece al tipo mismo, igual que una variable `let Point::origin`. Una propiedad, `get Point.norm:I64 { ... }`, se calcula a partir del valor cada vez que se lee, y se lee como un campo: no es una función ni lleva `()`.
 
 `extend Point { ... }` reúne varias de una vez, cada una escrita sin el nombre del tipo:
 
@@ -340,7 +340,7 @@ struct Point { .x:I64, .y:I64 }
 extend Point {
   let ::origin = Point(0, 0)
 
-  let .norm:I64 { .x * .x + .y * .y }
+  get .norm:I64 { .x * .x + .y * .y }
 
   let ::diagonal(n:I64):Point { Point(n, n) }
 
@@ -378,7 +378,7 @@ Dentro de una función así, `self` es el valor sobre el que se la llamó, y `.x
 
 `double` cambia el punto sobre el que se la llama, así que se declara con `var` y no con `let`, y solo se puede llamar sobre un `var`, como lo es `q`. A través de un `let` no cambia nada, ni con una función como `double`, ni con `push`, ni asignando a un campo o a un elemento. En una función declarada con `let`, `self` también es un `let`.
 
-A una propiedad declarada con `var` también se le puede asignar. En `get` dice cómo se obtiene su valor, y en `set`, qué hacer cuando se le asigna uno, que llega como `newValue`:
+A una propiedad también se le puede asignar si tiene un `set` junto a su `get`. El `set` dice qué hacer con el valor que recibe, y elige su nombre:
 
 ```
 ```
@@ -386,7 +386,7 @@ A una propiedad declarada con `var` también se le puede asignar. En `get` dice 
 ```
 ```
 
-Un subíndice dice qué es `value[i]`. Se declara entre paréntesis, con los corchetes dentro y, en ellos, lo que se escribirá al usarlo. Como una propiedad, con `let` es de solo lectura y con `var` tiene un `get` y un `set`:
+Un subíndice dice qué es `value[i]`. Se declara entre paréntesis, con los corchetes dentro y, en ellos, lo que se escribirá al usarlo. Como una propiedad, tiene un `get`, y también un `set` si se le puede asignar:
 
 ```
 ```

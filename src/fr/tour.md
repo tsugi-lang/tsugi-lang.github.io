@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.5.4 -->
+<!-- documents/tour.md of tsugi v0.6.0 -->
 
 # Visite guidée de tsugi
 
@@ -264,7 +264,7 @@ Le dernier champ peut être variadique : on écrit `...` après son type. C’e
 
 C’est le seul endroit où des valeurs avec et sans nom se côtoient : `Path("a", closed: false)` est une erreur.
 
-Un champ peut avoir une valeur par défaut, et on peut alors l’omettre. Cette valeur est recalculée chaque fois : deux structures ne partagent donc jamais un même tableau. `x += 1` abrège `x = x + 1`, et tout autre opérateur binaire qui n’est pas une comparaison a sa propre forme : `-=`, `*=`, `/=`, `%=`, `**=`, `++=`, `&=`, `|=`, `~=`, `<|=`, `|>=`, `<<=` et `>>=`, ainsi que `&+=` et les autres opérateurs qui repartent de l’autre bout en cas de dépassement.
+Un champ peut avoir une valeur par défaut, et on peut alors l’omettre. Cette valeur est recalculée chaque fois : deux structures ne partagent donc jamais un même tableau. `x += 1` abrège `x = x + 1`, et tout autre opérateur binaire qui n’est pas une comparaison a sa propre forme : `-=`, `*=`, `/=`, `%=`, `**=`, `++=`, `&=`, `|=`, `~=`, `<|=`, `|>=`, `<<=` et `>>=`, ainsi que `&+=` et les autres opérateurs qui repartent de l’autre bout en cas de dépassement. Pour un optionnel, `x ??= y` ne donne une valeur à `x` que s’il n’en a pas.
 
 ```
 ```
@@ -330,7 +330,7 @@ Types et fonctions peuvent prendre des paramètres de type. Vous n’écrivez ja
 
 ## Les fonctions d’un type
 
-On donne à un type ses fonctions, ses propriétés et ses variables avec `let`, en écrivant le type devant le nom. `let Point.plus(...)`, avec un point, s’appelle sur une valeur, qui est `self` dans le corps. `let Point::diagonal(...)`, avec `::`, appartient au type lui-même, tout comme une variable `let Point::origin`. Une propriété, `let Point.norm:I64 { ... }`, est calculée à partir de la valeur à chaque lecture, et se lit comme un champ.
+On donne à un type ses fonctions et ses variables avec `let`, et ses propriétés avec `get`, en écrivant le type devant le nom. `let Point.plus(...)`, avec un point, s’appelle sur une valeur, qui est `self` dans le corps. `let Point::diagonal(...)`, avec `::`, appartient au type lui-même, tout comme une variable `let Point::origin`. Une propriété, `get Point.norm:I64 { ... }`, est calculée à partir de la valeur à chaque lecture, et se lit comme un champ : ce n’est pas une fonction, et elle ne prend pas de `()`.
 
 `extend Point { ... }` en réunit plusieurs, chacune écrite sans le nom du type :
 
@@ -340,7 +340,7 @@ struct Point { .x:I64, .y:I64 }
 extend Point {
   let ::origin = Point(0, 0)
 
-  let .norm:I64 { .x * .x + .y * .y }
+  get .norm:I64 { .x * .x + .y * .y }
 
   let ::diagonal(n:I64):Point { Point(n, n) }
 
@@ -378,7 +378,7 @@ Dans une telle fonction, `self` est la valeur sur laquelle on l’a appelée, et
 
 `double` modifie le point sur lequel on l’appelle : on la déclare donc avec `var` plutôt qu’avec `let`, et on ne l’appelle que sur un `var`, ce qu’est `q`. Rien ne se modifie à travers un `let`, ni par une fonction comme `double`, ni par `push`, ni en affectant un champ ou un élément ; et dans une fonction déclarée avec `let`, `self` est un `let` aussi.
 
-Une propriété déclarée avec `var` peut en outre être affectée. Elle dit comment obtenir sa valeur, avec `get`, et que faire quand on lui en donne une, avec `set`, où elle arrive sous le nom de `newValue` :
+Une propriété qui a un `set` à côté de son `get` peut en outre être affectée. Le `set` dit que faire de la valeur reçue, et lui choisit son nom :
 
 ```
 ```
@@ -386,7 +386,7 @@ Une propriété déclarée avec `var` peut en outre être affectée. Elle dit co
 ```
 ```
 
-L’indexation dit ce qu’est `value[i]`. Elle se déclare entre parenthèses, avec à l’intérieur les crochets et ce qui va entre eux. Comme une propriété, elle est en lecture seule avec `let`, et a un `get` et un `set` avec `var` :
+L’indexation dit ce qu’est `value[i]`. Elle se déclare entre parenthèses, avec à l’intérieur les crochets et ce qui va entre eux. Comme une propriété, elle a un `get`, et aussi un `set` si on peut lui affecter une valeur :
 
 ```
 ```
