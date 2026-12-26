@@ -382,7 +382,7 @@ say(key("AÇÃO") == key("ação"))
 say(key("ﬁnal") == key("final"))         // `ﬁ` em um só caractere
 say(bare("São Paulo"))
 say(bare("avó"), " ", bare("avô"))
-say("straße".count, " ", "straße".uppered().count)
+say("straße".count, " ", "straße".uppercased().count)
 ```
 
 ```text own

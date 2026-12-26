@@ -359,7 +359,7 @@ say(key("DÉJÀ VU"))
 say(key("dé\u{fb01}") == key("DÉFI"))        // ﬁ, un seul caractère
 say(key("cœur") == key("coeur"))
 say(key("Straße") == key("STRASSE"))
-say("straße".count, " ", "straße".uppered().count)
+say("straße".count, " ", "straße".uppercased().count)
 ```
 
 ```text own

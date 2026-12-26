@@ -157,7 +157,7 @@ The way out was one list for everybody. Unicode gives each character of the worl
 ```tsugi
 for c in "Aé次🍣".codepoints {
   let s = Text::fromCodePoints([c]) ?? ""
-  let hex = c.toText(radix: 16).uppered().paddedStart(4, with: "0")
+  let hex = c.toText(radix: 16).uppercased().paddedStart(4, with: "0")
   say(`${s} is U+${hex}, ${c.name}`)
 }
 ```
@@ -420,7 +420,7 @@ let key(s:Text):Text { s.normalized(form: .nfkc).folded() }
 say(key("ＴＳＵＧＩ　２０２６"))
 say(key("ﾂｷﾞ") == key("ツギ"))
 say(key("Straße") == key("STRASSE"))
-say("straße".count, " ", "straße".uppered().count)
+say("straße".count, " ", "straße".uppercased().count)
 ```
 
 ```text

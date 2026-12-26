@@ -367,7 +367,7 @@ let key(s:Text):Text { s.normalized(form: .nfkc).folded() }
 say(key("ESPAÑA"))
 say(key("ﬁnal") == key("final"))   // ﬁ es un solo carácter, salido de un PDF
 say(key("Straße") == key("STRASSE"))
-say("straße".count, " ", "straße".uppered().count)
+say("straße".count, " ", "straße".uppercased().count)
 ```
 
 ```text own

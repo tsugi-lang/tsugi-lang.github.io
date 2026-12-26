@@ -173,7 +173,7 @@ nil
 ```tsugi own
 for c in "Aع次🍣".codepoints {
   let s = Text::fromCodePoints([c]) ?? ""
-  let hex = c.toText(radix: 16).uppered().paddedStart(4, with: "0")
+  let hex = c.toText(radix: 16).uppercased().paddedStart(4, with: "0")
   say(`${s} is U+${hex}, ${c.name}`)
 }
 ```
@@ -442,7 +442,7 @@ say(key("أحمد") == key("احمد"))
 say(loose("أحمد") == loose("احمد"))
 say(loose("عُمان") == loose("عمّان"))
 say(key("Straße") == key("STRASSE"))
-say("straße".count, " ", "straße".uppered().count)
+say("straße".count, " ", "straße".uppercased().count)
 ```
 
 ```text own

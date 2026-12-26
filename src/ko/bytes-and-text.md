@@ -351,7 +351,7 @@ let key(s:Text):Text { s.normalized(form: .nfkc).folded() }
 say(key("ＴＳＵＧＩ　２０２６"))
 say(key("㈜이음") == key("(주)이음"))
 say(key("Straße") == key("STRASSE"))
-say("straße".count, " ", "straße".uppered().count)
+say("straße".count, " ", "straße".uppercased().count)
 ```
 
 ```text own
