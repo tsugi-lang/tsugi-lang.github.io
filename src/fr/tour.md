@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.6.5 -->
+<!-- documents/tour.md of tsugi v0.6.6 -->
 
 # Visite guidée de tsugi
 
@@ -167,7 +167,7 @@ Entre parenthèses et entre crochets, les fins de ligne ne veulent rien dire, et
 ```
 ```
 
-`while` recommence tant qu’une condition est vraie. `break` sort de la boucle et `continue` passe au tour suivant. On peut donner un nom à une boucle, et dire alors à l’un ou à l’autre de quelle boucle on parle.
+`while` recommence tant qu’une condition est vraie. `break` sort de la boucle et `continue` passe au tour suivant. On peut donner un nom à une boucle, et dire alors à l’un ou à l’autre de quelle boucle on parle. [flowcontrol.md](flowcontrol.md) réunit tout cela en un seul endroit.
 
 ```
 ```
@@ -683,7 +683,7 @@ Lire un dictionnaire donne une `Option`, car la clé peut ne pas y être. Deux f
 ```
 ```
 
-`if let` accepte n’importe quel motif, `if let .rect(w, h) = shape { ... }` ; un nom seul abrège `.some(name)`, et un `_` seul, `.some(_)`, qui demande seulement si une valeur est là.
+`if let` accepte n’importe quel motif, `if let .rect(w, h) = shape { ... }` ; un nom seul abrège `.some(name)`, et un `_` seul, `.some(_)`, qui demande seulement si une valeur est là. D’autres conditions peuvent suivre, chacune après une virgule, et toutes doivent être vraies : `if let a = ages["ann"], a > 30 { ... }`.
 
 Une fonction à vous donne un optionnel de la même façon : elle renvoie la valeur, ou `nil`. Une variable en devient un par son type, ou par un `?` après son nom, qui en fait un optionnel du type de sa valeur. `e.map(f)` est `f` appliquée à la valeur de `e`, s’il y en a une, et `e.flatMap(f)` convient à une `f` qui donne elle-même un optionnel :
 
@@ -857,5 +857,6 @@ La bibliothèque standard se passe de `use`. Ses noms s’emploient tels quels, 
 - [reference.md](reference.md) énonce toutes les règles (cette documentation est en anglais).
 - Chaque type standard a sa page : [Integers.md](Integers.md), [BigInt.md](BigInt.md), [FloatingPoint.md](FloatingPoint.md), [Bool.md](Bool.md), [Text.md](Text.md), [Bytes.md](Bytes.md), [Array.md](Array.md), [Dict.md](Dict.md), [Set.md](Set.md), [Sequence.md](Sequence.md), [Optional.md](Optional.md), [Result.md](Result.md), [Promise.md](Promise.md) et [Tuple.md](Tuple.md).
 - [type.md](type.md) est la carte des types, avec `enum` et `typealias` ; [Function.md](Function.md), [struct.md](struct.md), [union.md](union.md) et [trait.md](trait.md) parcourent ce qu’un programme déclare.
+- [flowcontrol.md](flowcontrol.md) passe en revue `if`, `match`, `for`, `while` et ce qui permet d’en sortir.
 - [literals.md](literals.md) et [operators.md](operators.md) recensent tous les littéraux et tous les opérateurs.
 - [TODO.md](../TODO.md) dresse la liste de ce que tsugi n’a pas encore.

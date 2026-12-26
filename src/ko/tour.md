@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.6.5 -->
+<!-- documents/tour.md of tsugi v0.6.6 -->
 
 # tsugi 투어
 
@@ -167,7 +167,7 @@ let main() {
 ```
 ```
 
-`while`은 조건이 참인 동안 되풀이합니다. `break`는 반복문을 빠져나가고, `continue`는 다음 차례로 넘어갑니다. 반복문에 이름을 붙이면 어느 반복문을 말하는지 지정할 수 있습니다.
+`while`은 조건이 참인 동안 되풀이합니다. `break`는 반복문을 빠져나가고, `continue`는 다음 차례로 넘어갑니다. 반복문에 이름을 붙이면 어느 반복문을 말하는지 지정할 수 있습니다. [flowcontrol.md](flowcontrol.md)에 이 모든 것이 한데 모여 있습니다.
 
 ```
 ```
@@ -683,7 +683,7 @@ let main() {
 ```
 ```
 
-`if let`에는 `if let .rect(w, h) = shape { ... }`처럼 어떤 패턴이든 쓸 수 있습니다. 이름만 쓰면 `.some(name)`을, `_`만 쓰면 `.some(_)`를 줄여 쓴 것입니다. 뒤의 것은 값이 있는지만 확인합니다.
+`if let`에는 `if let .rect(w, h) = shape { ... }`처럼 어떤 패턴이든 쓸 수 있습니다. 이름만 쓰면 `.some(name)`을, `_`만 쓰면 `.some(_)`를 줄여 쓴 것입니다. 뒤의 것은 값이 있는지만 확인합니다. 쉼표로 구분해 조건을 더 이어 쓸 수 있고, 모든 조건이 참이어야 합니다. 예를 들면 `if let a = ages["ann"], a > 30 { ... }`입니다.
 
 직접 만든 함수도 같은 방법으로 옵셔널을 줍니다. 값이나 `nil`을 그대로 반환하면 됩니다. 변수는 타입을 `I64?`처럼 적거나 이름 뒤에 `?`를 붙이면 옵셔널이 됩니다. `?`를 붙이면 처음 넣은 값의 타입에 대한 옵셔널입니다. `e.map(f)`는 `e`에 값이 있으면 거기에 `f`를 적용한 결과입니다. `f`가 옵셔널을 반환할 때는 `e.flatMap(f)`를 씁니다.
 
@@ -857,5 +857,6 @@ JavaScript 엔진용으로 `--js`를 붙여 빌드하는 프로그램에서는 J
 - [reference.md](reference.md)에 모든 규칙이 있습니다. 여기서부터의 문서는 영어로 되어 있습니다.
 - 표준 타입에는 저마다 한 페이지씩 문서가 있습니다. [Integers.md](Integers.md), [BigInt.md](BigInt.md), [FloatingPoint.md](FloatingPoint.md), [Bool.md](Bool.md), [Text.md](Text.md), [Bytes.md](Bytes.md), [Array.md](Array.md), [Dict.md](Dict.md), [Set.md](Set.md), [Sequence.md](Sequence.md), [Optional.md](Optional.md), [Result.md](Result.md), [Promise.md](Promise.md), [Tuple.md](Tuple.md)입니다.
 - [type.md](type.md)는 `enum`과 `typealias`까지 담은 타입의 지도입니다. 프로그램이 선언하는 것은 [Function.md](Function.md), [struct.md](struct.md), [union.md](union.md), [trait.md](trait.md)에서 차례로 설명합니다.
+- [flowcontrol.md](flowcontrol.md)에서는 `if`, `match`, `for`, `while`과 거기서 빠져나오는 방법을 설명합니다.
 - [literals.md](literals.md)와 [operators.md](operators.md)에는 모든 리터럴과 연산자가 있습니다.
 - [TODO.md](../TODO.md)에는 tsugi에 아직 없는 것이 적혀 있습니다.

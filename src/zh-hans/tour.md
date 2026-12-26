@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.6.5 -->
+<!-- documents/tour.md of tsugi v0.6.6 -->
 
 # tsugi 语言之旅
 
@@ -167,7 +167,7 @@ let main() {
 ```
 ```
 
-只要条件成立，`while` 就一直重复。`break` 跳出循环，`continue` 进入下一次循环。循环可以起名字，这样就能说明要跳出或继续的是哪一个循环。
+只要条件成立，`while` 就一直重复。`break` 跳出循环，`continue` 进入下一次循环。循环可以起名字，这样就能说明要跳出或继续的是哪一个循环。[flowcontrol.md](flowcontrol.md) 把这些都集中在一处。
 
 ```
 ```
@@ -683,7 +683,7 @@ let main() {
 ```
 ```
 
-`if let` 可以用任何模式，例如 `if let .rect(w, h) = shape { ... }`。只写一个名字是 `.some(name)` 的简写；只写 `_` 是 `.some(_)` 的简写，只问有没有值。
+`if let` 可以用任何模式，例如 `if let .rect(w, h) = shape { ... }`。只写一个名字是 `.some(name)` 的简写；只写 `_` 是 `.some(_)` 的简写，只问有没有值。后面还可以接更多条件，各用逗号隔开，必须全部成立：`if let a = ages["ann"], a > 30 { ... }`。
 
 你自己的函数也可以这样返回可选值：返回那个值，或者返回 `nil`。要让变量成为可选的，可以写明类型，也可以在名字后面加 `?`，这时它就是初始值那个类型的可选值。如果 `e` 里有值，`e.map(f)` 就是对这个值调用 `f` 的结果；如果 `f` 自己返回可选值，就用 `e.flatMap(f)`：
 
@@ -857,5 +857,6 @@ tsugi 仓库里的 [`modules/`](../modules/README.md) 目录有一些现成的�
 - [reference.md](reference.md) 写明了每一条规则。从这里开始，文档都是英文的。
 - 每个标准类型都有自己的一页：[Integers.md](Integers.md)、[BigInt.md](BigInt.md)、[FloatingPoint.md](FloatingPoint.md)、[Bool.md](Bool.md)、[Text.md](Text.md)、[Bytes.md](Bytes.md)、[Array.md](Array.md)、[Dict.md](Dict.md)、[Set.md](Set.md)、[Sequence.md](Sequence.md)、[Optional.md](Optional.md)、[Result.md](Result.md)、[Promise.md](Promise.md) 和 [Tuple.md](Tuple.md)。
 - [type.md](type.md) 是类型的地图，也包括 `enum` 和 `typealias`。程序里声明的东西，在 [Function.md](Function.md)、[struct.md](struct.md)、[union.md](union.md) 和 [trait.md](trait.md) 里逐一讲解。
+- [flowcontrol.md](flowcontrol.md) 讲解 `if`、`match`、`for`、`while` 以及如何从中离开。
 - [literals.md](literals.md) 和 [operators.md](operators.md) 列出了所有的字面量和运算符。
 - [TODO.md](../TODO.md) 列出了 tsugi 还没有的东西。

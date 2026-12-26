@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.6.5 -->
+<!-- documents/tour.md of tsugi v0.6.6 -->
 
 # Um tour pelo tsugi
 
@@ -167,7 +167,7 @@ Dentro de parênteses e colchetes, as quebras de linha não significam nada. E o
 ```
 ```
 
-`while` repete enquanto uma condição for verdadeira. `break` sai de um laço, e `continue` passa para a próxima volta. Um laço pode ter nome, e assim os dois podem dizer a qual laço se referem.
+`while` repete enquanto uma condição for verdadeira. `break` sai de um laço, e `continue` passa para a próxima volta. Um laço pode ter nome, e assim os dois podem dizer a qual laço se referem. [flowcontrol.md](flowcontrol.md) reúne tudo isso num só lugar.
 
 ```
 ```
@@ -683,7 +683,7 @@ Ler um mapa dá um `Option`, porque a chave pode não estar lá. Duas formas cur
 ```
 ```
 
-`if let` aceita qualquer padrão, `if let .rect(w, h) = shape { ... }`. Um nome sozinho é a forma curta de `.some(name)`, e um `_` sozinho, a de `.some(_)`, que só pergunta se há um valor.
+`if let` aceita qualquer padrão, `if let .rect(w, h) = shape { ... }`. Um nome sozinho é a forma curta de `.some(name)`, e um `_` sozinho, a de `.some(_)`, que só pergunta se há um valor. Podem vir mais condições, cada uma depois de uma vírgula, e todas têm de ser verdadeiras: `if let a = ages["ann"], a > 30 { ... }`.
 
 Uma função sua devolve um opcional do mesmo jeito: devolve o valor, ou `nil`. Uma variável se torna opcional pelo tipo, ou por um `?` depois do nome, que faz dela um opcional do tipo do valor, seja qual for. `e.map(f)` é `f` do valor que está em `e`, se houver um, e `e.flatMap(f)` é para quando a própria `f` dá um opcional:
 
@@ -857,5 +857,6 @@ A biblioteca padrão não precisa de `use`. Os nomes dela podem ser usados sem p
 - [reference.md](reference.md) traz todas as regras. A documentação, daqui em diante, está em inglês.
 - Cada tipo padrão tem a sua própria página: [Integers.md](Integers.md), [BigInt.md](BigInt.md), [FloatingPoint.md](FloatingPoint.md), [Bool.md](Bool.md), [Text.md](Text.md), [Bytes.md](Bytes.md), [Array.md](Array.md), [Dict.md](Dict.md), [Set.md](Set.md), [Sequence.md](Sequence.md), [Optional.md](Optional.md), [Result.md](Result.md), [Promise.md](Promise.md) e [Tuple.md](Tuple.md).
 - [type.md](type.md) é o mapa dos tipos, com `enum` e `typealias`; [Function.md](Function.md), [struct.md](struct.md), [union.md](union.md) e [trait.md](trait.md) percorrem o que um programa declara.
+- [flowcontrol.md](flowcontrol.md) percorre `if`, `match`, `for`, `while` e o que sai deles.
 - [literals.md](literals.md) e [operators.md](operators.md) listam todos os literais e operadores.
 - [TODO.md](../TODO.md) lista o que o tsugi ainda não tem.

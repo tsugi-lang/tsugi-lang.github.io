@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.6.5 -->
+<!-- documents/tour.md of tsugi v0.6.6 -->
 
 # tsugi ツアー
 
@@ -167,7 +167,7 @@ let main() {
 ```
 ```
 
-`while` は条件が成り立つ間くり返します。`break` はループを抜け、`continue` は次の回へ進みます。ループには名前をつけられるので、どのループのことかを指定できます。
+`while` は条件が成り立つ間くり返します。`break` はループを抜け、`continue` は次の回へ進みます。ループには名前をつけられるので、どのループのことかを指定できます。これらは [flowcontrol.md](flowcontrol.md) にまとめてあります。
 
 ```
 ```
@@ -683,7 +683,7 @@ let main() {
 ```
 ```
 
-`if let` には `if let .rect(w, h) = shape { ... }` のように、どんなパターンでも書けます。名前だけなら `.some(name)`、`_` だけなら `.some(_)` の略で、後者は値があるかどうかだけを調べます。
+`if let` には `if let .rect(w, h) = shape { ... }` のように、どんなパターンでも書けます。名前だけなら `.some(name)`、`_` だけなら `.some(_)` の略で、後者は値があるかどうかだけを調べます。カンマで区切って条件を続けることもでき、そのすべてが成り立つ必要があります。たとえば `if let a = ages["ann"], a > 30 { ... }` です。
 
 自分の関数がオプショナルを返すときも同じで、値か `nil` をそのまま返します。変数は、型を `I64?` のように書くか、名前の後に `?` をつければオプショナルになります。`?` をつけた場合は、最初に入れた値の型のオプショナルです。`e.map(f)` は、`e` に値があれば `f` を適用した結果を `.some` に入れて返し、なければ `nil` を返します。`f` 自身がオプショナルを返すときは `e.flatMap(f)` を使います。
 
@@ -857,5 +857,6 @@ JavaScript エンジン向けに `--js` をつけてビルドするプログラ�
 - [reference.md](reference.md) に、すべての規則があります。ここから先のドキュメントは英語です。
 - 標準の型には、それぞれのページがあります。[Integers.md](Integers.md)、[BigInt.md](BigInt.md)、[FloatingPoint.md](FloatingPoint.md)、[Bool.md](Bool.md)、[Text.md](Text.md)、[Bytes.md](Bytes.md)、[Array.md](Array.md)、[Dict.md](Dict.md)、[Set.md](Set.md)、[Sequence.md](Sequence.md)、[Optional.md](Optional.md)、[Result.md](Result.md)、[Promise.md](Promise.md)、[Tuple.md](Tuple.md) です。
 - [type.md](type.md) は、`enum` と `typealias` も含めた型の地図です。プログラムが宣言するものについては、[Function.md](Function.md)、[struct.md](struct.md)、[union.md](union.md)、[trait.md](trait.md) が順に説明します。
+- [flowcontrol.md](flowcontrol.md) では、`if`、`match`、`for`、`while` と、そこから抜ける方法を説明しています。
 - [literals.md](literals.md) と [operators.md](operators.md) に、すべてのリテラルと演算子が載っています。
 - [TODO.md](../TODO.md) に、tsugi にまだないものが並んでいます。

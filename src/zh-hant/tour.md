@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.6.5 -->
+<!-- documents/tour.md of tsugi v0.6.6 -->
 
 # tsugi 導覽
 
@@ -167,7 +167,7 @@ let main() {
 ```
 ```
 
-`while` 會一直重複，直到條件不再成立。`break` 離開迴圈，`continue` 直接進入下一圈。迴圈可以取名字，這兩者就能指明是哪一個迴圈。
+`while` 會一直重複，直到條件不再成立。`break` 離開迴圈，`continue` 直接進入下一圈。迴圈可以取名字，這兩者就能指明是哪一個迴圈。[flowcontrol.md](flowcontrol.md) 把這些都集中在一處。
 
 ```
 ```
@@ -683,7 +683,7 @@ let main() {
 ```
 ```
 
-`if let` 接受任何模式，例如 `if let .rect(w, h) = shape { ... }`。只寫一個名字是 `.some(name)` 的簡寫，只寫 `_` 是 `.some(_)` 的簡寫，只問有沒有值。
+`if let` 接受任何模式，例如 `if let .rect(w, h) = shape { ... }`。只寫一個名字是 `.some(name)` 的簡寫，只寫 `_` 是 `.some(_)` 的簡寫，只問有沒有值。後面還可以接更多條件，各以逗號隔開，必須全部成立：`if let a = ages["ann"], a > 30 { ... }`。
 
 自己寫的函式要給出可選值，做法也一樣：回傳值，或是 `nil`。變數要變成可選值，可以靠它的型別，也可以在名字後面加 `?`，這時它就是初始值那個型別的可選值。如果 `e` 裡有值，`e.map(f)` 就是把 `f` 套用在那個值上的結果；如果 `f` 本身就會給出可選值，則用 `e.flatMap(f)`：
 
@@ -857,5 +857,6 @@ tsugi 儲存庫的 [`modules/`](../modules/README.md) 資料夾裡有一些現�
 - [reference.md](reference.md) 寫明了每一條規則。
 - 每個標準型別都有自己的一頁：[Integers.md](Integers.md)、[BigInt.md](BigInt.md)、[FloatingPoint.md](FloatingPoint.md)、[Bool.md](Bool.md)、[Text.md](Text.md)、[Bytes.md](Bytes.md)、[Array.md](Array.md)、[Dict.md](Dict.md)、[Set.md](Set.md)、[Sequence.md](Sequence.md)、[Optional.md](Optional.md)、[Result.md](Result.md)、[Promise.md](Promise.md) 和 [Tuple.md](Tuple.md)。
 - [type.md](type.md) 是型別的地圖，包括 `enum` 和 `typealias`；[Function.md](Function.md)、[struct.md](struct.md)、[union.md](union.md) 和 [trait.md](trait.md) 逐一說明程式可以宣告的東西。
+- [flowcontrol.md](flowcontrol.md) 說明 `if`、`match`、`for`、`while` 以及如何從中離開。
 - [literals.md](literals.md) 和 [operators.md](operators.md) 列出所有的字面值與運算子。
 - [TODO.md](../TODO.md) 列出 tsugi 目前還沒有的功能。

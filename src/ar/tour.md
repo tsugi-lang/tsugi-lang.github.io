@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.6.5 -->
+<!-- documents/tour.md of tsugi v0.6.6 -->
 
 # جولة في tsugi
 
@@ -167,7 +167,7 @@ let main() {
 ```
 ```
 
-تتكرر `while` ما دام الشرط صحيحًا. تخرج `break` من الحلقة، وتنتقل `continue` إلى الدورة التالية. ويمكن أن يُعطى للحلقة اسم، فتستطيع `break` أو `continue` أن تحدّد به الحلقة المقصودة.
+تتكرر `while` ما دام الشرط صحيحًا. تخرج `break` من الحلقة، وتنتقل `continue` إلى الدورة التالية. ويمكن أن يُعطى للحلقة اسم، فتستطيع `break` أو `continue` أن تحدّد به الحلقة المقصودة. وفي [flowcontrol.md](flowcontrol.md) كل هذا في مكان واحد.
 
 ```
 ```
@@ -683,7 +683,7 @@ let main() {
 ```
 ```
 
-وتقبل `if let` أي نمط، `if let .rect(w, h) = shape { ... }`. والاسم وحده اختصار `.some(name)`، و`_` وحدها اختصار `.some(_)`، ولا تسأل إلا هل هناك قيمة.
+وتقبل `if let` أي نمط، `if let .rect(w, h) = shape { ... }`. والاسم وحده اختصار `.some(name)`، و`_` وحدها اختصار `.some(_)`، ولا تسأل إلا هل هناك قيمة. ويجوز أن تليه شروط أخرى، قبل كل منها فاصلة، ويجب أن تتحقق كلها: `if let a = ages["ann"], a > 30 { ... }`.
 
 والدالة التي تكتبها أنت تعطي قيمة اختيارية بالطريقة نفسها: تعيد القيمة، أو `nil`. ويصير المتغير اختياريًا بنوعه، أو بـ`?` بعد اسمه، فيكون اختياريًا من نوع قيمته أيًّا كان. و`e.map(f)` هي `f` مطبّقة على القيمة التي في `e` إن وُجدت، أما `e.flatMap(f)` فتُستعمل حين تعطي `f` نفسها قيمة اختيارية:
 
@@ -857,5 +857,6 @@ let main() {
 - في [reference.md](reference.md) كل القواعد (وهذا التوثيق كله بالإنجليزية).
 - لكل نوع قياسي صفحة: [Integers.md](Integers.md) و[BigInt.md](BigInt.md) و[FloatingPoint.md](FloatingPoint.md) و[Bool.md](Bool.md) و[Text.md](Text.md) و[Bytes.md](Bytes.md) و[Array.md](Array.md) و[Dict.md](Dict.md) و[Set.md](Set.md) و[Sequence.md](Sequence.md) و[Optional.md](Optional.md) و[Result.md](Result.md) و[Promise.md](Promise.md) و[Tuple.md](Tuple.md).
 - في [type.md](type.md) خريطة الأنواع، ومعها `enum` و`typealias`. وتمرّ [Function.md](Function.md) و[struct.md](struct.md) و[union.md](union.md) و[trait.md](trait.md) بما يصرّح به البرنامج.
+- تشرح [flowcontrol.md](flowcontrol.md) كلًّا من `if` و`match` و`for` و`while` وما يُخرج منها.
 - في [literals.md](literals.md) و[operators.md](operators.md) كل القيم الحرفية وكل العوامل.
 - في [TODO.md](../TODO.md) ما ليس في tsugi بعد.
