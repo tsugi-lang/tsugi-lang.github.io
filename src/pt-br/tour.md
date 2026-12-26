@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.6.2 -->
+<!-- documents/tour.md of tsugi v0.6.3 -->
 
 # Um tour pelo tsugi
 
@@ -159,7 +159,7 @@ Dentro de parênteses e colchetes, as quebras de linha não significam nada. E o
 
 ## Laços
 
-`for` pega, um de cada vez, os itens de um array, os caracteres de um `Text` ou os inteiros de um [intervalo](Range.md): `a ..< b` termina antes de `b`, e `a ... b` inclui o `b`. Um intervalo também é um valor e, usado como índice, tira uma fatia, `xs[1 ..< 3]`. `for` percorre do mesmo jeito os elementos de um mapa, de um conjunto ou de qualquer outra [sequência](#sequences-and-sets). A variável do laço é um `let` novo a cada volta.
+`for` pega, um de cada vez, os itens de um array, os grafemas de um `Text` ou os inteiros de um [intervalo](Range.md): `a ..< b` termina antes de `b`, e `a ... b` inclui o `b`. Um intervalo também é um valor e, usado como índice, tira uma fatia, `xs[1 ..< 3]`. `for` percorre do mesmo jeito os elementos de um mapa, de um conjunto ou de qualquer outra [sequência](#sequences-and-sets). A variável do laço é um `let` novo a cada volta.
 
 ```
 ```
@@ -788,7 +788,7 @@ Uma função declarada com `async` pode esperar, com `await`, por um valor que a
 
 ## Texto
 
-Entre aspas duplas fica um `Text`: caracteres, contados como um leitor os conta, seja lá do que forem feitos. Um template, entre crases, também é um `Text`, com o texto de um valor no lugar de `${value}`.
+Entre aspas duplas fica um `Text`: grafemas, contados como um leitor os conta, seja lá do que forem feitos. Um template, entre crases, também é um `Text`, com o texto de um valor no lugar de `${value}`.
 
 ```
 ```
@@ -796,7 +796,7 @@ Entre aspas duplas fica um `Text`: caracteres, contados como um leitor os conta,
 ```
 ```
 
-Uma posição se conta em caracteres, e o que se procura são caracteres inteiros: a família é um só, então nenhuma mulher é encontrada nela. [Text.md](Text.md) tem o resto, e [RegExp.md](RegExp.md), as expressões regulares.
+Uma posição se conta em grafemas, e o que se procura são grafemas inteiros: a família é um só, então nenhuma mulher é encontrada nela. [Text.md](Text.md) tem o resto, e [RegExp.md](RegExp.md), as expressões regulares.
 
 Um punhado de funções desmonta um `Text` e o monta de novo:
 

@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.6.2 -->
+<!-- documents/tour.md of tsugi v0.6.3 -->
 
 # Un recorrido por tsugi
 
@@ -159,7 +159,7 @@ Dentro de paréntesis y corchetes, los saltos de línea no significan nada, y el
 
 ## Bucles
 
-`for` toma uno por uno los elementos de un array, los caracteres de un `Text` o los enteros de un [rango](Range.md): `a ..< b` se detiene antes de `b`, y `a ... b` lo incluye. Un rango también es un valor, y usado como índice toma una porción: `xs[1 ..< 3]`. `for` recorre igual los elementos de un mapa, de un conjunto o de cualquier otra [secuencia](#sequences-and-sets). La variable del bucle es un `let` nuevo en cada vuelta.
+`for` toma uno por uno los elementos de un array, los grafemas de un `Text` o los enteros de un [rango](Range.md): `a ..< b` se detiene antes de `b`, y `a ... b` lo incluye. Un rango también es un valor, y usado como índice toma una porción: `xs[1 ..< 3]`. `for` recorre igual los elementos de un mapa, de un conjunto o de cualquier otra [secuencia](#sequences-and-sets). La variable del bucle es un `let` nuevo en cada vuelta.
 
 ```
 ```
@@ -788,7 +788,7 @@ Una función declarada con `async` puede esperar, con `await`, un valor que toda
 
 ## Texto
 
-Entre comillas dobles hay un `Text`: caracteres, tal como los cuenta quien lee, estén hechos de lo que estén hechos. Una plantilla, entre acentos graves, también es un `Text`, con el texto de un valor en el lugar de `${value}`.
+Entre comillas dobles hay un `Text`: grafemas, tal como los cuenta quien lee, estén hechos de lo que estén hechos. Una plantilla, entre acentos graves, también es un `Text`, con el texto de un valor en el lugar de `${value}`.
 
 ```
 ```
@@ -796,7 +796,7 @@ Entre comillas dobles hay un `Text`: caracteres, tal como los cuenta quien lee, 
 ```
 ```
 
-Las posiciones se cuentan en caracteres, y lo que se busca son caracteres enteros: la familia es uno solo, así que dentro no se encuentra ninguna mujer. El resto está en [Text.md](Text.md), y los patrones, en [RegExp.md](RegExp.md).
+Las posiciones se cuentan en grafemas, y lo que se busca son grafemas enteros: la familia es uno solo, así que dentro no se encuentra ninguna mujer. El resto está en [Text.md](Text.md), y los patrones, en [RegExp.md](RegExp.md).
 
 Unas cuantas funciones desarman un `Text` y lo vuelven a armar:
 

@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.6.2 -->
+<!-- documents/tour.md of tsugi v0.6.3 -->
 
 # Visite guidée de tsugi
 
@@ -159,7 +159,7 @@ Entre parenthèses et entre crochets, les fins de ligne ne veulent rien dire, et
 
 ## Boucles
 
-`for` prend un à un les éléments d’un tableau, les caractères d’un `Text` ou les entiers d’un [intervalle](Range.md) : `a ..< b` s’arrête avant `b`, `a ... b` le comprend. Un intervalle est aussi une valeur, et comme indice il prend une tranche, `xs[1 ..< 3]`. `for` parcourt de la même façon un dictionnaire, un ensemble ou toute autre [séquence](#sequences-and-sets). La variable de la boucle est un nouveau `let` à chaque tour.
+`for` prend un à un les éléments d’un tableau, les graphèmes d’un `Text` ou les entiers d’un [intervalle](Range.md) : `a ..< b` s’arrête avant `b`, `a ... b` le comprend. Un intervalle est aussi une valeur, et comme indice il prend une tranche, `xs[1 ..< 3]`. `for` parcourt de la même façon un dictionnaire, un ensemble ou toute autre [séquence](#sequences-and-sets). La variable de la boucle est un nouveau `let` à chaque tour.
 
 ```
 ```
@@ -788,7 +788,7 @@ Une fonction déclarée `async` peut attendre, avec `await`, une valeur qui n’
 
 ## Texte
 
-Entre guillemets droits se trouve un `Text` : des caractères, tels qu’un lecteur les compte, de quoi qu’ils soient faits. Un gabarit (*template*), entre accents graves, est un `Text` aussi, avec le texte d’une valeur à l’endroit de `${value}`.
+Entre guillemets droits se trouve un `Text` : des graphèmes, tels qu’un lecteur les compte, de quoi qu’ils soient faits. Un gabarit (*template*), entre accents graves, est un `Text` aussi, avec le texte d’une valeur à l’endroit de `${value}`.
 
 ```
 ```
@@ -796,7 +796,7 @@ Entre guillemets droits se trouve un `Text` : des caractères, tels qu’un lec
 ```
 ```
 
-Une position se compte en caractères, et l’on cherche des caractères entiers : la famille n’en fait qu’un, et l’on n’y trouve donc aucune femme. Le reste est dans [Text.md](Text.md), et les motifs dans [RegExp.md](RegExp.md).
+Une position se compte en graphèmes, et l’on cherche des graphèmes entiers : la famille n’en fait qu’un, et l’on n’y trouve donc aucune femme. Le reste est dans [Text.md](Text.md), et les motifs dans [RegExp.md](RegExp.md).
 
 Quelques fonctions démontent un `Text` et le remontent :
 
