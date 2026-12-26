@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.6.1 -->
+<!-- documents/tour.md of tsugi v0.6.2 -->
 
 # Un recorrido por tsugi
 
@@ -308,7 +308,7 @@ A los miembros se les puede poner nombre, y eso da otra manera de llegar a ellos
 ```
 ```
 
-Una tupla se imprime, se compara con `==` y `<` y puede ser clave de un mapa siempre que sus miembros puedan. A sus miembros no se les puede asignar nada: crea otra tupla.
+Una tupla se imprime, se compara con `==` y `<` y puede ser clave de un mapa siempre que sus miembros puedan. Si está en una `var`, se puede asignar a sus miembros, como a los campos de una estructura: `t.0 = 5`.
 
 Un patrón entre paréntesis desarma una tupla, en `match` y en `if let`, y `for` nombra de la misma manera los miembros de cada elemento. Lo mismo hace una clausura que recibe una: `pairs.map { ((a, b)) in a + b }`. Para hacer `match` con dos valores a la vez, ponlos en una tupla:
 

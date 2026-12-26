@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.6.1 -->
+<!-- documents/tour.md of tsugi v0.6.2 -->
 
 # Visite guidée de tsugi
 
@@ -308,7 +308,7 @@ On peut donner des noms aux membres, qui sont alors une autre façon de les atte
 ```
 ```
 
-Un tuple s’affiche, se compare avec `==` et `<`, et peut servir de clé dans un dictionnaire, dès lors que ses membres le peuvent. On ne peut pas affecter ses membres : faites un autre tuple.
+Un tuple s’affiche, se compare avec `==` et `<`, et peut servir de clé dans un dictionnaire, dès lors que ses membres le peuvent. S’il est dans une `var`, on peut affecter ses membres, comme les champs d’une structure : `t.0 = 5`.
 
 Un motif entre parenthèses démonte un tuple, dans `match` comme dans `if let`, et `for` nomme de la même façon les membres de chaque élément. Une fermeture qui en reçoit un fait de même : `pairs.map { ((a, b)) in a + b }`. Pour faire un `match` sur deux valeurs à la fois, mettez-les dans un tuple :
 
