@@ -54,9 +54,9 @@ say(s.bytes.count)
 8
 ```
 
-### A regex that cuts a character in half
+### A regex that cuts a grapheme in half
 
-A regular expression matches the same characters that `Text` counts, never part of one.
+A regular expression matches the same graphemes that `Text` counts, never part of one.
 
 ```js title="JavaScript"
 "👍🏽!".replace(/./u, "X")
@@ -69,6 +69,27 @@ say(/./.replace("👍🏽!", with: "X"))
 
 ```text
 X!
+```
+
+### Unicode, but only in quotes
+
+A name may be in any script, as text is, and an emoji is a name too.
+
+```python title="Python"
+値段 = 300
+🍣 = 300
+# SyntaxError: invalid character
+```
+
+```tsugi
+let 値段 = ["寿司": 300]
+let 🍣 = 値段["寿司"]!
+let 円(額:I64):Text { `${額}円` }
+say(円(額: 🍣 * 2))
+```
+
+```text
+600円
 ```
 
 ### undefined is not a function

@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.6.6 -->
+<!-- documents/tour.md of tsugi v0.6.7 -->
 
 # Visite guidée de tsugi
 
@@ -54,6 +54,8 @@ let main() {
 
 Le `"0: "` devant chaque valeur est une étiquette, qui permet de retrouver le `say` d’où vient une ligne de la sortie. Un exemple qui en contient plusieurs les numérote à partir de 0, dans l’ordre où ils sont écrits. Dans une boucle, `say` répète son étiquette à chaque tour.
 
+Un nom peut être dans n’importe quelle écriture : `値段`, `café` et `π` sont des noms, et `🍣` aussi. Celui d’un type commence par une majuscule, et aucun autre. `_` se met à la place d’un nom et ne nomme rien : `let _ = f()`. Le reste est dans [names.md](names.md).
+
 Les types de base sont `Int64`, `Float64`, `Bool` et `Text`. `I64` et `F64` sont les noms courts des deux types de nombres. Il y a aussi un `Float32`, ou `F32`. Entiers et nombres à virgule flottante ne se mélangent jamais dans une opération ; les détails sont dans [Integers.md](Integers.md) et [FloatingPoint.md](FloatingPoint.md).
 
 `let` et `var` peuvent aussi se placer hors de toute fonction. Une telle variable est créée une seule fois, à sa place parmi les instructions du premier niveau et avant l’exécution de `main`, et toutes les fonctions du fichier peuvent s’en servir :
@@ -98,6 +100,16 @@ Le type d’une fonction s’écrit comme elle commence : ce qu’elle prend, d
 ```
 
 Une déclaration donne toujours le type de ses paramètres. On peut omettre le type de retour si la fonction ne renvoie rien. La valeur d’une fonction est celle de la dernière expression de son corps, ou ce qu’un `return` a renvoyé plus tôt. Une fonction qui ne renvoie rien jette cette valeur.
+
+Un `return` à la fin est donc facultatif, et non une faute. Cette visite l’omet, mais rien n’y oblige vos programmes : les deux fonctions de chaque paire font ici la même chose.
+
+```
+```
+
+```
+```
+
+[return.tsugi](../examples/return.tsugi) contient d’autres paires de ce genre.
 
 Un paramètre est un `let` : le corps ne peut pas l’affecter, et travaille sur un `var` à lui. Déclaré `var`, c’est au contraire la variable de l’appelant, que l’appel passe en écrivant `var x`, et l’appelant voit ce qu’on en a fait :
 
@@ -526,7 +538,7 @@ C’est aussi par `toText` qu’un nombre devient du texte : `(42).toText()` es
 
 ## Des fonctions comme valeurs
 
-On peut passer des fonctions, en renvoyer, en conserver. Dans `{ (x:T, y:U):R in ... }`, on omet d’ordinaire les types, car ils viennent de l’endroit où la fonction sert : `{ x in x + n }`. Sans aucun nom, les paramètres sont `$0`, `$1` et ainsi de suite. Une telle fonction peut se servir des variables `let` et des paramètres qui l’entourent.
+On peut passer des fonctions, en renvoyer, en conserver. Dans `{ (x:T, y:U):R in ... }`, on omet d’ordinaire les types, car ils viennent de l’endroit où la fonction sert : `{ x in x + n }`. Sans aucun nom, les paramètres sont `$0`, `$1` et ainsi de suite. Une telle fonction peut se servir des variables `let` et des paramètres qui l’entourent. Un opérateur est aussi une fonction là où l’on en attend une : `xs.reduce(0, +)` équivaut à `xs.reduce(0, { $0 + $1 })`.
 
 ```
 let twice(f:(I64):I64):(I64):I64 {

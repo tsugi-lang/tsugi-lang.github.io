@@ -39,6 +39,19 @@ Para uma expressão regular, um caractere é o mesmo que `Text` conta. Ela nunca
 ```
 ```
 
+### Unicode, mas só entre aspas
+
+Um nome pode estar em qualquer escrita, assim como o texto, e um emoji também é um nome.
+
+```
+```
+
+```
+```
+
+```
+```
+
 ### undefined is not a function
 
 Uma chave que pode não existir devolve um opcional, e o compilador não deixa você se esquecer disso. Tire o `?? 0` para ver.

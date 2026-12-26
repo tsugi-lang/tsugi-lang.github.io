@@ -39,6 +39,19 @@ Una expresión regular coincide con los mismos caracteres que cuenta `Text`, nun
 ```
 ```
 
+### Unicode, pero solo entre comillas
+
+Un nombre puede estar en cualquier escritura, igual que el texto, y un emoji también es un nombre.
+
+```
+```
+
+```
+```
+
+```
+```
+
 ### undefined is not a function
 
 Una clave que puede faltar da un opcional, y el compilador no deja que lo olvides. Quita el `?? 0` y verás.

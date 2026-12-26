@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.6.6 -->
+<!-- documents/tour.md of tsugi v0.6.7 -->
 
 # Un recorrido por tsugi
 
@@ -54,6 +54,8 @@ let main() {
 
 El `"0: "` que precede a cada valor es una etiqueta, para saber qué `say` escribió cada línea de la salida: los ejemplos con más de un `say` los numeran desde 0, en el orden en que están escritos. Un `say` dentro de un bucle escribe su etiqueta en cada vuelta.
 
+Un nombre puede estar en cualquier escritura: `値段`, `café` y `π` son nombres, y `🍣` también. El de un tipo empieza por mayúscula, y ningún otro lo hace. `_` va donde iría un nombre y no nombra nada: `let _ = f()`. El resto está en [names.md](names.md).
+
 Los tipos básicos son `Int64`, `Float64`, `Bool` y `Text`. `I64` y `F64` son los nombres cortos de los dos numéricos, y también existe `Float32`, o `F32`. En una misma operación nunca se mezclan enteros y números de coma flotante. Lo que hacen está en [Integers.md](Integers.md) y [FloatingPoint.md](FloatingPoint.md).
 
 `let` y `var` también se pueden usar fuera de las funciones. Una variable así se crea una sola vez, en el lugar que le toca entre las sentencias del nivel superior y antes de que se ejecute `main`, y la puede usar cualquier función del archivo:
@@ -98,6 +100,16 @@ El tipo de una función se escribe igual que el comienzo de la función: lo que 
 ```
 
 Una declaración lleva siempre los tipos de sus parámetros. El tipo de retorno se puede omitir si la función no devuelve nada. El valor de una función es el de la última expresión de su cuerpo, o el que un `return` devuelva antes. Una función que no devuelve nada descarta ese valor.
+
+Así que un `return` al final es opcional, no un error. Este recorrido lo omite, pero tus programas no tienen por qué: las dos funciones de cada pareja hacen lo mismo.
+
+```
+```
+
+```
+```
+
+En [return.tsugi](../examples/return.tsugi) hay más parejas como estas.
 
 Un parámetro es un `let`: el cuerpo no puede asignarle nada, y si quiere cambiarlo trabaja con un `var` propio. En cambio, un parámetro declarado con `var` es la propia variable de quien llama. La llamada la pasa como `var x`, y quien llama ve lo que se hace con ella:
 
@@ -526,7 +538,7 @@ Los números, `Bool`, `Text`, `Bytes` y los arrays de todos ellos ya implementan
 
 ## Las funciones como valores
 
-Las funciones se pueden pasar, devolver y guardar. En `{ (x:T, y:U):R in ... }` se suelen omitir los tipos, porque se deducen del lugar donde se usa la función: `{ x in x + n }`. Si no se da ningún nombre, los parámetros son `$0`, `$1` y así sucesivamente. Una función así puede usar las variables `let` y los parámetros que la rodean.
+Las funciones se pueden pasar, devolver y guardar. En `{ (x:T, y:U):R in ... }` se suelen omitir los tipos, porque se deducen del lugar donde se usa la función: `{ x in x + n }`. Si no se da ningún nombre, los parámetros son `$0`, `$1` y así sucesivamente. Una función así puede usar las variables `let` y los parámetros que la rodean. Un operador también es una función donde se espera una: `xs.reduce(0, +)` es `xs.reduce(0, { $0 + $1 })`.
 
 ```
 let twice(f:(I64):I64):(I64):I64 {

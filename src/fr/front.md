@@ -39,6 +39,19 @@ Une expression régulière reconnaît les mêmes caractères que ceux que compte
 ```
 ```
 
+### Unicode, mais seulement entre guillemets
+
+Un nom peut être dans n’importe quelle écriture, comme le texte, et un emoji est un nom aussi.
+
+```
+```
+
+```
+```
+
+```
+```
+
 ### undefined is not a function
 
 Une clé peut manquer : la lecture donne donc un optionnel, et le compilateur ne vous laisse pas l’oublier. Retirez le `?? 0` pour voir.
