@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.1 -->
+<!-- documents/tour.md of tsugi v0.7.2 -->
 
 # Un recorrido por tsugi
 
@@ -508,6 +508,14 @@ Un trait también puede pedir una función del tipo mismo, `let ::name`. Una fun
 
 La función de una extensión tiene exactamente los parámetros y el resultado que dice el trait, `...` incluido: donde el trait escribe `xs:I64...`, la extensión también, y `xs:[I64]` ahí es un error.
 
+Una restricción puede pedir varios traits, unidos con `&`, y del mismo modo un solo `extend` puede cumplir los compromisos de varios:
+
+```
+```
+
+```
+```
+
 ### Los traits estándar
 
 Tres cosas conocidas se apoyan en tres traits que vienen con el lenguaje:
@@ -863,6 +871,22 @@ Un programa así también puede evaluar JavaScript: con `JSValue::eval("6 * 7")`
 `export` es el único control de acceso. En `main.tsugi`, `geometry.width(a, b)` es un error, `` `geometry.width` is not exported by its module ``, y una función exportada no puede recibir ni dar un tipo que no lo esté. Los campos de un tipo van adonde va el tipo, y `export extend Point { ... }` exporta las funciones que contiene.
 
 La biblioteca estándar no necesita `use`. Sus nombres se usan sin nada delante, pero un archivo puede declarar su propio `say` o su propio `log`, y con `STD::say` y `STD::log` se sigue llegando a los estándar. Todo sobre `use` y `export`, en [module.md](module.md).
+
+### Una biblioteca para JavaScript
+
+También funciona al revés: JavaScript puede usar un archivo de tsugi. Lo que el archivo exporta es lo que recibe:
+
+`shapes.tsugi`:
+
+```
+```
+
+`tsugi build --lib --js shapes.tsugi` escribe `shapes.wasm` y, a su lado, `shapes.js`, que una página, Deno, Node y Bun importan como cualquier otro módulo, y `shapes.d.ts`, con los tipos para TypeScript:
+
+```
+```
+
+Los números, `Bool`, `Text`, `Bytes` y `BigInt` pasan en ambos sentidos, una función `async` da una Promise, y un fallo es un `Error` que dice qué ha ido mal y dónde. El resto está en [library.md](library.md).
 
 ## Por dónde seguir
 

@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.1 -->
+<!-- documents/tour.md of tsugi v0.7.2 -->
 
 # tsugi 투어
 
@@ -508,6 +508,14 @@ let main() {
 
 확장의 함수는 매개변수와 반환 타입이 트레이트와 정확히 같아야 하며, `...`도 예외가 아닙니다. 트레이트에 `xs:I64...`라고 적혀 있으면 확장에도 그렇게 적어야 하고, `xs:[I64]`라고 쓰면 오류입니다.
 
+제약은 `&`로 이어 여러 트레이트를 요구할 수 있습니다. 마찬가지로 `extend` 하나로 여러 트레이트의 약속을 지킬 수도 있습니다.
+
+```
+```
+
+```
+```
+
 ### 표준 트레이트
 
 익숙한 기능 세 가지를 언어에 딸린 트레이트 세 개가 떠받치고 있습니다.
@@ -863,6 +871,22 @@ JavaScript 엔진용으로 `--js`를 붙여 빌드하는 프로그램에서는 J
 접근 제어는 `export` 하나뿐입니다. `main.tsugi`에 `geometry.width(a, b)`라고 쓰면 `` `geometry.width` is not exported by its module ``라는 오류가 납니다. 내보낸 함수가 내보내지 않은 타입을 받거나 반환할 수도 없습니다. 타입의 필드는 타입을 따라 함께 나가고, `export extend Point { ... }`는 그 안의 함수를 내보냅니다.
 
 표준 라이브러리에는 `use`가 필요 없습니다. 이름만으로 쓸 수 있지만, 파일에서 자신만의 `say`나 `log`를 선언해도 됩니다. 그때도 `STD::say`와 `STD::log`로 표준의 것을 쓸 수 있습니다. `use`와 `export`에 관한 모든 것은 [module.md](module.md)에 있습니다.
+
+### JavaScript를 위한 라이브러리
+
+반대 방향도 됩니다. JavaScript에서 tsugi 파일을 쓸 수 있습니다. JavaScript가 받는 것은 파일이 `export`로 내보낸 것입니다.
+
+`shapes.tsugi`:
+
+```
+```
+
+`tsugi build --lib --js shapes.tsugi`는 `shapes.wasm`을 만들고, 그 옆에 `shapes.js`와 `shapes.d.ts`를 만듭니다. `shapes.js`는 웹 페이지, Deno, Node, Bun에서 다른 모듈처럼 불러오면 되고, `shapes.d.ts`에는 TypeScript를 위한 타입이 들어 있습니다.
+
+```
+```
+
+숫자, `Bool`, `Text`, `Bytes`, `BigInt`는 양쪽으로 오갈 수 있습니다. `async` 함수는 Promise를 반환하고, 잘못이 있으면 무엇이 어디서 잘못되었는지 알려 주는 `Error`가 됩니다. 나머지는 [library.md](library.md)에 있습니다.
 
 ## 다음에 읽을 것
 

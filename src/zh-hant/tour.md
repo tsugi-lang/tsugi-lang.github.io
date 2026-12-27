@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.1 -->
+<!-- documents/tour.md of tsugi v0.7.2 -->
 
 # tsugi 導覽
 
@@ -508,6 +508,14 @@ let main() {
 
 擴充的函式，參數和回傳型別都必須和特徵完全相同，連 `...` 也不例外：特徵寫 `xs:I64...`，擴充就要照寫，寫成 `xs:[I64]` 是錯誤。
 
+限制條件可以要求好幾個特徵，用 `&` 連接；同樣地，一個 `extend` 也可以履行好幾個特徵的承諾：
+
+```
+```
+
+```
+```
+
 ### 標準特徵
 
 有三件你熟悉的事，背後是語言內建的三個特徵：
@@ -863,6 +871,22 @@ tsugi 儲存庫的 [`modules/`](../modules/README.md) 資料夾裡有一些現�
 存取控制只有 `export` 這一種。在 `main.tsugi` 裡寫 `geometry.width(a, b)` 是錯誤，訊息是 `` `geometry.width` is not exported by its module ``；匯出的函式也不能接受或給出沒有匯出的型別。型別走到哪裡，欄位就跟到哪裡，而 `export extend Point { ... }` 會匯出裡面的函式。
 
 標準函式庫不需要 `use`，名字可以直接使用。不過檔案也可以宣告自己的 `say` 或 `log`，這時用 `STD::say` 和 `STD::log` 還是找得到標準的那一個。`use` 和 `export` 的一切都在 [module.md](module.md) 裡。
+
+### 給 JavaScript 用的函式庫
+
+反過來也行：JavaScript 可以使用 tsugi 寫的檔案。檔案匯出什麼，它就得到什麼：
+
+`shapes.tsugi`:
+
+```
+```
+
+`tsugi build --lib --js shapes.tsugi` 會寫出 `shapes.wasm`，並在旁邊寫出 `shapes.js` 和 `shapes.d.ts`。網頁、Deno、Node 和 Bun 都可以像匯入其他模組一樣匯入 `shapes.js`，`shapes.d.ts` 則是給 TypeScript 用的型別：
+
+```
+```
+
+數字、`Bool`、`Text`、`Bytes` 和 `BigInt` 可以雙向傳遞，`async` 函式會回傳 Promise，出錯時得到的 `Error` 會說明是什麼錯、錯在哪裡。其餘的請見 [library.md](library.md)。
 
 ## 接下來
 

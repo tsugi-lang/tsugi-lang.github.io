@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.1 -->
+<!-- documents/tour.md of tsugi v0.7.2 -->
 
 # Visite guidée de tsugi
 
@@ -508,6 +508,14 @@ Un trait peut aussi réclamer une fonction du type lui-même, `let ::name`. Une 
 
 La fonction d’une extension a exactement les paramètres et le résultat de celle du trait, `...` compris : là où le trait écrit `xs:I64...`, l’extension l’écrit aussi, et `xs:[I64]` y est une erreur.
 
+Une contrainte peut réclamer plusieurs traits, réunis par `&`, et de même un seul `extend` peut tenir les promesses de plusieurs :
+
+```
+```
+
+```
+```
+
 ### Les traits standard
 
 Trois choses familières reposent sur trois traits fournis avec le langage :
@@ -863,6 +871,22 @@ Un tel programme peut aussi évaluer du JavaScript : avec `JSValue::eval("6 * 7
 `export` est le seul contrôle d’accès. `geometry.width(a, b)` dans `main.tsugi` est une erreur, `` `geometry.width` is not exported by its module ``, et une fonction exportée ne peut ni prendre ni rendre un type qui ne l’est pas. Les champs d’un type suivent le type, et `export extend Point { ... }` exporte les fonctions qu’il contient.
 
 La bibliothèque standard se passe de `use`. Ses noms s’emploient tels quels, mais un fichier peut déclarer son propre `say` ou son propre `log`, et `STD::say` et `STD::log` atteignent toujours ceux d’origine. Tout sur `use` et `export` est dans [module.md](module.md).
+
+### Une bibliothèque pour JavaScript
+
+L’inverse marche aussi : JavaScript peut employer un fichier tsugi. Ce que le fichier exporte est ce qu’il reçoit :
+
+`shapes.tsugi`:
+
+```
+```
+
+`tsugi build --lib --js shapes.tsugi` écrit `shapes.wasm` et, à côté, `shapes.js`, qu’une page, Deno, Node et Bun importent comme n’importe quel autre module, et `shapes.d.ts`, qui en donne les types à TypeScript :
+
+```
+```
+
+Les nombres, `Bool`, `Text`, `Bytes` et `BigInt` passent dans les deux sens, une fonction `async` rend une Promise, et une faute est une `Error` qui dit ce qui n’allait pas et où. Le reste est dans [library.md](library.md).
 
 ## Et ensuite
 

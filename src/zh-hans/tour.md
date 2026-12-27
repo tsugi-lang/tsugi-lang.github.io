@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.1 -->
+<!-- documents/tour.md of tsugi v0.7.2 -->
 
 # tsugi 语言之旅
 
@@ -508,6 +508,14 @@ trait 也可以要求类型本身的函数，写成 `let ::name`。泛型函数�
 
 扩展里的函数，参数和返回类型必须和 trait 里的完全一致，连 `...` 也包括在内。trait 写的是 `xs:I64...`，扩展就要照样写，写成 `xs:[I64]` 就是错误。
 
+约束可以要求多个 trait，用 `&` 连接；同样，一个 `extend` 也可以兑现多个 trait 的承诺：
+
+```
+```
+
+```
+```
+
 ### 标准 trait
 
 有三样熟悉的东西，背后是语言自带的三个 trait：
@@ -863,6 +871,22 @@ tsugi 仓库里的 [`modules/`](../modules/README.md) 目录有一些现成的�
 访问控制只有 `export` 一种。在 `main.tsugi` 里写 `geometry.width(a, b)` 会报错：`` `geometry.width` is not exported by its module ``。导出的函数，参数和返回值里不能出现没有导出的类型。类型的字段随类型一起导出，`export extend Point { ... }` 则导出其中的函数。
 
 标准库不需要 `use`，它的名字可以直接使用。不过，文件可以声明自己的 `say` 或 `log`，这时用 `STD::say` 和 `STD::log` 仍然能找到标准的那个。`use` 和 `export` 的全部内容见 [module.md](module.md)。
+
+### 给 JavaScript 用的库
+
+反过来也可以：JavaScript 能使用 tsugi 写的文件。文件导出什么，它就得到什么：
+
+`shapes.tsugi`:
+
+```
+```
+
+`tsugi build --lib --js shapes.tsugi` 会写出 `shapes.wasm`，并在旁边写出 `shapes.js` 和 `shapes.d.ts`。网页、Deno、Node 和 Bun 都可以像导入其他模块一样导入 `shapes.js`，`shapes.d.ts` 则是给 TypeScript 用的类型：
+
+```
+```
+
+数字、`Bool`、`Text`、`Bytes` 和 `BigInt` 可以双向传递，`async` 函数返回 Promise，出错时得到的 `Error` 会说明错在哪里、是什么错。其余的内容见 [library.md](library.md)。
 
 ## 接下来
 

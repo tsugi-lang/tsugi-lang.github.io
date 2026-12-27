@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.1 -->
+<!-- documents/tour.md of tsugi v0.7.2 -->
 
 # tsugi ツアー
 
@@ -508,6 +508,14 @@ let main() {
 
 拡張の関数は、引数も戻り値も `...` も、トレイトと正確に同じでなければなりません。トレイトが `xs:I64...` と書いていれば拡張もそう書き、`xs:[I64]` と書けばエラーになります。
 
+制約では、`&` でつないで複数のトレイトを求めることができます。同じように、ひとつの `extend` で複数の約束を果たすこともできます。
+
+```
+```
+
+```
+```
+
 ### 標準のトレイト
 
 おなじみの3つの機能を、標準のトレイト3つが支えています。
@@ -863,6 +871,22 @@ JavaScript エンジン向けに `--js` をつけてビルドするプログラ�
 アクセス制御は `export` だけです。`main.tsugi` に `geometry.width(a, b)` と書くと `` `geometry.width` is not exported by its module `` というエラーになり、`export` した関数が、`export` していない型を受け取ったり返したりすることもできません。型のフィールドは型と一緒に公開され、`export extend Point { ... }` は中の関数を公開します。
 
 標準ライブラリーに `use` はいりません。名前はそのまま使えますが、ファイルが自分の `say` や `log` を宣言してもかまわず、そのときも `STD::say` や `STD::log` で標準のものに届きます。`use` と `export` のすべては [module.md](module.md) にあります。
+
+### JavaScript のためのライブラリー
+
+逆もできます。JavaScript から tsugi のファイルを使えるのです。JavaScript に渡るのは、ファイルが `export` したものです。
+
+`shapes.tsugi`:
+
+```
+```
+
+`tsugi build --lib --js shapes.tsugi` は、`shapes.wasm` と、その隣に `shapes.js` と `shapes.d.ts` を書き出します。`shapes.js` は、ウェブページでも Deno、Node、Bun でも、ほかのモジュールと同じように読み込めます。`shapes.d.ts` は TypeScript のための型です。
+
+```
+```
+
+数値、`Bool`、`Text`、`Bytes`、`BigInt` はどちらの向きにも渡せます。`async` の関数は Promise を返し、間違いがあれば、何がどこで起きたかを書いた `Error` になります。続きは [library.md](library.md) にあります。
 
 ## 次に読むもの
 
