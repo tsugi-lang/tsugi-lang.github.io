@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.2 -->
+<!-- documents/tour.md of tsugi v0.7.3 -->
 
 # Un recorrido por tsugi
 
