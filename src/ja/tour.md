@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.6.7 -->
+<!-- documents/tour.md of tsugi v0.6.8 -->
 
 # tsugi ツアー
 
@@ -426,7 +426,7 @@ let main() {
 ```
 ```
 
-`typealias` は新しい型を作りません。`Path` は `[Point]` であり、名前もそうなります。別名にも型引数をつけられ、`typealias Try<T> = Result<T, Text>` とすれば、`Try<I64>` は `Result<I64, Text>` の別名になります。`Type.name` は型の名前を `Bytes` で返します。総称関数の中では、`T.name` は `T` が実際に何であるかを返します。
+`typealias` は新しい型を作りません。`Path` は `[Point]` であり、名前もそうなります。別名にも型引数をつけられ、`typealias Try<T> = Result<T, Text>` とすれば、`Try<I64>` は `Result<I64, Text>` の別名になります。`Type.name` は型の名前を `Text` で返します。総称関数の中では、`T.name` は `T` が実際に何であるかを返します。
 
 ## コンストラクター
 

@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.6.7 -->
+<!-- documents/tour.md of tsugi v0.6.8 -->
 
 # Un recorrido por tsugi
 
@@ -426,7 +426,7 @@ A un tipo se le puede dar otro nombre, y preguntarle el suyo:
 ```
 ```
 
-`typealias` no crea un tipo nuevo: un `Path` es un `[Point]`, y ese es su nombre. Un alias puede tener sus propios parámetros de tipo: con `typealias Try<T> = Result<T, Text>`, `Try<I64>` es otro nombre de `Result<I64, Text>`. `Type.name` es el nombre de un tipo, en forma de `Bytes`; dentro de una función genérica, `T.name` es el nombre de lo que `T` sea en ese momento.
+`typealias` no crea un tipo nuevo: un `Path` es un `[Point]`, y ese es su nombre. Un alias puede tener sus propios parámetros de tipo: con `typealias Try<T> = Result<T, Text>`, `Try<I64>` es otro nombre de `Result<I64, Text>`. `Type.name` es el nombre de un tipo, en forma de `Text`; dentro de una función genérica, `T.name` es el nombre de lo que `T` sea en ese momento.
 
 ## Constructores
 

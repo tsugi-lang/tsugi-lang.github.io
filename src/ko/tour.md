@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.6.7 -->
+<!-- documents/tour.md of tsugi v0.6.8 -->
 
 # tsugi 투어
 
@@ -426,7 +426,7 @@ let main() {
 ```
 ```
 
-`typealias`는 새로운 타입을 만들지 않습니다. `Path`는 `[Point]`이고, 이름도 `[Point]`입니다. 별칭도 타입 매개변수를 받을 수 있습니다. `typealias Try<T> = Result<T, Text>`라고 하면 `Try<I64>`는 `Result<I64, Text>`의 다른 이름이 됩니다. `Type.name`은 타입의 이름을 `Bytes`로 나타낸 것입니다. 제네릭 함수 안에서 `T.name`은 `T`가 실제로 무엇이든 그 이름입니다.
+`typealias`는 새로운 타입을 만들지 않습니다. `Path`는 `[Point]`이고, 이름도 `[Point]`입니다. 별칭도 타입 매개변수를 받을 수 있습니다. `typealias Try<T> = Result<T, Text>`라고 하면 `Try<I64>`는 `Result<I64, Text>`의 다른 이름이 됩니다. `Type.name`은 타입의 이름을 `Text`로 나타낸 것입니다. 제네릭 함수 안에서 `T.name`은 `T`가 실제로 무엇이든 그 이름입니다.
 
 ## 생성자
 

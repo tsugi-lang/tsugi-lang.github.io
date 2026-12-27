@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.6.7 -->
+<!-- documents/tour.md of tsugi v0.6.8 -->
 
 # جولة في tsugi
 
@@ -426,7 +426,7 @@ let main() {
 ```
 ```
 
-لا تنشئ `typealias` نوعًا جديدًا: `Path` هو `[Point]`، وهذا اسمه. وقد تكون للاسم البديل معاملات نوع خاصة به: `typealias Try<T> = Result<T, Text>` تجعل `Try<I64>` اسمًا آخر لـ`Result<I64, Text>`. و`Type.name` هو اسم النوع في صورة `Bytes`. وداخل الدالة المعمّمة، `T.name` هو اسم النوع الذي تمثّله `T`.
+لا تنشئ `typealias` نوعًا جديدًا: `Path` هو `[Point]`، وهذا اسمه. وقد تكون للاسم البديل معاملات نوع خاصة به: `typealias Try<T> = Result<T, Text>` تجعل `Try<I64>` اسمًا آخر لـ`Result<I64, Text>`. و`Type.name` هو اسم النوع في صورة `Text`. وداخل الدالة المعمّمة، `T.name` هو اسم النوع الذي تمثّله `T`.
 
 ## المنشئات
 

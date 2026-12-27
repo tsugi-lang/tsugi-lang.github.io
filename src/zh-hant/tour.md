@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.6.7 -->
+<!-- documents/tour.md of tsugi v0.6.8 -->
 
 # tsugi 導覽
 
@@ -426,7 +426,7 @@ let main() {
 ```
 ```
 
-`typealias` 不會產生新的型別：`Path` 就是 `[Point]`，名字也是這個。別名可以有自己的型別參數：有了 `typealias Try<T> = Result<T, Text>`，`Try<I64>` 就是 `Result<I64, Text>` 的另一個名字。`Type.name` 是型別的名字，以 `Bytes` 表示；在泛型函式裡，`T.name` 就是 `T` 實際所代表的型別的名字。
+`typealias` 不會產生新的型別：`Path` 就是 `[Point]`，名字也是這個。別名可以有自己的型別參數：有了 `typealias Try<T> = Result<T, Text>`，`Try<I64>` 就是 `Result<I64, Text>` 的另一個名字。`Type.name` 是型別的名字，以 `Text` 表示；在泛型函式裡，`T.name` 就是 `T` 實際所代表的型別的名字。
 
 ## 建構函式
 

@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.6.7 -->
+<!-- documents/tour.md of tsugi v0.6.8 -->
 
 # tsugi 语言之旅
 
@@ -426,7 +426,7 @@ let main() {
 ```
 ```
 
-`typealias` 不会产生新的类型：`Path` 就是 `[Point]`，名字也是 `[Point]`。别名可以有自己的类型参数：有了 `typealias Try<T> = Result<T, Text>`，`Try<I64>` 就是 `Result<I64, Text>` 的另一个名字。`Type.name` 以 `Bytes` 的形式给出类型的名字；在泛型函数里，`T.name` 是 `T` 实际所代表的类型的名字。
+`typealias` 不会产生新的类型：`Path` 就是 `[Point]`，名字也是 `[Point]`。别名可以有自己的类型参数：有了 `typealias Try<T> = Result<T, Text>`，`Try<I64>` 就是 `Result<I64, Text>` 的另一个名字。`Type.name` 以 `Text` 的形式给出类型的名字；在泛型函数里，`T.name` 是 `T` 实际所代表的类型的名字。
 
 ## 构造函数
 
