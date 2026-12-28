@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.3 -->
+<!-- documents/tour.md of tsugi v0.7.4 -->
 
 # tsugi 導覽
 
@@ -439,14 +439,14 @@ let Point::(radius:F64, angle:F64):Self {
   Self(radius * F64::cos(angle), radius * F64::sin(angle))
 }
 
-let Point::(both:F64):Self { Self(both, both) }
+let Point::(_:F64):Self { Self($0, $0) }
 
 let Text::(stars:I64):Self { "*".repeated(stars) }
 
 let main() {
   say("0: ", Point(3.0, 4.0))                 // 本來就有的那個
   say("1: ", Point(radius: 2.0, angle: 0.0))
-  say("2: ", Point(both: 1.0))
+  say("2: ", Point(1.0))
   say("3: ", Text(stars: 5))                  // 內建型別也有
 }
 ```
@@ -454,7 +454,7 @@ let main() {
 ```
 ```
 
-`Self` 就是這個建構函式所屬的型別。一個型別可以有好幾個建構函式，呼叫時寫的參數名字決定用哪一個。在 `extend Point { ... }` 裡，寫成 `let ::(...):Self`。
+`Self` 就是這個建構函式所屬的型別。一個型別可以有好幾個建構函式，呼叫時寫的參數名字決定用哪一個。其中可以有一個帶無名參數 `_` 的：這個參數只按位置給出，在函式本體裡寫作 `$0`；任何函式都可以這樣。在 `extend Point { ... }` 裡，建構函式寫成 `let ::(...):Self`。
 
 `::` 很重要，因為 `Point` 是型別，不是函式。`Point(...)` 永遠是在呼叫建構函式，但 `Point` 本身不是建構函式，也不是別種值：不能拿來傳遞，也不能放進變數。需要函式的地方，就寫一個呼叫建構函式的函式：
 

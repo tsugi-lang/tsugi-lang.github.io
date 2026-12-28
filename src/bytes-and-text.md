@@ -46,7 +46,7 @@ say("next" ++ ' stop')
 ```
 
 ```text
-main.tsugi:1:15: error: operand of `++` must be Text, found Bytes
+main.tsugi:1:15: error: operand of `++` must be Text, found Bytes; in double quotes it is a Text
 ```
 
 Change `' stop'` to `" stop"` and run it again.

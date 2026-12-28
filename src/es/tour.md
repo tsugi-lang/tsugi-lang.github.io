@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.3 -->
+<!-- documents/tour.md of tsugi v0.7.4 -->
 
 # Un recorrido por tsugi
 
@@ -439,14 +439,14 @@ let Point::(radius:F64, angle:F64):Self {
   Self(radius * F64::cos(angle), radius * F64::sin(angle))
 }
 
-let Point::(both:F64):Self { Self(both, both) }
+let Point::(_:F64):Self { Self($0, $0) }
 
 let Text::(stars:I64):Self { "*".repeated(stars) }
 
 let main() {
   say("0: ", Point(3.0, 4.0))                 // el que ya trae
   say("1: ", Point(radius: 2.0, angle: 0.0))
-  say("2: ", Point(both: 1.0))
+  say("2: ", Point(1.0))
   say("3: ", Text(stars: 5))                  // también en los integrados
 }
 ```
@@ -454,7 +454,7 @@ let main() {
 ```
 ```
 
-`Self` es el tipo al que pertenece el constructor. Un tipo puede tener varios, y los nombres de los parámetros indican en la llamada cuál es. Dentro de `extend Point { ... }`, se declara como `let ::(...):Self`.
+`Self` es el tipo al que pertenece el constructor. Un tipo puede tener varios, y los nombres de los parámetros indican en la llamada cuál es. Uno de ellos puede tener un parámetro sin nombre, `_`, que se da solo por su posición y que en el cuerpo se escribe `$0`; cualquier función puede tenerlo. Dentro de `extend Point { ... }`, un constructor se declara como `let ::(...):Self`.
 
 El `::` importa, porque `Point` es un tipo y no una función. `Point(...)` llama siempre a un constructor, pero `Point` a solas no es un constructor, ni un valor de ninguna otra clase: no se puede pasar como argumento ni guardar en una variable. Donde haga falta una función, escribe una que llame al constructor:
 

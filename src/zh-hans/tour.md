@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.3 -->
+<!-- documents/tour.md of tsugi v0.7.4 -->
 
 # tsugi 语言之旅
 
@@ -439,14 +439,14 @@ let Point::(radius:F64, angle:F64):Self {
   Self(radius * F64::cos(angle), radius * F64::sin(angle))
 }
 
-let Point::(both:F64):Self { Self(both, both) }
+let Point::(_:F64):Self { Self($0, $0) }
 
 let Text::(stars:I64):Self { "*".repeated(stars) }
 
 let main() {
   say("0: ", Point(3.0, 4.0))                 // 自带的那个
   say("1: ", Point(radius: 2.0, angle: 0.0))
-  say("2: ", Point(both: 1.0))
+  say("2: ", Point(1.0))
   say("3: ", Text(stars: 5))                  // 内置类型也有
 }
 ```
@@ -454,7 +454,7 @@ let main() {
 ```
 ```
 
-`Self` 就是这个构造函数所属的类型。一个类型可以有好几个构造函数，调用时写的参数名字决定用哪一个。在 `extend Point { ... }` 里，写成 `let ::(...):Self`。
+`Self` 就是这个构造函数所属的类型。一个类型可以有好几个构造函数，调用时写的参数名字决定用哪一个。其中可以有一个带无名参数 `_` 的：这个参数只按位置给出，在函数体里写作 `$0`；任何函数都可以这样。在 `extend Point { ... }` 里，构造函数写成 `let ::(...):Self`。
 
 `::` 很重要，因为 `Point` 是类型，不是函数。`Point(...)` 始终是在调用构造函数，但 `Point` 本身不是构造函数，也不是别的什么值：不能把它传给函数，也不能放进变量。需要函数的地方，就写一个调用构造函数的函数：
 

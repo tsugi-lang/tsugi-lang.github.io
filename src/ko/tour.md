@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.3 -->
+<!-- documents/tour.md of tsugi v0.7.4 -->
 
 # tsugi 투어
 
@@ -439,14 +439,14 @@ let Point::(radius:F64, angle:F64):Self {
   Self(radius * F64::cos(angle), radius * F64::sin(angle))
 }
 
-let Point::(both:F64):Self { Self(both, both) }
+let Point::(_:F64):Self { Self($0, $0) }
 
 let Text::(stars:I64):Self { "*".repeated(stars) }
 
 let main() {
   say("0: ", Point(3.0, 4.0))                 // 처음부터 있는 것
   say("1: ", Point(radius: 2.0, angle: 0.0))
-  say("2: ", Point(both: 1.0))
+  say("2: ", Point(1.0))
   say("3: ", Text(stars: 5))                  // 내장 타입에도 있다
 }
 ```
@@ -454,7 +454,7 @@ let main() {
 ```
 ```
 
-`Self`는 그 생성자가 속한 타입입니다. 한 타입이 여러 개를 가질 수 있고, 어느 것을 호출할지는 인수에 붙인 이름으로 정해집니다. `extend Point { ... }` 안에서는 `let ::(...):Self`로 선언합니다.
+`Self`는 그 생성자가 속한 타입입니다. 한 타입이 여러 개를 가질 수 있고, 어느 것을 호출할지는 인수에 붙인 이름으로 정해집니다. 이름 없는 매개변수 `_`를 가진 생성자도 있을 수 있습니다. 그 인수는 위치로만 넘기고, 본문에서는 `$0`으로 씁니다. 이것은 어떤 함수에서나 쓸 수 있습니다. `extend Point { ... }` 안에서는 생성자를 `let ::(...):Self`로 선언합니다.
 
 `::`는 중요합니다. `Point`는 타입이지 함수가 아니기 때문입니다. `Point(...)`는 언제나 생성자를 호출하지만, `Point` 자체는 생성자도 아니고 다른 어떤 값도 아닙니다. 인수로 넘길 수도, 변수에 담을 수도 없습니다. 함수가 필요한 곳에는 생성자를 호출하는 함수를 씁니다.
 

@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.3 -->
+<!-- documents/tour.md of tsugi v0.7.4 -->
 
 # tsugi ツアー
 
@@ -439,14 +439,14 @@ let Point::(radius:F64, angle:F64):Self {
   Self(radius * F64::cos(angle), radius * F64::sin(angle))
 }
 
-let Point::(both:F64):Self { Self(both, both) }
+let Point::(_:F64):Self { Self($0, $0) }
 
 let Text::(stars:I64):Self { "*".repeated(stars) }
 
 let main() {
   say("0: ", Point(3.0, 4.0))                 // 最初からあるもの
   say("1: ", Point(radius: 2.0, angle: 0.0))
-  say("2: ", Point(both: 1.0))
+  say("2: ", Point(1.0))
   say("3: ", Text(stars: 5))                  // 組み込みの型にもある
 }
 ```
@@ -454,7 +454,7 @@ let main() {
 ```
 ```
 
-`Self` は、そのコンストラクターが属する型です。ひとつの型がいくつ持ってもよく、どれを呼び出すのかは、引数につけた名前で決まります。`extend Point { ... }` の中では、`let ::(...):Self` と宣言します。
+`Self` は、そのコンストラクターが属する型です。ひとつの型がいくつ持ってもよく、どれを呼び出すのかは、引数につけた名前で決まります。名前のない引数 `_` を持つものがあってもかまいません。その引数は位置だけで渡し、本体では `$0` と書きます。これはどの関数でも使えます。`extend Point { ... }` の中では、コンストラクターを `let ::(...):Self` と宣言します。
 
 `::` には意味があります。`Point` は型であって、関数ではないからです。`Point(...)` はいつもコンストラクターの呼び出しですが、`Point` そのものはコンストラクターではなく、ほかのどんな値でもありません。引数として渡すことも、変数に入れることもできません。関数が要るところには、コンストラクターを呼び出す関数を書きます。
 
