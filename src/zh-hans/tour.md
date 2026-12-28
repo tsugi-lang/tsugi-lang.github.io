@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.5 -->
+<!-- documents/tour.md of tsugi v0.7.6 -->
 
 # tsugi 语言之旅
 
@@ -703,7 +703,7 @@ let main() {
 ```
 ```
 
-`if let` 可以用任何模式，例如 `if let .rect(w, h) = shape { ... }`。只写一个名字是 `.some(name)` 的简写；只写 `_` 是 `.some(_)` 的简写，只问有没有值。后面还可以接更多条件，各用逗号隔开，必须全部成立：`if let a = ages["ann"], a > 30 { ... }`。
+`if let` 可以用任何模式，例如 `if let .rect(w, h) = shape { ... }`。只写一个名字是 `.some(name)` 的简写；只写 `_` 是 `.some(_)` 的简写，只问有没有值。`if let (a, b) = pair` 把可选值里的元组拆开，`if let Point(x: x) = found` 则拆开结构体。后面还可以接更多条件，各用逗号隔开，必须全部成立：`if let a = ages["ann"], a > 30 { ... }`。
 
 你自己的函数也可以这样返回可选值：返回那个值，或者返回 `nil`。要让变量成为可选的，可以写明类型，也可以在名字后面加 `?`，这时它就是初始值那个类型的可选值。如果 `e` 里有值，`e.map(f)` 就是对这个值调用 `f` 的结果；如果 `f` 自己返回可选值，就用 `e.flatMap(f)`：
 

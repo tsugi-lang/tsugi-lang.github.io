@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.5 -->
+<!-- documents/tour.md of tsugi v0.7.6 -->
 
 # Un recorrido por tsugi
 
@@ -703,7 +703,7 @@ Leer un mapa da un `Option`, porque puede que la clave no esté. Dos formas cort
 ```
 ```
 
-`if let` acepta cualquier patrón, `if let .rect(w, h) = shape { ... }`. Un nombre a solas es la forma corta de `.some(name)`, y un `_` a solas, la de `.some(_)`, que solo pregunta si hay un valor. Pueden seguir más condiciones, cada una tras una coma, y todas tienen que cumplirse: `if let a = ages["ann"], a > 30 { ... }`.
+`if let` acepta cualquier patrón, `if let .rect(w, h) = shape { ... }`. Un nombre a solas es la forma corta de `.some(name)`, y un `_` a solas, la de `.some(_)`, que solo pregunta si hay un valor. `if let (a, b) = pair` desarma una tupla que está en un opcional, e `if let Point(x: x) = found`, una estructura. Pueden seguir más condiciones, cada una tras una coma, y todas tienen que cumplirse: `if let a = ages["ann"], a > 30 { ... }`.
 
 Una función tuya da un opcional de la misma manera: devuelve el valor, o `nil`. Una variable es opcional por su tipo, o por un `?` detrás de su nombre, que la hace opcional de lo que sea el valor. `e.map(f)` es `f` aplicada al valor de `e`, si lo hay, y `e.flatMap(f)` es para una `f` que ya da un opcional:
 

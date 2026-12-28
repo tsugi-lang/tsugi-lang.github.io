@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.5 -->
+<!-- documents/tour.md of tsugi v0.7.6 -->
 
 # Visite guidée de tsugi
 
@@ -703,7 +703,7 @@ Lire un dictionnaire donne une `Option`, car la clé peut ne pas y être. Deux f
 ```
 ```
 
-`if let` accepte n’importe quel motif, `if let .rect(w, h) = shape { ... }` ; un nom seul abrège `.some(name)`, et un `_` seul, `.some(_)`, qui demande seulement si une valeur est là. D’autres conditions peuvent suivre, chacune après une virgule, et toutes doivent être vraies : `if let a = ages["ann"], a > 30 { ... }`.
+`if let` accepte n’importe quel motif, `if let .rect(w, h) = shape { ... }` ; un nom seul abrège `.some(name)`, et un `_` seul, `.some(_)`, qui demande seulement si une valeur est là. `if let (a, b) = pair` démonte un tuple qui est dans un optionnel, et `if let Point(x: x) = found`, une `struct`. D’autres conditions peuvent suivre, chacune après une virgule, et toutes doivent être vraies : `if let a = ages["ann"], a > 30 { ... }`.
 
 Une fonction à vous donne un optionnel de la même façon : elle renvoie la valeur, ou `nil`. Une variable en devient un par son type, ou par un `?` après son nom, qui en fait un optionnel du type de sa valeur. `e.map(f)` est `f` appliquée à la valeur de `e`, s’il y en a une, et `e.flatMap(f)` convient à une `f` qui donne elle-même un optionnel :
 

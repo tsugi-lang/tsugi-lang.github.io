@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.5 -->
+<!-- documents/tour.md of tsugi v0.7.6 -->
 
 # Um tour pelo tsugi
 
@@ -703,7 +703,7 @@ Ler um mapa dá um `Option`, porque a chave pode não estar lá. Duas formas cur
 ```
 ```
 
-`if let` aceita qualquer padrão, `if let .rect(w, h) = shape { ... }`. Um nome sozinho é a forma curta de `.some(name)`, e um `_` sozinho, a de `.some(_)`, que só pergunta se há um valor. Podem vir mais condições, cada uma depois de uma vírgula, e todas têm de ser verdadeiras: `if let a = ages["ann"], a > 30 { ... }`.
+`if let` aceita qualquer padrão, `if let .rect(w, h) = shape { ... }`. Um nome sozinho é a forma curta de `.some(name)`, e um `_` sozinho, a de `.some(_)`, que só pergunta se há um valor. `if let (a, b) = pair` desmonta uma tupla que está em um opcional, e `if let Point(x: x) = found`, uma struct. Podem vir mais condições, cada uma depois de uma vírgula, e todas têm de ser verdadeiras: `if let a = ages["ann"], a > 30 { ... }`.
 
 Uma função sua devolve um opcional do mesmo jeito: devolve o valor, ou `nil`. Uma variável se torna opcional pelo tipo, ou por um `?` depois do nome, que faz dela um opcional do tipo do valor, seja qual for. `e.map(f)` é `f` do valor que está em `e`, se houver um, e `e.flatMap(f)` é para quando a própria `f` dá um opcional:
 

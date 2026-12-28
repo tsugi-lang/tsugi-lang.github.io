@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.5 -->
+<!-- documents/tour.md of tsugi v0.7.6 -->
 
 # tsugi 導覽
 
@@ -703,7 +703,7 @@ let main() {
 ```
 ```
 
-`if let` 接受任何模式，例如 `if let .rect(w, h) = shape { ... }`。只寫一個名字是 `.some(name)` 的簡寫，只寫 `_` 是 `.some(_)` 的簡寫，只問有沒有值。後面還可以接更多條件，各以逗號隔開，必須全部成立：`if let a = ages["ann"], a > 30 { ... }`。
+`if let` 接受任何模式，例如 `if let .rect(w, h) = shape { ... }`。只寫一個名字是 `.some(name)` 的簡寫，只寫 `_` 是 `.some(_)` 的簡寫，只問有沒有值。`if let (a, b) = pair` 把可選值裡的元組拆開，`if let Point(x: x) = found` 則拆開結構。後面還可以接更多條件，各以逗號隔開，必須全部成立：`if let a = ages["ann"], a > 30 { ... }`。
 
 自己寫的函式要給出可選值，做法也一樣：回傳值，或是 `nil`。變數要變成可選值，可以靠它的型別，也可以在名字後面加 `?`，這時它就是初始值那個型別的可選值。如果 `e` 裡有值，`e.map(f)` 就是把 `f` 套用在那個值上的結果；如果 `f` 本身就會給出可選值，則用 `e.flatMap(f)`：
 
