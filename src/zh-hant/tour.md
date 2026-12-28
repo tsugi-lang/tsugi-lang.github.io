@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.7 -->
+<!-- documents/tour.md of tsugi v0.7.8 -->
 
 # tsugi 導覽
 
@@ -768,7 +768,7 @@ let main() {
 ```
 ```
 
-`exit` 和 `die` 永遠不會返回，所以上面的 `.err` 分支可以用它結尾，即使那裡要的是 `Bytes`。`writeFile` 會取代已經存在的檔案。它成功時沒有東西可以交回，只有失敗時才有原因，所以回傳 `Result<(), FileError>`。
+`exit` 和 `die` 永遠不會返回，所以上面的 `.err` 分支可以用它結尾，即使那裡要的是 `Bytes`。`writeFile` 會取代已經存在的檔案。它成功時沒有東西可以交回，只有失敗時才有原因，所以回傳 `Result<(), FileError>`。檔案太大、不能一次讀完時，用 [`File`](File.md) 分段讀取；數字太多、陣列裝不下時，放進 [`Buffer`](Buffer.md)。
 
 `print` 是不換行的 `say`，用在一點一點拼起來的輸出；`eprint` 也一樣，只是寫到標準錯誤。
 

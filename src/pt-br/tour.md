@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.7 -->
+<!-- documents/tour.md of tsugi v0.7.8 -->
 
 # Um tour pelo tsugi
 
@@ -768,7 +768,7 @@ Um programa lê três coisas: a entrada padrão, a sua linha de comando e arquiv
 ```
 ```
 
-`exit` e `die` nunca voltam. É por isso que, no exemplo, o ramo `.err` pode terminar em `die` onde se espera um `Bytes`. `writeFile` substitui o arquivo, se ele já existir. Quando dá certo não há nada a devolver, só há um motivo quando dá errado, então ela devolve um `Result<(), FileError>`.
+`exit` e `die` nunca voltam. É por isso que, no exemplo, o ramo `.err` pode terminar em `die` onde se espera um `Bytes`. `writeFile` substitui o arquivo, se ele já existir. Quando dá certo não há nada a devolver, só há um motivo quando dá errado, então ela devolve um `Result<(), FileError>`. Um arquivo grande demais para ser lido inteiro é um [`File`](File.md), lido em partes, e os números que não cabem em um array ficam em um [`Buffer`](Buffer.md).
 
 `print` é o `say` sem a quebra de linha, para uma saída montada aos poucos, e `eprint` é o mesmo na saída de erro padrão.
 

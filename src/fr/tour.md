@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.7 -->
+<!-- documents/tour.md of tsugi v0.7.8 -->
 
 # Visite guidée de tsugi
 
@@ -768,7 +768,7 @@ Un programme lit trois choses : l’entrée standard, sa ligne de commande et d
 ```
 ```
 
-`exit` et `die` ne reviennent jamais : c’est pourquoi la branche `.err` ci-dessus peut finir par l’un d’eux là où l’on attend des `Bytes`. `writeFile` remplace le fichier s’il existe. Il n’a rien à rendre quand tout va bien, seulement une raison dans le cas contraire : il renvoie donc un `Result<(), FileError>`.
+`exit` et `die` ne reviennent jamais : c’est pourquoi la branche `.err` ci-dessus peut finir par l’un d’eux là où l’on attend des `Bytes`. `writeFile` remplace le fichier s’il existe. Il n’a rien à rendre quand tout va bien, seulement une raison dans le cas contraire : il renvoie donc un `Result<(), FileError>`. Un fichier trop grand pour être lu en entier est un [`File`](File.md), lu par morceaux, et les nombres trop nombreux pour un tableau vont dans un [`Buffer`](Buffer.md).
 
 `print` est `say` sans le saut de ligne, pour une sortie composée morceau par morceau, et `eprint` en est l’équivalent sur la sortie d’erreur.
 

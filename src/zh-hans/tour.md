@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.7 -->
+<!-- documents/tour.md of tsugi v0.7.8 -->
 
 # tsugi 语言之旅
 
@@ -768,7 +768,7 @@ let main() {
 ```
 ```
 
-`exit` 和 `die` 永远不会返回，所以上面的 `.err` 分支虽然应该给出 `Bytes`，却可以用 `die` 收尾。文件已经存在时，`writeFile` 会把它替换掉。写成功了没有什么可返回的，失败了才有原因，所以它返回 `Result<(), FileError>`。
+`exit` 和 `die` 永远不会返回，所以上面的 `.err` 分支虽然应该给出 `Bytes`，却可以用 `die` 收尾。文件已经存在时，`writeFile` 会把它替换掉。写成功了没有什么可返回的，失败了才有原因，所以它返回 `Result<(), FileError>`。文件太大、不能一次读完时，用 [`File`](File.md) 分段读取；数字太多、数组装不下时，放进 [`Buffer`](Buffer.md)。
 
 `print` 是不换行的 `say`，用来一点一点地拼出一行；`eprint` 也一样，只是写到标准错误。
 

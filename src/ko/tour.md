@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.7 -->
+<!-- documents/tour.md of tsugi v0.7.8 -->
 
 # tsugi 투어
 
@@ -768,7 +768,7 @@ let main() {
 ```
 ```
 
-`exit`와 `die`는 절대로 돌아오지 않습니다. `Bytes`가 와야 할 자리인데도 위의 `.err` 갈래가 `die`로 끝날 수 있는 까닭입니다. `writeFile`은 파일이 이미 있으면 바꿔 씁니다. 성공했을 때는 돌려줄 것이 없고 실패했을 때는 이유만 있으므로, `Result<(), FileError>`를 반환합니다.
+`exit`와 `die`는 절대로 돌아오지 않습니다. `Bytes`가 와야 할 자리인데도 위의 `.err` 갈래가 `die`로 끝날 수 있는 까닭입니다. `writeFile`은 파일이 이미 있으면 바꿔 씁니다. 성공했을 때는 돌려줄 것이 없고 실패했을 때는 이유만 있으므로, `Result<(), FileError>`를 반환합니다. 한 번에 읽기에는 너무 큰 파일은 [`File`](File.md)로 조금씩 읽고, 배열에 다 들어가지 않는 수는 [`Buffer`](Buffer.md)에 담습니다.
 
 `print`는 줄을 바꾸지 않는 `say`로, 조금씩 이어 붙여 출력할 때 씁니다. `eprint`는 같은 일을 표준 오류에 합니다.
 
