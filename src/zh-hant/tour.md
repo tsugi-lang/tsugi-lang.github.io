@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.9 -->
+<!-- documents/tour.md of tsugi v0.7.10 -->
 
 # tsugi 導覽
 
