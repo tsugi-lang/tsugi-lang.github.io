@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.14 -->
+<!-- documents/tour.md of tsugi v0.7.15 -->
 
 # جولة في tsugi
 
@@ -758,7 +758,7 @@ let main() {
 
 - `input()` هي كل ما بقي في الدخل القياسي، في صورة `Bytes`، إذ لم يقل أحد إنه نص. و`Text::fromUTF8(data)` هي `Text` منه، أو `nil` إن لم يكن UTF-8.
 - `readLine()` هي السطر التالي منه، `Bytes?` بلا محرف السطر الجديد، و`nil` حين لا يبقى شيء. وهي لا تنتظر إلا ذلك السطر، فيستطيع البرنامج أن يجيب عن كل سطر حال وصوله: `while let line = readLine() { say(line) }`. و`T?` اختصار `Option<T>`، وهو نوع قياسي تصريحه `union Option<T> { .some(T), nil }`.
-- `args()` هي سطر الأوامر، `[Bytes]`، بلا اسم البرنامج نفسه. واسم الملف أيضًا `Bytes`.
+- `args()` هي سطر الأوامر، `[Bytes]`، بلا اسم البرنامج نفسه. واسم الملف `Bytes` أو `Text`.
 - `readFile(path)` هي `Result<Bytes, FileError>`: إما `.ok(contents)`، أو `.err(why)` إن تعذّرت قراءة الملف. و`Result` نوع قياسي آخر، `union Result<T, E> { .ok(T), .err(E) }`، وفي [الإخفاق](#failures) مزيد عنه. و`FileError` واحد من `.notFound` و`.denied` و`.isDirectory` و`.noSpace` و`.other(n)`، و`toText()` منه هي السبب بالكلمات.
 
 ## الخرج
@@ -792,7 +792,7 @@ let main() {
 ```
 ```
 
-و`try` في سطر وحدها لا تحتفظ بشيء من النجاح، وتمرّر الإخفاق إلى المستدعي، كما تفعل هنا `try writeFile(to.bytes, data)`.
+و`try` في سطر وحدها لا تحتفظ بشيء من النجاح، وتمرّر الإخفاق إلى المستدعي، كما تفعل هنا `try writeFile(to, data)`.
 
 ## الانتظار
 

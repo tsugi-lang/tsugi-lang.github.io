@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.14 -->
+<!-- documents/tour.md of tsugi v0.7.15 -->
 
 # tsugi 導覽
 
@@ -758,7 +758,7 @@ let main() {
 
 - `input()` 是標準輸入剩下的所有內容，型別是 `Bytes`，因為沒有人說過它是文字。`Text::fromUTF8(data)` 會把它變成 `Text`，如果不是 UTF-8 就是 `nil`。
 - `readLine()` 是標準輸入的下一行，型別是 `Bytes?`，不含換行字元，沒有下一行時就是 `nil`。它只等那一行，所以程式可以來一行就回應一行：`while let line = readLine() { say(line) }`。`T?` 是 `Option<T>` 的簡寫，這個標準型別的宣告是 `union Option<T> { .some(T), nil }`。
-- `args()` 是命令列，型別是 `[Bytes]`，不包含程式自己的名字。檔名也是 `Bytes`。
+- `args()` 是命令列，型別是 `[Bytes]`，不包含程式自己的名字。檔名是 `Bytes` 或 `Text`。
 - `readFile(path)` 是 `Result<Bytes, FileError>`：讀得到就是 `.ok(contents)`，讀不到就是 `.err(why)`。`Result` 也是標準型別，`union Result<T, E> { .ok(T), .err(E) }`，在[失敗](#failures)那一章會再詳談。`FileError` 是 `.notFound`、`.denied`、`.isDirectory`、`.noSpace` 和 `.other(n)` 其中之一，它的 `toText()` 會用文字說明原因。
 
 ## 輸出
@@ -792,7 +792,7 @@ let main() {
 ```
 ```
 
-單獨一行的 `try`，成功時不留下任何東西，失敗時就往上傳，這裡的 `try writeFile(to.bytes, data)` 就是如此。
+單獨一行的 `try`，成功時不留下任何東西，失敗時就往上傳，這裡的 `try writeFile(to, data)` 就是如此。
 
 ## 等待
 

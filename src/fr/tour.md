@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.14 -->
+<!-- documents/tour.md of tsugi v0.7.15 -->
 
 # Visite guidée de tsugi
 
@@ -758,7 +758,7 @@ Un programme lit trois choses : l’entrée standard, sa ligne de commande et d
 
 - `input()` est tout ce qui reste sur l’entrée standard, en `Bytes`, puisque personne n’a dit que c’était du texte. `Text::fromUTF8(data)` en est le `Text`, ou `nil` si ce n’est pas de l’UTF-8.
 - `readLine()` en est la ligne suivante, un `Bytes?` sans le saut de ligne, et `nil` quand il n’y en a plus. Il n’attend que cette ligne : un programme peut donc répondre à chacune dès qu’elle arrive, `while let line = readLine() { say(line) }`. `T?` abrège `Option<T>`, un type standard déclaré `union Option<T> { .some(T), nil }`.
-- `args()` est la ligne de commande, un `[Bytes]`, sans le nom du programme. Le nom d’un fichier est en `Bytes` lui aussi.
+- `args()` est la ligne de commande, un `[Bytes]`, sans le nom du programme. Le nom d’un fichier est en `Bytes` ou un `Text`.
 - `readFile(path)` est un `Result<Bytes, FileError>` : `.ok(contents)`, ou `.err(why)` si le fichier ne peut pas être lu. `Result` est un autre type standard, `union Result<T, E> { .ok(T), .err(E) }`, dont le chapitre [Échecs](#failures) dit davantage. Un `FileError` est `.notFound`, `.denied`, `.isDirectory`, `.noSpace` ou `.other(n)` ; son `toText()` est la raison en toutes lettres.
 
 ## Sortie
@@ -792,7 +792,7 @@ Une fonction qui peut échouer, mais n’a rien à renvoyer quand elle réussit,
 ```
 ```
 
-Seul sur sa ligne, `try` ne garde rien d’un succès et transmet un échec plus haut, comme le fait ici `try writeFile(to.bytes, data)`.
+Seul sur sa ligne, `try` ne garde rien d’un succès et transmet un échec plus haut, comme le fait ici `try writeFile(to, data)`.
 
 ## Attendre
 

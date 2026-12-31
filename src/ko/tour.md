@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.14 -->
+<!-- documents/tour.md of tsugi v0.7.15 -->
 
 # tsugi 투어
 
@@ -758,7 +758,7 @@ let main() {
 
 - `input()`은 표준 입력에 남은 것을 모두 `Bytes`로 돌려줍니다. 텍스트라고 말해 준 사람이 아직 없기 때문입니다. `Text::fromUTF8(data)`가 그것을 `Text`로 바꾸고, UTF-8이 아니면 `nil`이 됩니다.
 - `readLine()`은 다음 한 줄을 줄 바꿈 없이 `Bytes?`로 돌려주고, 더 없으면 `nil`을 돌려줍니다. 그 한 줄만 기다리므로, `while let line = readLine() { say(line) }`처럼 들어오는 줄마다 바로 응답할 수 있습니다. `T?`는 `Option<T>`를 줄인 것으로, `union Option<T> { .some(T), nil }`이라고 선언된 표준 타입입니다.
-- `args()`는 명령줄을 `[Bytes]`로 돌려줍니다. 프로그램 자신의 이름은 들어 있지 않습니다. 파일 이름도 `Bytes`입니다.
+- `args()`는 명령줄을 `[Bytes]`로 돌려줍니다. 프로그램 자신의 이름은 들어 있지 않습니다. 파일 이름은 `Bytes`나 `Text`입니다.
 - `readFile(path)`는 `Result<Bytes, FileError>`를 돌려줍니다. 읽었으면 `.ok(contents)`, 읽지 못했으면 `.err(why)`입니다. `Result`도 표준 타입 `union Result<T, E> { .ok(T), .err(E) }`이며, [실패](#failures)에서 자세히 다룹니다. `FileError`는 `.notFound`, `.denied`, `.isDirectory`, `.noSpace`, `.other(n)` 가운데 하나이고, `toText()`가 이유를 말로 알려 줍니다.
 
 ## 출력
@@ -792,7 +792,7 @@ let main() {
 ```
 ```
 
-한 줄에 `try`만 쓰면 성공했을 때의 값은 버리고 실패는 위로 넘깁니다. 여기서는 `try writeFile(to.bytes, data)`가 그렇습니다.
+한 줄에 `try`만 쓰면 성공했을 때의 값은 버리고 실패는 위로 넘깁니다. 여기서는 `try writeFile(to, data)`가 그렇습니다.
 
 ## 기다리기
 

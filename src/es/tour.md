@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.14 -->
+<!-- documents/tour.md of tsugi v0.7.15 -->
 
 # Un recorrido por tsugi
 
@@ -758,7 +758,7 @@ Un programa lee tres cosas: la entrada estándar, su línea de comandos y archiv
 
 - `input()` es todo lo que queda en la entrada estándar, como `Bytes`, ya que nadie ha dicho que sea texto. `Text::fromUTF8(data)` es el `Text` que contiene, o `nil` si no es UTF-8.
 - `readLine()` es la línea siguiente, como un `Bytes?` sin el salto de línea, y `nil` cuando no quedan más. Solo espera esa línea, así que un programa puede responder a cada una a medida que llega: `while let line = readLine() { say(line) }`. `T?` es la forma corta de `Option<T>`, un tipo estándar declarado como `union Option<T> { .some(T), nil }`.
-- `args()` es la línea de comandos como un `[Bytes]`, sin el nombre del propio programa. El nombre de un archivo también es `Bytes`.
+- `args()` es la línea de comandos como un `[Bytes]`, sin el nombre del propio programa. El nombre de un archivo es `Bytes` o un `Text`.
 - `readFile(path)` es un `Result<Bytes, FileError>`: `.ok(contents)`, o `.err(why)` si el archivo no se puede leer. `Result` es otro tipo estándar, `union Result<T, E> { .ok(T), .err(E) }`, del que se dice más en [Fallos](#failures). Un `FileError` es `.notFound`, `.denied`, `.isDirectory`, `.noSpace` u `.other(n)`, y su `toText()` es el motivo en palabras.
 
 ## Salida
@@ -792,7 +792,7 @@ Una función que puede fallar, pero que no tiene nada que devolver cuando no fal
 ```
 ```
 
-Un `try` en su propia línea no conserva nada de un éxito y pasa hacia arriba un fallo, como aquí `try writeFile(to.bytes, data)`.
+Un `try` en su propia línea no conserva nada de un éxito y pasa hacia arriba un fallo, como aquí `try writeFile(to, data)`.
 
 ## Esperar
 
