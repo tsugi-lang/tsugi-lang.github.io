@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.13 -->
+<!-- documents/tour.md of tsugi v0.7.14 -->
 
 # Un recorrido por tsugi
 
@@ -19,7 +19,7 @@ Para ejecutar un programa, guárdalo como `hello.tsugi` y escribe:
 
 Eso ya es un programa completo: las sentencias del nivel superior de un archivo se ejecutan de la primera a la última. `say` escribe un valor y un salto de línea, o varios valores seguidos. Los comentarios van desde `//` hasta el final de la línea.
 
-Un archivo que solo declara cosas, sin ninguna sentencia en el nivel superior, empieza por su función `main`, que no recibe nada ni devuelve nada:
+Un archivo que solo declara cosas, sin ninguna sentencia en el nivel superior, empieza por su función `main`, que no recibe nada y no devuelve nada, o devuelve un [`Result`](Toplevel.md#try-at-the-top):
 
 ```
 ```

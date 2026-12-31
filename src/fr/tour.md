@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.13 -->
+<!-- documents/tour.md of tsugi v0.7.14 -->
 
 # Visite guidée de tsugi
 
@@ -19,7 +19,7 @@ Pour exécuter un programme, enregistrez-le sous le nom `hello.tsugi`, puis :
 
 C’est un programme entier : les instructions placées au premier niveau d’un fichier s’exécutent de la première à la dernière. `say` écrit une valeur et un saut de ligne, ou plusieurs valeurs à la suite. Un commentaire va de `//` à la fin de la ligne.
 
-Un fichier qui ne fait que déclarer, sans aucune instruction au premier niveau, commence par sa fonction `main`, qui ne prend rien et ne renvoie rien :
+Un fichier qui ne fait que déclarer, sans aucune instruction au premier niveau, commence par sa fonction `main`, qui ne prend rien et ne renvoie rien, ou bien un [`Result`](Toplevel.md#try-at-the-top) :
 
 ```
 ```
