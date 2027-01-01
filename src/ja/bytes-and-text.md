@@ -107,7 +107,7 @@ say(latin1(served))
 
 // この段階ではまだ何も失われていないので、元に戻せる。
 // 同じバイト列に戻して、本来の読み方で読めばいい。
-let again = latin1(served).codepoints.map { Byte($0) }
+let again = latin1(served).codePoints.map { Byte($0) }
 say(Text::fromUTF8(again) ?? "not UTF-8")
 ```
 
@@ -227,7 +227,7 @@ UTF-8 は1992年のある晩、ニュージャージーの食堂で、ケン・�
 | ------------------------------ | -------------------- |
 | 読む人が数える文字数           | `s.count`            |
 | 格納や送信に要る大きさ         | `s.bytes.count`      |
-| Unicode での書き方             | `s.codepoints.count` |
+| Unicode での書き方             | `s.codePoints.count` |
 | 画面での幅                     | フォント。どの数え方でもわかりません |
 
 ## どこで切るか

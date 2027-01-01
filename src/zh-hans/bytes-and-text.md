@@ -108,7 +108,7 @@ say(latin1(served))
 
 // 到这一步什么都没丢，所以还能救回来：
 // 变回原来的字节，再按正确的编码读。
-let again = latin1(served).codepoints.map { Byte($0) }
+let again = latin1(served).codePoints.map { Byte($0) }
 say(Text::fromUTF8(again) ?? "not UTF-8")
 ```
 
@@ -241,7 +241,7 @@ Unicode 最初打算只用 16 位。Windows、Java 和 JavaScript 都建立在�
 ```tsugi own
 say("     characters, code points, bytes")
 for s in ["e", "é", "镕", "𬍛", "👍🏽", "🇯🇵", "👨‍👩‍👧", "각", "हिन्दी"] {
-  say(`${s}: ${s.count}, ${s.codepoints.count}, ${s.bytes.count}`)
+  say(`${s}: ${s.count}, ${s.codePoints.count}, ${s.bytes.count}`)
 }
 ```
 
@@ -268,7 +268,7 @@ e: 1, 1, 1
 | ------------------------ | ------------------------ |
 | 人数出来有多少个字符     | `s.count`                |
 | 存储或传输要占多大       | `s.bytes.count`          |
-| Unicode 用几个码点来写   | `s.codepoints.count`     |
+| Unicode 用几个码点来写   | `s.codePoints.count`     |
 | 在屏幕上有多宽           | 问字体，怎么数都数不出来 |
 
 ## 从哪里切开

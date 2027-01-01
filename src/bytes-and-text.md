@@ -120,7 +120,7 @@ say(latin1(served))
 
 // Nothing is lost yet, so it can be undone: back to the same bytes,
 // and read as what they are.
-let again = latin1(served).codepoints.map { Byte($0) }
+let again = latin1(served).codePoints.map { Byte($0) }
 say(Text::fromUTF8(again) ?? "not UTF-8")
 ```
 
@@ -155,7 +155,7 @@ In UTF-8 it can't happen, as the [lesson on it](#utf-8-by-hand) shows.
 The way out was one list for everybody. Unicode gives each character of the world's writing a number, its *code point*, and the number is the same in every country.
 
 ```tsugi
-for c in "Aé次🍣".codepoints {
+for c in "Aé次🍣".codePoints {
   let s = Text::fromCodePoints([c]) ?? ""
   let hex = c.toText(radix: 16).uppercased().paddedStart(4, with: "0")
   say(`${s} is U+${hex}, ${c.name}`)
@@ -195,7 +195,7 @@ let units(c:U32):[U32] {
   [0xd800 + n / 0x400, 0xdc00 + n % 0x400]
 }
 
-for c in "次🍣".codepoints {
+for c in "次🍣".codePoints {
   say(units(c).map { $0.toText(radix: 16) })
 }
 ```
@@ -233,7 +233,7 @@ let utf8(c:U32):Bytes {
 }
 
 for ch in "Aé次🍣" {
-  for c in ch.codepoints {
+  for c in ch.codePoints {
     say(`${ch} ${utf8(c).toHex()} ${utf8(c) == ch.bytes}`)
   }
 }
@@ -276,7 +276,7 @@ Three languages, three answers, and none of them is one. What a reader takes for
 ```tsugi
 say("     characters, code points, bytes")
 for s in ["e", "é", "吉", "𠮷", "👍🏽", "🇯🇵", "👨‍👩‍👧", "각", "हिन्दी"] {
-  say(`${s}: ${s.count}, ${s.codepoints.count}, ${s.bytes.count}`)
+  say(`${s}: ${s.count}, ${s.codePoints.count}, ${s.bytes.count}`)
 }
 ```
 
@@ -303,7 +303,7 @@ So “how long is it?” needs another question first:
 | ------------------------------ | -------------------- |
 | what a reader would count      | `s.count`            |
 | the room it takes, or its size on the wire | `s.bytes.count` |
-| how Unicode writes it          | `s.codepoints.count` |
+| how Unicode writes it          | `s.codePoints.count` |
 | how wide it is on the screen   | the font. No count knows |
 
 ## Where to cut
@@ -371,7 +371,7 @@ Turning a text around cuts it everywhere at once. By code points, the accent lan
 
 ```tsugi
 let s = "cafe\u{301}s 🇯🇵"
-let points = s.codepoints.toArray().reversed()
+let points = s.codePoints.toArray().reversed()
 
 say(Text::fromCodePoints(points) ?? "")
 say(Text(s.toArray().reversed()))

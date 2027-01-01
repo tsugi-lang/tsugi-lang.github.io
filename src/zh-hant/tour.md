@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.16 -->
+<!-- documents/tour.md of tsugi v0.8.0 -->
 
 # tsugi 導覽
 
@@ -516,6 +516,16 @@ let main() {
 ```
 ```
 
+特徵也可以當成型別。`[Shape]` 裡的值可以是不同的型別，只要它們都有這個特徵：
+
+```
+```
+
+```
+```
+
+不是每個特徵都能當成型別，請見 [trait.md](trait.md#a-trait-as-a-type)。如果有哪些種類是已知的，聯合型別能說明的更多。
+
 ### 標準特徵
 
 有三件你熟悉的事，背後是語言內建的三個特徵：
@@ -784,6 +794,7 @@ let main() {
 
 - `Result` 和其他聯合型別沒有兩樣，用 `match` 和 `if let .ok(n) = ...` 就能拆開。
 - 如果是數字，`try digit(c)` 就是那個數字。如果不是，`number` 會立刻把那個 `.err` 回傳給自己的呼叫端。對 `Result` 使用 `try` 的函式，自己也必須回傳原因型別相同的 `Result`。
+- `Result` 不會被不小心丟掉：單獨寫一句 `writeFile(path, data)` 就是錯誤。前面加上 `try`，失敗會往上傳；後面加上 `.value!`，失敗時程式就停下來；前面加上 `let _ =`，就是放過這個失敗。
 - `try` 也可以用在 `Option` 上，前提是函式回傳的是 `Option`：遇到 `nil` 就往上傳。
 - `map` 和 `flatMap` 用在 `Result` 上，就和用在可選值上一樣；`mapError` 和 `flatMapError` 則用在原因上。`number(s).mapError(f)` 的原因是 `f` 所給出的型別，可以用來配合 `try` 的要求。
 

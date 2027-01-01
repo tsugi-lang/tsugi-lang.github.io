@@ -119,7 +119,7 @@ say(latin1(served))
 
 // Todavía no se ha perdido nada, así que tiene arreglo:
 // se vuelve a los mismos bytes y se leen como lo que son.
-let again = latin1(served).codepoints.map { Byte($0) }
+let again = latin1(served).codePoints.map { Byte($0) }
 say(Text::fromUTF8(again) ?? "no es UTF-8")
 ```
 
@@ -250,7 +250,7 @@ Así que, antes de responder “¿cuánto mide?”, hay que hacer otra pregunta:
 | ------------------------------ | -------------------- |
 | lo que contaría quien lo lee   | `s.count`            |
 | lo que ocupa, en disco o en la red | `s.bytes.count`  |
-| cómo lo escribe Unicode        | `s.codepoints.count` |
+| cómo lo escribe Unicode        | `s.codePoints.count` |
 | lo ancho que queda en pantalla | la tipografía; ningún recuento lo sabe |
 
 ## Dónde cortar
@@ -318,7 +318,7 @@ Dar la vuelta a un texto es cortarlo por todas partes a la vez. Si se hace por p
 
 ```tsugi own
 let s = "Espan\u{303}a 🇪🇸"
-let points = s.codepoints.toArray().reversed()
+let points = s.codePoints.toArray().reversed()
 
 say(Text::fromCodePoints(points) ?? "")
 say(Text(s.toArray().reversed()))

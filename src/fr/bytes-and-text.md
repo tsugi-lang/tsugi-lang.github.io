@@ -114,7 +114,7 @@ say(latin1(served))
 
 // Rien n'est encore perdu : on peut revenir aux mêmes octets,
 // et les lire pour ce qu'ils sont.
-let again = latin1(served).codepoints.map { Byte($0) }
+let again = latin1(served).codePoints.map { Byte($0) }
 say(Text::fromUTF8(again) ?? "not UTF-8")
 ```
 
@@ -252,7 +252,7 @@ Ailleurs, c’est pareil. `𠮷` est une autre façon d’écrire `吉`, et des 
 | ------------------------------------- | -------------------- |
 | ce que compterait un lecteur          | `s.count`            |
 | la place occupée, en mémoire ou sur le réseau | `s.bytes.count` |
-| comment Unicode l’écrit               | `s.codepoints.count` |
+| comment Unicode l’écrit               | `s.codePoints.count` |
 | la largeur à l’écran                  | la police : aucun de ces comptes ne la connaît |
 
 ## Où couper

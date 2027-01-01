@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.16 -->
+<!-- documents/tour.md of tsugi v0.8.0 -->
 
 # tsugi 투어
 
@@ -516,6 +516,16 @@ let main() {
 ```
 ```
 
+트레이트는 타입이 될 수도 있습니다. `[Shape]`에는 그 트레이트를 갖춘, 타입이 서로 다른 값을 함께 담을 수 있습니다.
+
+```
+```
+
+```
+```
+
+모든 트레이트가 타입이 될 수 있는 것은 아닙니다. [trait.md](trait.md#a-trait-as-a-type)를 보세요. 어떤 종류가 있는지 알고 있다면 유니언이 더 많은 것을 알려 줍니다.
+
 ### 표준 트레이트
 
 익숙한 기능 세 가지를 언어에 딸린 트레이트 세 개가 떠받치고 있습니다.
@@ -784,6 +794,7 @@ let main() {
 
 - `Result`도 여느 유니언과 같습니다. `match`나 `if let .ok(n) = ...`으로 분해합니다.
 - `try digit(c)`는 숫자가 있으면 그 숫자입니다. 없으면 `number`가 그 `.err`를 자신을 호출한 쪽에 바로 반환합니다. `Result`에 `try`를 쓰는 함수는 이유의 타입이 같은 `Result`를 반환해야 합니다.
+- `Result`를 실수로 버리는 일은 없습니다. `writeFile(path, data)`만 쓰면 오류입니다. 앞에 `try`를 붙이면 실패를 위로 넘기고, 뒤에 `.value!`를 붙이면 실패했을 때 프로그램이 멈추며, 앞에 `let _ =`를 붙이면 실패를 그대로 둡니다.
 - `Option`을 반환하는 함수에서는 `Option`에도 `try`를 쓸 수 있습니다. `nil`은 그대로 위로 넘어갑니다.
 - `map`과 `flatMap`은 옵셔널에서처럼 `Result`에도 쓸 수 있고, `mapError`와 `flatMapError`는 이유 쪽에 씁니다. `number(s).mapError(f)`에서 이유의 타입은 `f`가 반환하는 타입이 되므로, `try`가 바라는 타입에 맞출 수 있습니다.
 

@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.16 -->
+<!-- documents/tour.md of tsugi v0.8.0 -->
 
 # Visite guidée de tsugi
 
@@ -516,6 +516,16 @@ Une contrainte peut réclamer plusieurs traits, réunis par `&`, et de même un 
 ```
 ```
 
+Un trait peut aussi être un type. Un `[Shape]` contient des valeurs de types différents, qui ont toutes ce trait :
+
+```
+```
+
+```
+```
+
+Tous les traits ne peuvent pas en être un : voir [trait.md](trait.md#a-trait-as-a-type). Là où les cas sont connus, une union en dit plus.
+
 ### Les traits standard
 
 Trois choses familières reposent sur trois traits fournis avec le langage :
@@ -784,6 +794,7 @@ Un programme lit trois choses : l’entrée standard, sa ligne de commande et d
 
 - `Result` est une union comme une autre : `match` et `if let .ok(n) = ...` la démontent.
 - `try digit(c)` est le chiffre, s’il y en a un. Sinon, `number` renvoie aussitôt ce `.err` à son propre appelant. Une fonction qui emploie `try` sur un `Result` doit elle-même renvoyer un `Result` dont la raison est du même type.
+- Un `Result` ne se perd pas par mégarde : `writeFile(path, data)` tout seul est une erreur. `try` devant lui transmet un échec plus haut, `.value!` derrière lui arrête le programme en cas d’échec, et `let _ =` devant lui laisse passer l’échec.
 - `try` marche aussi sur une `Option`, dans une fonction qui en renvoie une : un `nil` est transmis plus haut.
 - `map` et `flatMap` s’appliquent à un `Result` comme à un optionnel, et `mapError` et `flatMapError` à sa raison : celle de `number(s).mapError(f)` est du type que donne `f`, et c’est peut-être ce que `try` réclame.
 

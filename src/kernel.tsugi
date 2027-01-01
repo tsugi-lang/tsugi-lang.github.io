@@ -6,7 +6,7 @@ use { next():Promise<Text>, fresh():Bool, answer(ok:Bool, text:Text):() } from '
 // A World that has read the standard library already.
 let ready():World {
   var w = World()
-  w.eval("()")
+  let _ = w.eval("()")
   w
 }
 

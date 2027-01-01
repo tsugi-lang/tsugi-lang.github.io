@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.16 -->
+<!-- documents/tour.md of tsugi v0.8.0 -->
 
 # tsugi 语言之旅
 
@@ -516,6 +516,16 @@ trait 也可以要求类型本身的函数，写成 `let ::name`。泛型函数�
 ```
 ```
 
+trait 也可以当作类型。`[Shape]` 里的值可以是不同的类型，只要它们都具备这个 trait：
+
+```
+```
+
+```
+```
+
+并不是每个 trait 都能当作类型，见 [trait.md](trait.md#a-trait-as-a-type)。如果种类是已知的，联合类型能说明的更多。
+
 ### 标准 trait
 
 有三样熟悉的东西，背后是语言自带的三个 trait：
@@ -784,6 +794,7 @@ let main() {
 
 - `Result` 和其他联合类型没有两样，用 `match` 或 `if let .ok(n) = ...` 就能拆开。
 - `try digit(c)` 在成功时就是那个数字；如果失败，`number` 会立刻把那个 `.err` 返回给自己的调用者。对 `Result` 使用 `try` 的函数，自己也必须返回 `Result`，而且原因的类型要相同。
+- `Result` 不会被不小心丢掉：单写一句 `writeFile(path, data)` 就是错误。前面加 `try`，失败会往上传；后面加 `.value!`，失败时程序就停下；前面加 `let _ =`，就是放过这个失败。
 - `try` 也可以用在 `Option` 上，只要所在的函数返回的是 `Option`：遇到 `nil` 就往上传。
 - `map` 和 `flatMap` 也能用在 `Result` 上，和可选值一样；`mapError` 和 `flatMapError` 则作用于原因。`number(s).mapError(f)` 的原因是 `f` 返回的类型，可以借此凑成 `try` 需要的类型。
 

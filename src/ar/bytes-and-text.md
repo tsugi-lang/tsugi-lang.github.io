@@ -122,7 +122,7 @@ say(latin1(served))
 
 // لم يضع شيء بعد: نعود إلى البايتات نفسها،
 // ثم نقرؤها على حقيقتها
-let again = latin1(served).codepoints.map { Byte($0) }
+let again = latin1(served).codePoints.map { Byte($0) }
 say(Text::fromUTF8(again) ?? "not UTF-8")
 ```
 
@@ -171,7 +171,7 @@ nil
 كان المخرج قائمة واحدة للجميع. يعطي Unicode كل محرف من كتابات العالم رقمًا، هو *نقطة ترميزه* (code point)، والرقم واحد في كل بلد.
 
 ```tsugi own
-for c in "Aع次🍣".codepoints {
+for c in "Aع次🍣".codePoints {
   let s = Text::fromCodePoints([c]) ?? ""
   let hex = c.toText(radix: 16).uppercased().paddedStart(4, with: "0")
   say(`${s} is U+${hex}, ${c.name}`)
@@ -238,7 +238,7 @@ let utf8(c:U32):Bytes {
 }
 
 for ch in "Aع次🍣" {
-  for c in ch.codepoints {
+  for c in ch.codePoints {
     say(`${ch} ${utf8(c).toHex()} ${utf8(c) == ch.bytes}`)
   }
 }
@@ -278,7 +278,7 @@ A 41 true
 ```tsugi own
 say("characters, code points, bytes")
 for s in ["e", "ع", "𠮷", "مُحَمَّد", "각", "👍🏽", "🇪🇬", "👨‍👩‍👧", "हिन्दी"] {
-  say(`${s.count}, ${s.codepoints.count}, ${s.bytes.count}: ${s}`)
+  say(`${s.count}, ${s.codePoints.count}, ${s.bytes.count}: ${s}`)
 }
 ```
 
@@ -309,7 +309,7 @@ characters, code points, bytes
 | ---------------------------------- | -------------------- |
 | ما يعدّه القارئ                     | `s.count`            |
 | ما يشغله في الذاكرة أو على الشبكة  | `s.bytes.count`      |
-| كيف يكتبه Unicode                  | `s.codepoints.count` |
+| كيف يكتبه Unicode                  | `s.codePoints.count` |
 | كم عرضه على الشاشة                 | الخط، فلا يعرف ذلك أي من هذه الأعداد |
 
 ## أين تقطع
@@ -379,7 +379,7 @@ for room in [3, 10, 17, 27, 40] { say(room, ": ", fitted(post, room)) }
 
 ```tsugi own
 let s = "عُمان 🇪🇬"
-let points = s.codepoints.toArray().reversed()
+let points = s.codePoints.toArray().reversed()
 
 say(Text::fromCodePoints(points) ?? "")
 say(Text(s.toArray().reversed()))
@@ -433,7 +433,7 @@ let key(s:Text):Text { s.normalized(form: .nfkc).folded() }
 
 // وبلا همزة ولا تشكيل
 let loose(s:Text):Text {
-  let kept = s.normalized(form: .nfkd).codepoints.filter { $0 < 0x64b || $0 > 0x655 }
+  let kept = s.normalized(form: .nfkd).codePoints.filter { $0 < 0x64b || $0 > 0x655 }
   Text::fromCodePoints(kept) ?? ""
 }
 

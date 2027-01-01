@@ -112,7 +112,7 @@ say(latin1(served))
 
 // 아직은 아무것도 잃지 않았으므로 되돌릴 수 있다.
 // 같은 바이트로 되돌린 다음, 원래 인코딩으로 읽으면 된다.
-let again = latin1(served).codepoints.map { Byte($0) }
+let again = latin1(served).codePoints.map { Byte($0) }
 say(Text::fromUTF8(again) ?? "not UTF-8")
 ```
 
@@ -238,7 +238,7 @@ UTF-8은 1992년 어느 저녁, 켄 톰프슨과 롭 파이크가 뉴저지의 �
 | ------------------------------ | -------------------- |
 | 읽는 사람이 세는 글자 수       | `s.count`            |
 | 저장하거나 전송할 때의 크기    | `s.bytes.count`      |
-| 유니코드로 어떻게 적는지       | `s.codepoints.count` |
+| 유니코드로 어떻게 적는지       | `s.codePoints.count` |
 | 화면에서 차지하는 폭           | 글꼴에 달렸습니다. 어떤 수를 세어도 알 수 없습니다 |
 
 ## 어디서 자를까

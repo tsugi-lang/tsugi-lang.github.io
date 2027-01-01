@@ -44,7 +44,7 @@ len("👍🏽")  # 2
 ```tsugi
 let s = "👍🏽"
 say(s.count)
-say(s.codepoints.count)
+say(s.codePoints.count)
 say(s.bytes.count)
 ```
 

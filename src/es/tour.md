@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.7.16 -->
+<!-- documents/tour.md of tsugi v0.8.0 -->
 
 # Un recorrido por tsugi
 
@@ -516,6 +516,16 @@ Una restricción puede pedir varios traits, unidos con `&`, y del mismo modo un 
 ```
 ```
 
+Un trait también puede ser un tipo. Un `[Shape]` contiene valores de tipos distintos, todos con ese trait:
+
+```
+```
+
+```
+```
+
+No todos los traits pueden serlo: véase [trait.md](trait.md#a-trait-as-a-type). Donde los casos se conocen, una unión dice más.
+
 ### Los traits estándar
 
 Tres cosas conocidas se apoyan en tres traits que vienen con el lenguaje:
@@ -784,6 +794,7 @@ Un programa lee tres cosas: la entrada estándar, su línea de comandos y archiv
 
 - `Result` es una unión como cualquier otra: `match` e `if let .ok(n) = ...` la desarman.
 - `try digit(c)` es el dígito, si lo hay. Si no, `number` devuelve ese `.err` de inmediato a quien la llamó. Una función que usa `try` con un `Result` debe devolver también un `Result`, con el mismo tipo de motivo.
+- Un `Result` no se descarta por descuido: `writeFile(path, data)` a solas es un error. `try` delante pasa hacia arriba un fallo, `.value!` detrás detiene el programa si hay un fallo, y `let _ =` delante lo deja pasar.
 - `try` también funciona con un `Option`, en una función que devuelve uno: un `nil` se pasa hacia arriba.
 - `map` y `flatMap` funcionan con un `Result` como con un opcional, y `mapError` y `flatMapError`, con su motivo: en `number(s).mapError(f)`, el motivo es del tipo que da `f`, que puede ser justo lo que `try` necesita.
 

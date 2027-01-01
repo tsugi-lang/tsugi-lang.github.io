@@ -124,7 +124,7 @@ say(latin1(served))
 
 // Nada se perdeu ainda, e dá para desfazer: é só voltar aos mesmos
 // bytes e desta vez ler como UTF-8.
-let again = latin1(served).codepoints.map { Byte($0) }
+let again = latin1(served).codePoints.map { Byte($0) }
 say(Text::fromUTF8(again) ?? "not UTF-8")
 ```
 
@@ -257,7 +257,7 @@ Por isso, “que tamanho tem?” pede antes outra pergunta:
 | -------------------------------------------- | -------------------- |
 | quantos caracteres uma pessoa contaria       | `s.count`            |
 | quanto espaço ocupa, guardado ou transmitido | `s.bytes.count`      |
-| como o Unicode o escreve                     | `s.codepoints.count` |
+| como o Unicode o escreve                     | `s.codePoints.count` |
 | que largura tem na tela                      | a fonte. Contagem nenhuma sabe |
 
 ## Onde cortar
@@ -326,7 +326,7 @@ Inverter um texto é cortá-lo em todos os lugares de uma vez. Por pontos de có
 
 ```tsugi own
 let s = "cafe\u{301}s 🇧🇷"
-let points = s.codepoints.toArray().reversed()
+let points = s.codePoints.toArray().reversed()
 
 say(Text::fromCodePoints(points) ?? "")
 say(Text(s.toArray().reversed()))
@@ -374,7 +374,7 @@ let key(s:Text):Text { s.normalized(form: .nfkc).folded() }
 
 // Sem os acentos também: desmonta as letras e joga fora as marcas.
 let bare(s:Text):Text {
-  let points = key(s).normalized(form: .nfd).codepoints
+  let points = key(s).normalized(form: .nfd).codePoints
   Text::fromCodePoints(points.filter { $0 < 0x300 || $0 > 0x36f }) ?? ""
 }
 

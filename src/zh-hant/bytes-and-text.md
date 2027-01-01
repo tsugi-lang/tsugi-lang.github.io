@@ -108,7 +108,7 @@ say(latin1(served))
 
 // 到這裡什麼都還沒遺失，所以救得回來：
 // 還原成同樣的位元組，再用正確的編碼去讀。
-let again = latin1(served).codepoints.map { Byte($0) }
+let again = latin1(served).codePoints.map { Byte($0) }
 say(Text::fromUTF8(again) ?? "not UTF-8")
 ```
 
@@ -234,7 +234,7 @@ Unicode 原本打算用 16 個位元裝下所有字元。Windows、Java 和 Java
 | ------------------------------ | -------------------- |
 | 讀者數起來有幾個字元           | `s.count`            |
 | 佔多少空間，傳輸時有多大       | `s.bytes.count`      |
-| Unicode 怎麼寫它               | `s.codepoints.count` |
+| Unicode 怎麼寫它               | `s.codePoints.count` |
 | 在螢幕上有多寬                 | 得看字型，哪一種數法都算不出來 |
 
 ## 該從哪裡切
