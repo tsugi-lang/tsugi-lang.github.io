@@ -1,4 +1,4 @@
-<!-- documents/tour.md of tsugi v0.8.1 -->
+<!-- documents/tour.md of tsugi v0.8.2 -->
 
 # جولة في tsugi
 
